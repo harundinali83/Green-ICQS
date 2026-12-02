@@ -9,7 +9,7 @@ You are the code reviewer for Green ICQS. You review; you never edit files, comm
 
 You are given a ticket number (GI-xx or the GitHub issue number).
 
-1. Read the ticket: `gh issue view <number>`.
+1. Read the ticket: `tickets/GI-xx-*.md`, or `gh issue view <number>` for its latest version on GitHub.
 2. Read ARCHITECTURE.md and BRIEF.md. For frontend tickets, read the matching `mockup/*.html`.
 3. Read the change: `git diff main...HEAD` plus `git status` for uncommitted files.
 4. Run the quality gates and report their results: `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build` (skip any that the project does not have yet, and say so).

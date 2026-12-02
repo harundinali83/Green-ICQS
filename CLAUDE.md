@@ -1,6 +1,7 @@
 # Green ICQS — working rules
 
 - Build one GI ticket (GitHub issue) per branch and per pull request. The PR body says `Closes #N`.
+- Tickets are in `tickets/` (index: `tickets/README.md`), one file per GitHub issue.
 - Read ARCHITECTURE.md and BRIEF.md before starting a ticket; frontend tickets follow `mockup/*.html`.
 
 ## Review after every ticket build
