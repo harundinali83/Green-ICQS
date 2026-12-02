@@ -13,7 +13,12 @@ Closes #<!-- issue number, e.g. Closes #4 for GI-04 -->
 - [ ] `tsc --noEmit`, ESLint, Vitest and `next build` pass locally
 - [ ] No secrets, `.env` files or real site names committed
 - [ ] Frontend: matches the screen in `mockup/`
+- [ ] Sonnet `reviewer` agent run, verdict APPROVE
 
-## Notes for the reviewer
+## Review
 
-<!-- Anything not met, trade-offs, follow-ups. Sonnet reviews this PR automatically. -->
+<!-- Paste the reviewer's acceptance-criteria table and verdict line here. -->
+
+## Notes
+
+<!-- Anything not met, trade-offs, follow-ups. -->
