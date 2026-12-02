@@ -34,6 +34,20 @@ export function localDate(instant: Instant): string {
   return new Date(toMs(instant) + OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * An instant as a local ISO 8601 string with the "+08:00" offset, to the second,
+ * e.g. "2026-11-27T14:00:00+08:00": the format the seed writes and the anomaly
+ * ids use, whatever offset the input was written in.
+ */
+export function toLocalIso(instant: Instant): string {
+  return `${new Date(toMs(instant) + OFFSET_MS).toISOString().slice(0, 19)}+08:00`;
+}
+
+/** The local hour of the day of an instant, 0–23 (Asia/Kuala_Lumpur). */
+export function localHour(instant: Instant): number {
+  return Math.floor((((toMs(instant) + OFFSET_MS) % DAY_MS) + DAY_MS) % DAY_MS / (60 * MINUTE_MS));
+}
+
 /** Midnight local time at the start of the day that contains `now`. */
 export function startOfLocalDay(now: Instant): Date {
   const local = toMs(now) + OFFSET_MS;

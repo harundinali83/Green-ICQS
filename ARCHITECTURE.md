@@ -326,23 +326,33 @@ This method suits ICQS complexes because:
 Every rule is a pure function with the same signature, so new rules can be added without touching the engine:
 
 ```ts
+interface RuleContext {           // one meter at a time
+  meter: Meter; readings: Reading[]; baseline: Baseline;
+  config: RulesConfig;            // rules/config.ts
+  factors: SavingsFactors;        // factors.ts, for the RM/day that sets severity
+}
 interface Rule {
   id: RuleId;
   appliesTo: (meter: Meter) => boolean;
-  detect: (readings: Reading[], baseline: Baseline) => Anomaly[];
+  detect: (context: RuleContext) => DetectedAnomaly[];
+  condition: (meter: Meter, config: RulesConfig) => string;  // "Why it was flagged" → Condition
   explanation: string;            // likely cause, shown to users
-  playbook: string[];             // recommended steps → work order
+  playbook: (meter: Meter) => string[];                      // recommended steps → work order
 }
 ```
 
-| Rule (proposed) | Applies to | Triggers when | Example likely cause |
+`runRules({ meters, readings, baselines, config?, factors?, rules? })` runs every rule that applies to each meter and returns `{ anomaly, condition, playbook }[]`, sorted by start time then id. A rule needs the meter (its complex, unit and system) and the config as well as the readings and baseline, so `detect` takes one context object rather than the two arguments first proposed.
+
+The threshold rules share one run detector: a run is consecutive eligible hours with observed > expected × multiplier. A missing hour or an hour of the week with no baseline breaks the run. A run still above threshold at the last reading is ongoing (`end: null`); otherwise `end` is the end of its last hour above threshold. `observed` and `expected` are averages over the run, per hour.
+
+| Rule | Applies to | Triggers when | Example likely cause |
 |---|---|---|---|
-| `ahu-overconsumption` | AHU / chiller meters | Consumption > baseline × (1 + threshold) for ≥ N consecutive hours | Clogged filters, a faulty VSD, a stuck damper or a wrong set-point |
-| `off-hours-load` | Whole-building / lighting meters | Load in designated low-occupancy hours > baseline × threshold | Lighting or equipment left on, a BMS schedule override |
+| `ahu-overconsumption` (GI-07) | AHU / chiller meters | Consumption > baseline × 1.25 for ≥ 6 consecutive hours | Clogged filters, a faulty VSD, a stuck damper or a wrong set-point |
+| `off-hours-load` (GI-07) | Whole-building / lighting meters | Load in the complex’s off-hours window (22:00–06:00 at every complex) > baseline × 1.20 for ≥ 3 consecutive off-hours; a run carries across nights | Lighting or equipment left on, a BMS schedule override |
 | `continuous-baseload-creep` | Whole-building meters | The daily minimum load rises steadily over the window | Equipment not cycling, cold-chain door seals failing |
 | `water-surge` | Water meters | Night-time flow > baseline × threshold, or a sudden daily jump | A leak, a running cistern, a cooling-tower overflow |
 
-**Severity** depends on the estimated RM impact per day of the excess, not only on the percentage deviation. A 30% spike at BSI matters more than a 30% spike at a small complex.
+**Severity** depends on the estimated RM impact per day of the excess, not only on the percentage deviation. A 30% spike at BSI matters more than a 30% spike at a small complex. Bands: critical above RM 500/day, high above RM 200, medium above RM 50, low otherwise. The RM/day counts the excess over the hours a day the rule applies (24 for AHUs, the off-hours window for off-hours load).
 
 All thresholds sit in one `rules/config.ts` so they can be tuned and shown to reviewers.
 

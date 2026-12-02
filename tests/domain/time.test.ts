@@ -1,9 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { daysOngoing, isWithin, lastNDays, localDate, startOfLocalDay, today } from "@/domain/time";
+import {
+  daysOngoing,
+  isWithin,
+  lastNDays,
+  localDate,
+  localHour,
+  startOfLocalDay,
+  toLocalIso,
+  today,
+} from "@/domain/time";
 
 const NOW = "2026-12-02T23:59:59+08:00";
 
 describe("demo clock helpers", () => {
+  it("write an instant as local time with a +08:00 offset", () => {
+    expect(toLocalIso("2026-11-27T06:00:00Z")).toBe("2026-11-27T14:00:00+08:00");
+    expect(toLocalIso("2026-11-27T14:00:00+08:00")).toBe("2026-11-27T14:00:00+08:00");
+    expect(toLocalIso(new Date("2026-12-02T16:30:00Z"))).toBe("2026-12-03T00:30:00+08:00");
+  });
+
+  it("give the local hour of the day", () => {
+    expect(localHour("2026-11-27T14:59:59+08:00")).toBe(14);
+    expect(localHour("2026-12-02T16:00:00Z")).toBe(0);
+    expect(localHour("2026-12-02T15:59:59Z")).toBe(23);
+    expect(localHour("1969-12-31T23:00:00Z")).toBe(7);
+  });
+
   it("give the local (UTC+08:00) date of an instant", () => {
     expect(localDate(NOW)).toBe("2026-12-02");
     expect(localDate("2026-12-02T16:00:00Z")).toBe("2026-12-03");

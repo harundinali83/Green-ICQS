@@ -1,0 +1,130 @@
+import { expectedFor } from "../baseline";
+import type { RuleId } from "../enums";
+import { dailyImpact, excessPerDay } from "../savings";
+import { toLocalIso, toMs } from "../time";
+import type { DetectedAnomaly, Reading } from "../types";
+import { severityForRMPerDay, type Threshold } from "./config";
+import type { RuleContext } from "./types";
+
+// The run detector the threshold rules share: find runs of consecutive
+// eligible hours where observed > expected × multiplier, and turn each run
+// that is long enough into an anomaly.
+
+const HOUR_MS = 60 * 60 * 1000;
+
+export interface RunOptions {
+  ruleId: RuleId;
+  threshold: Threshold;
+  /** Which hours the rule looks at; other hours neither extend nor break a run. */
+  isEligible: (ms: number) => boolean;
+  /** Hours a day the excess applies, for the RM/day that sets severity. */
+  activeHoursPerDay: number;
+  likelyCause: string;
+}
+
+interface Hour {
+  ms: number;
+  observed: number;
+  expected: number;
+}
+
+/** The anomaly id: rule id + meter id + local start time, so re-runs give the same id. */
+export function anomalyId(ruleId: RuleId, meterId: string, start: string | number): string {
+  return `${ruleId}:${meterId}:${toLocalIso(typeof start === "number" ? new Date(start) : start)}`;
+}
+
+/** What an hourly excess costs per day, in RM: the figure severity is banded on. */
+export function excessRMPerDay(
+  excessPerHour: number,
+  context: Pick<RuleContext, "meter" | "factors">,
+  activeHoursPerDay: number,
+): number {
+  const perDay = excessPerDay(Math.max(0, excessPerHour), activeHoursPerDay);
+  return dailyImpact({ unit: context.meter.unit, perDay }, context.factors).rmPerDay;
+}
+
+/** The next eligible hour after `ms`, or null if there is none within a day. */
+function nextEligible(ms: number, isEligible: (ms: number) => boolean): number | null {
+  for (let step = 1; step <= 24; step++) {
+    const next = ms + step * HOUR_MS;
+    if (isEligible(next)) return next;
+  }
+  return null;
+}
+
+export function detectRuns(context: RuleContext, options: RunOptions): DetectedAnomaly[] {
+  const { meter, baseline } = context;
+  const { threshold, isEligible } = options;
+
+  const readings: Reading[] = context.readings
+    .filter((r) => r.meterId === meter.id)
+    .sort((a, b) => toMs(a.timestamp) - toMs(b.timestamp));
+
+  const anomalies: DetectedAnomaly[] = [];
+  let run: Hour[] = [];
+  let lastEligibleMs: number | null = null;
+
+  const close = (ongoing: boolean) => {
+    if (run.length >= threshold.minConsecutiveHours) {
+      anomalies.push(toAnomaly(run, ongoing, context, options));
+    }
+    run = [];
+  };
+
+  for (const reading of readings) {
+    const ms = toMs(reading.timestamp);
+    if (!isEligible(ms)) continue;
+    // Readings are hourly, one per meter per hour; a duplicate hour is ignored, not counted twice.
+    if (ms === lastEligibleMs) continue;
+
+    // A missing eligible hour breaks the run: it cannot be called consecutive.
+    if (lastEligibleMs !== null && nextEligible(lastEligibleMs, isEligible) !== ms) {
+      close(false);
+    }
+    lastEligibleMs = ms;
+
+    const expected = expectedFor(baseline, reading.timestamp);
+    // No baseline for this hour of the week: the rule cannot judge it, so any run stops here.
+    if (expected === null) {
+      close(false);
+      continue;
+    }
+
+    if (reading.value > expected * threshold.multiplier) {
+      run.push({ ms, observed: reading.value, expected });
+    } else {
+      close(false);
+    }
+  }
+  // A run still above threshold at the last reading is ongoing.
+  close(true);
+
+  return anomalies;
+}
+
+function toAnomaly(run: Hour[], ongoing: boolean, context: RuleContext, options: RunOptions): DetectedAnomaly {
+  const first = run[0];
+  const last = run[run.length - 1];
+  const observed = mean(run.map((h) => h.observed));
+  const expected = mean(run.map((h) => h.expected));
+  const excess = observed - expected;
+  const rmPerDay = excessRMPerDay(excess, context, options.activeHoursPerDay);
+  return {
+    id: anomalyId(options.ruleId, context.meter.id, first.ms),
+    meterId: context.meter.id,
+    complexId: context.meter.complexId,
+    ruleId: options.ruleId,
+    severity: severityForRMPerDay(rmPerDay, context.config),
+    start: toLocalIso(new Date(first.ms)),
+    // Ended: at the end of the last hour above threshold.
+    end: ongoing ? null : toLocalIso(new Date(last.ms + HOUR_MS)),
+    observed,
+    expected,
+    excess,
+    likelyCause: options.likelyCause,
+  };
+}
+
+function mean(values: number[]): number {
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
