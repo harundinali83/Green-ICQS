@@ -31,9 +31,21 @@ One-time setup (project owner):
 
 1. **Local:** copy `.env.example` to `.env.local` and set `DATABASE_URL` to the `dev` branch's connection string (Neon console → Connect → branch `dev`).
 2. **Vercel:** install the Neon integration from the Vercel Marketplace, link it to the Green ICQS Neon project, and enable a database branch for each preview deployment. Production uses the `main` branch. Check in Vercel → Settings → Environment Variables that the integration sets `DATABASE_URL` (not only `POSTGRES_URL`) for Preview and Production.
-3. **GitHub Actions:** add repository secrets `NEON_API_KEY` (a Neon API key) and `NEON_PROJECT_ID` (`long-feather-24104152`). CI uses them to create temporary branches and migrate production (GI-03, GI-12).
+3. **GitHub Actions:** add repository secrets `NEON_API_KEY` (a Neon API key) and `NEON_PROJECT_ID` (`long-feather-24104152`). CI uses them to create and delete temporary branches for the database tests (GI-03, GI-12). Until `NEON_API_KEY` is added, the CI `db` job skips its Neon steps with a warning. To add it: Neon console → Account settings → API keys → Create, then run `gh secret set NEON_API_KEY --repo harundinali83/Green-ICQS` and paste the key when asked.
 
 Never put a connection string in the repository, an issue, a PR or a CI log.
+
+### Schema and migrations
+
+The tables are defined in `src/db/schema.ts`; SQL migrations live in `drizzle/`.
+
+| Command | What it does |
+|---|---|
+| `npm run db:generate` | Writes a new migration in `drizzle/` from changes to `src/db/schema.ts`. Commit it with the schema change |
+| `npm run db:migrate` | Applies pending migrations to the branch in `DATABASE_URL` (locally, `dev`). Safe to run again |
+| `npm run test:db` | Database tests (constraints, foreign keys) against `DATABASE_URL`, each in a rolled-back transaction |
+
+Vercel migrates the database during each deploy: its build runs `npm run vercel-build` (`db:migrate`, then `next build`) with that deploy's `DATABASE_URL`. So a preview migrates its own preview branch, and production migrates `main`. If a migration fails, the build fails and the new version is not deployed. Production `main` is migrated only this way, never from a laptop.
 
 ## Run
 
@@ -70,12 +82,14 @@ npm start
 | `src/domain` | Pure TypeScript: types, schemas, baseline, rules, savings, work orders |
 | `data/` | Synthetic seed data |
 | `scripts/` | Seed generator and other scripts |
-| `tests/` | Vitest tests (`tests/domain`, `tests/data`) |
+| `tests/` | Vitest tests (`tests/domain`, `tests/data`, `tests/db`); `tests/integration` needs a Neon branch (`npm run test:db`) |
+| `drizzle/` | SQL migrations generated from `src/db/schema.ts` |
 | `mockup/` | Static HTML screen mockups, deployed as a separate Vercel project |
 
 ## CI and deployment
 
-- `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`.
+- `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`. Its `db` job checks that `drizzle/` matches the schema, then (once the `NEON_API_KEY` secret is set) applies the migrations twice to a throwaway Neon branch, runs `npm run test:db` there, and deletes the branch.
+- Vercel runs `npm run vercel-build` for every deploy, which applies migrations to that deploy's Neon branch before building.
 - `main` is protected: changes go through a pull request, and `ci` must pass.
 - Vercel deploys the Next.js app from the repository root, with a preview URL for every pull request.
 - The mockups deploy from a second Vercel project whose root directory is `mockup/`. The app build does not read `mockup/vercel.json`.

@@ -3,7 +3,7 @@
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
 >
-> **Build status (2 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), and the Neon connection, `src/db/client.ts` and `/api/health` (GI-02). Items that name a GI ticket, such as `migrate.yml` (GI-03), the seed loader (GI-11), the repositories (GI-12) or `e2e.yml` (GI-27), arrive with that ticket.
+> **Build status (2 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), and the schema and migrations, applied by Vercel's build (GI-03). Items that name a GI ticket, such as the seed loader (GI-11), the repositories (GI-12) or `e2e.yml` (GI-27), arrive with that ticket.
 
 ---
 
@@ -418,14 +418,15 @@ The JSON in `data/` is the versioned source; Postgres is where the app reads it.
 
 ### 8.3 Tables (GI-03)
 
-The Drizzle schema in `src/db/schema.ts` defines ten tables. `npm run db:generate` writes SQL migrations to `drizzle/`, and `npm run db:migrate` applies them.
+The Drizzle schema in `src/db/schema.ts` defines ten tables. `npm run db:generate` writes SQL migrations to `drizzle/`, and `npm run db:migrate` applies them. Each Vercel deploy runs `npm run vercel-build` (`db:migrate`, then `next build`), so previews migrate their own Neon branch and production migrates `main`; a failed migration fails the build and nothing is deployed.
 
 | Group | Tables |
 |---|---|
 | Reference data | `portfolio`, `complexes`, `meters`, `readings`, `teams` |
 | Work orders | `work_orders`, `work_order_resolutions`, `work_order_steps`, `work_order_notes`, `work_order_events` |
 
-- Foreign keys are enforced, and only one open work order is allowed per `anomaly_id`.
+- Foreign keys are enforced (`on delete restrict` for reference data; a work order's steps, notes, events and resolution are deleted with it), and only one active (Open or InProgress) work order is allowed per `anomaly_id`, through a partial unique index.
+- `work_orders.number` is an identity column. The seed loader (GI-11) inserts the seeded numbers and moves the sequence past them.
 - Anomaly ids are deterministic (rule id + meter id + start time), so a work order still points at the same anomaly after the rules run again.
 - Savings are stored in `work_order_resolutions` when an order is resolved, so the report does not change if a factor is later corrected.
 
@@ -475,7 +476,6 @@ The real interface also covers steps, notes, events, teams and the next display 
 ├─ .env.example                 # variable names only (DATABASE_URL, DEMO_NOW); no values
 ├─ .github/workflows/
 │  ├─ ci.yml                    # install → typecheck → lint → test → build
-│  ├─ migrate.yml               # migrates the production Neon branch after merge (GI-03)
 │  └─ e2e.yml                   # Playwright demo test against the PR preview (GI-27)
 ├─ data/                        # synthetic seed data (section 8.1)
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
@@ -506,12 +506,11 @@ The real interface also covers steps, notes, events, teams and the next display 
 flowchart LR
     B["feature/* branch"] -->|push| PR["Pull Request"]
     PR --> CI["ci.yml<br/>install → tsc --noEmit → lint → test → next build<br/>+ migrations and integration tests on a temporary Neon branch"]
-    PR --> PV["Vercel Preview URL<br/>+ its own Neon preview branch"]
+    PR --> PV["Vercel Preview URL<br/>+ its own Neon preview branch, migrated by the build"]
     PV --> E2E["e2e.yml<br/>Playwright demo test on the preview"]
     CI -->|all green + review| M["merge to protected main"]
     E2E -->|green| M
-    M --> MIG["migrate.yml<br/>db:migrate on Neon main"]
-    MIG --> PROD["Vercel Production"]
+    M --> PROD["Vercel Production build<br/>db:migrate on Neon main → next build"]
 ```
 
 - **Branch protection on `main`:** requires a PR, a passing `ci.yml` and no direct pushes.
@@ -522,15 +521,14 @@ flowchart LR
   | Workflow | When | What it does |
   |---|---|---|
   | `ci.yml` | Every PR and push to `main` | Quality gates; applies migrations to a temporary Neon branch and runs the integration tests there, then deletes the branch |
-  | `migrate.yml` | Push to `main` | Runs `db:migrate` on the production `main` branch before the production deploy is promoted. Migrations never run on production from a laptop |
   | `e2e.yml` | After a PR's Vercel preview deploys | Runs the Playwright demo test against the preview URL |
 
 - **Secrets:** connection strings live only in Vercel Environment Variables (set by the Neon–Vercel integration) and in local `.env.local`. `.env*` is git-ignored, and `.env.example` lists the variable names. GitHub Actions uses:
 
   | Secret | Used by | Purpose |
   |---|---|---|
-  | `NEON_API_KEY` | `ci.yml`, `migrate.yml` | Create and delete temporary Neon branches; look up the production connection |
-  | `NEON_PROJECT_ID` | `ci.yml`, `migrate.yml` | Which Neon project to act on |
+  | `NEON_API_KEY` | `ci.yml` | Create and delete temporary Neon branches |
+  | `NEON_PROJECT_ID` | `ci.yml` | Which Neon project to act on |
   | `VERCEL_AUTOMATION_BYPASS_SECRET` | `e2e.yml` | Lets the test through Vercel's preview protection |
 
   `NEON_PROJECT_ID` is set. `NEON_API_KEY` is added through Neon's GitHub integration before GI-03, and `VERCEL_AUTOMATION_BYPASS_SECRET` before GI-27.
