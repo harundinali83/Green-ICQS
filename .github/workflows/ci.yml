@@ -67,13 +67,30 @@ jobs:
             exit 1
           fi
 
+      # The Neon steps need the NEON_API_KEY secret. Until it is added they
+      # are skipped with a warning, and the job still checks the migrations
+      # above. Vercel's preview build also migrates each PR's own Neon branch.
+      - name: Check for NEON_API_KEY
+        id: key
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          if [ -n "$NEON_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Database tests skipped::NEON_API_KEY is not set, so migrations and npm run test:db were not run on a throwaway Neon branch. Add the secret to turn them on (README, Database)."
+          fi
+
       # Deleted at the end of the job; expires after two hours if that step
       # never runs.
       - name: Branch expiry time
+        if: steps.key.outputs.present == 'true'
         id: expiry
         run: echo "at=$(date -u -d '+2 hours' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - name: Create throwaway Neon branch
+        if: steps.key.outputs.present == 'true'
         id: neon
         uses: neondatabase/create-branch-action@v6
         with:
@@ -84,16 +101,19 @@ jobs:
           expires_at: ${{ steps.expiry.outputs.at }}
 
       - name: Apply migrations
+        if: steps.key.outputs.present == 'true'
         env:
           DATABASE_URL: ${{ steps.neon.outputs.db_url }}
         run: npm run db:migrate
 
       - name: Apply migrations again (no changes expected)
+        if: steps.key.outputs.present == 'true'
         env:
           DATABASE_URL: ${{ steps.neon.outputs.db_url }}
         run: npm run db:migrate
 
       - name: Database tests
+        if: steps.key.outputs.present == 'true'
         env:
           DATABASE_URL: ${{ steps.neon.outputs.db_url }}
         run: npm run test:db

@@ -31,7 +31,7 @@ One-time setup (project owner):
 
 1. **Local:** copy `.env.example` to `.env.local` and set `DATABASE_URL` to the `dev` branch's connection string (Neon console → Connect → branch `dev`).
 2. **Vercel:** install the Neon integration from the Vercel Marketplace, link it to the Green ICQS Neon project, and enable a database branch for each preview deployment. Production uses the `main` branch. Check in Vercel → Settings → Environment Variables that the integration sets `DATABASE_URL` (not only `POSTGRES_URL`) for Preview and Production.
-3. **GitHub Actions:** add repository secrets `NEON_API_KEY` (a Neon API key) and `NEON_PROJECT_ID` (`long-feather-24104152`). CI uses them to create and delete temporary branches for the database tests (GI-03, GI-12). The simplest way to add `NEON_API_KEY` is Neon console → project → Integrations → GitHub → Connect, which adds the secret for you.
+3. **GitHub Actions:** add repository secrets `NEON_API_KEY` (a Neon API key) and `NEON_PROJECT_ID` (`long-feather-24104152`). CI uses them to create and delete temporary branches for the database tests (GI-03, GI-12). Until `NEON_API_KEY` is added, the CI `db` job skips its Neon steps with a warning. To add it: Neon console → Account settings → API keys → Create, then run `gh secret set NEON_API_KEY --repo harundinali83/Green-ICQS` and paste the key when asked.
 
 Never put a connection string in the repository, an issue, a PR or a CI log.
 
@@ -88,7 +88,7 @@ npm start
 
 ## CI and deployment
 
-- `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`. Its `db` job checks that `drizzle/` matches the schema, applies the migrations twice to a throwaway Neon branch, runs `npm run test:db` there, and deletes the branch.
+- `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`. Its `db` job checks that `drizzle/` matches the schema, then (once the `NEON_API_KEY` secret is set) applies the migrations twice to a throwaway Neon branch, runs `npm run test:db` there, and deletes the branch.
 - Vercel runs `npm run vercel-build` for every deploy, which applies migrations to that deploy's Neon branch before building.
 - `main` is protected: changes go through a pull request, and `ci` must pass.
 - Vercel deploys the Next.js app from the repository root, with a preview URL for every pull request.
