@@ -20,7 +20,8 @@ const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const OFFSET_MS = LOCAL_UTC_OFFSET_MINUTES * MINUTE_MS;
 
-function toMs(instant: Instant): number {
+/** Milliseconds since the epoch of an instant; throws on an invalid one. */
+export function toMs(instant: Instant): number {
   const ms = typeof instant === "string" ? Date.parse(instant) : instant.getTime();
   if (Number.isNaN(ms)) {
     throw new RangeError(`Invalid instant: ${String(instant)}`);
@@ -59,6 +60,22 @@ export function lastNDays(now: Instant, days: number): TimeWindow {
 /** Whole days between `start` and `now` ("ongoing for N days"); never negative. */
 export function daysOngoing(start: Instant, now: Instant): number {
   return Math.max(0, Math.floor((toMs(now) - toMs(start)) / DAY_MS));
+}
+
+const HOUR_MS = 60 * MINUTE_MS;
+/** 1970-01-01 was a Thursday: day 0 of the epoch is weekday 3 counting from Monday = 0. */
+const EPOCH_WEEKDAY_FROM_MONDAY = 3;
+
+/**
+ * The local hour of the week of an instant, 0–167: 0 = Monday 00:00–00:59
+ * Asia/Kuala_Lumpur, 167 = Sunday 23:00–23:59.
+ */
+export function hourOfWeek(instant: Instant): number {
+  const local = toMs(instant) + OFFSET_MS;
+  const day = Math.floor(local / DAY_MS);
+  const weekday = (((day + EPOCH_WEEKDAY_FROM_MONDAY) % 7) + 7) % 7;
+  const hour = Math.floor((local - day * DAY_MS) / HOUR_MS);
+  return weekday * 24 + hour;
 }
 
 /** True when `instant` falls inside the half-open window [from, to). */

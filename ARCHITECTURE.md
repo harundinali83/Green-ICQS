@@ -223,8 +223,9 @@ interface Team { id: string; name: string }
 interface Baseline {
   meterId: string;
   method: "hour-of-week-median";
-  windowWeeks: number;
-  expected: number[];             // 168 values; index = hour of week (0 = Monday 00:00)
+  windowWeeks: number;            // the window asked for (default 4)
+  weeksOfData: number;            // how much of it the readings cover; < windowWeeks = partial
+  expected: (number | null)[];    // 168 values; index = hour of week (0 = Monday 00:00); null = no data
 }
 
 interface Anomaly {
@@ -309,7 +310,7 @@ stateDiagram-v2
 
 ## 6. Domain logic
 
-### 6.1 Baseline (`baseline.ts`) (proposed)
+### 6.1 Baseline (`baseline.ts`)
 
 **Method: hour-of-week median.** For each meter, the expected value for each of the 168 hours of the week is the median of that hour over a trailing window of weeks (default 4).
 
@@ -317,6 +318,8 @@ This method suits ICQS complexes because:
 - it captures their 24/7 operating pattern and their weekday/weekend differences;
 - it is simple to explain;
 - unlike a mean, it is not distorted by the spikes the rules are trying to find.
+
+`computeBaseline(readings, { now, windowWeeks = 4 })` uses one meter's readings in [now − windowWeeks, now), in Asia/Kuala_Lumpur time. `now` comes from `DEMO_NOW`; a caller that wants to keep a recent period out of the baseline passes an earlier `now`. With less data than the window, the baseline uses what exists and `weeksOfData` says how much. An hour of the week with no reading is `null`, so the chart shows a gap and the rules skip that hour. `expectedFor(baseline, timestamp)` returns the value for one instant.
 
 ### 6.2 Anomaly rules (`rules/*.ts`)
 
