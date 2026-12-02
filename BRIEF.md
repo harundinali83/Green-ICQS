@@ -72,9 +72,12 @@ Rule of thumb: If a feature does not support the core **Monitor → Detect → A
 
 ## 6. Assumptions, Risks & Open Questions
 
-- **Data Realism vs. Complexity:** Using seeded time-series JSON/mock data lets us build fast and reliably, while still modeling realistic ICQS utility baselines and anomalies.
+- **Data Realism vs. Complexity:** Using seeded time-series JSON/mock data lets us build fast and reliably, while still modeling realistic ICQS utility baselines and anomalies. The JSON is versioned in the repo and loaded into the database.
 - **Savings Formula Transparency:** Estimated RM and CO₂ savings in v1 should use clear, documented assumptions/factors so their methodology is transparent during capstone evaluation.
-- **Open Questions to Confirm Before/During Build:**
+- **Open Questions (answered; see ARCHITECTURE.md section 13):**
   1. Which exact framework/package setup will be initialized first (e.g., Next.js + Tailwind)?
+     **Answer:** Next.js App Router, TypeScript strict, Tailwind, zod, Drizzle ORM, Recharts and Vitest.
   2. Will the MVP persist work-order state changes in memory/client state, a lightweight database, or local/API routes?
+     **Answer:** a lightweight hosted database, Neon Postgres, so every reviewer sees one shared demo state. Each environment uses its own Neon branch.
   3. Which 1–2 ICQS complexes and anomaly scenarios will serve as the primary walkthrough in the capstone demo?
+     **Answer:** BSI Johor (AHU overconsumption) and KSAB (night-time water surge).

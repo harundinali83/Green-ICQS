@@ -2,6 +2,8 @@
 
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
+>
+> **Build status (2 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), and the Neon connection, `src/db/client.ts` and `/api/health` (GI-02). Items that name a GI ticket, such as `migrate.yml` (GI-03), the seed loader (GI-11), the repositories (GI-12) or `e2e.yml` (GI-27), arrive with that ticket.
 
 ---
 
@@ -12,7 +14,8 @@ The architecture has one job: deliver a reliable, explainable **Monitor → Dete
 | Driver | Architectural consequence |
 |---|---|
 | A live web demo for capstone reviewers | Next.js App Router on Vercel, with no infrastructure to manage |
-| Seeded or synthetic data only | Data is versioned JSON in the repo, with no live meter, BMS or SCADA connections |
+| Seeded or synthetic data only | Seed data is versioned JSON in the repo, loaded into Neon Postgres; no live meter, BMS or SCADA connections |
+| Reviewers share one demo state | Data lives in **Neon Postgres** (`aws-ap-southeast-1`, Singapore), so every viewer and deployment sees the same work orders |
 | Rules must be explainable at the defence | Anomaly rules and savings formulas are **pure, deterministic TypeScript functions** |
 | `strict` TypeScript, runtime validation | Shared domain types; `zod` schemas validate seed data and all API and form inputs |
 | Zero-error quality gates | `tsc --noEmit`, lint, unit tests and `next build` must pass in CI before merging |
@@ -43,23 +46,40 @@ flowchart LR
         APP["Copilot web app<br/>Next.js App Router"]
     end
 
+    subgraph Neon["Neon Postgres (aws-ap-southeast-1)"]
+        MAIN[("main branch<br/>production")]
+        PREV[("preview/* branches<br/>one per PR")]
+        DEV[("dev branch<br/>local work")]
+    end
+
     SEED[("Seed data<br/>/data/*.json<br/>(synthetic)")]
     GH["GitHub repo<br/>PRs + Actions CI"]
 
     FM --> APP
     ML --> APP
     PR --> APP
-    SEED -->|bundled at build| APP
+    APP -->|"DATABASE_URL (production)"| MAIN
+    APP -->|"DATABASE_URL (preview)"| PREV
+    SEED -->|"loaded by db:seed (GI-11)"| Neon
     GH -->|preview & production deploys| Vercel
+    GH -->|"migrations, temporary test branches"| Neon
 ```
 
-The app has no external runtime dependencies. Everything it needs ships in the deployment bundle.
+The app has one runtime dependency: **Neon Postgres**. Each environment connects to its own Neon branch through `DATABASE_URL`:
+
+| Environment | Neon branch | How it gets `DATABASE_URL` |
+|---|---|---|
+| Local (`npm run dev`) | `dev` | `.env.local` (git-ignored) |
+| Vercel preview | `preview/<git-branch>`, one per PR, branched from `main` | Neon–Vercel integration, at deploy time |
+| Vercel production | `main` | Neon–Vercel integration |
+
+Preview branches are deleted automatically when their Git branch is deleted. The seed JSON stays in the repo as the versioned source of the demo data.
 
 ---
 
 ## 3. Logical architecture
 
-The app has four layers. Dependencies point **inwards**: the UI depends on the application services, and the services depend on the domain. The domain depends on nothing.
+The app has four layers, plus the database client underneath the data-access layer. Dependencies point **inwards**: the UI depends on the application services, and the services depend on the domain. The domain depends on nothing.
 
 ```mermaid
 flowchart TB
@@ -85,19 +105,31 @@ flowchart TB
     end
 
     subgraph DATA["Data access: src/data"]
-        R1[SeedRepository: reads /data/*.json]
-        R2[WorkOrderStore interface]
+        R1[ComplexRepository, ReadingRepository]
+        R2[WorkOrderStore]
+        R3["Postgres and in-memory implementations<br/>index.ts picks one"]
     end
+
+    subgraph DB["Database: src/db"]
+        B1["client.ts: getDb(), Drizzle on Neon"]
+        B2[schema.ts: tables]
+        B3[reset.ts: Reset demo]
+    end
+
+    MIG[("drizzle/<br/>SQL migrations")]
 
     UI --> SVC --> DOM
     SVC --> DATA
     DATA --> DOM
+    DATA --> DB
+    B2 -.->|db:generate| MIG
 ```
 
 **Rules:**
-- `src/domain` must never import from Next.js, React, `fs` or `fetch`. This is what makes it easy to unit-test and to explain at the defence.
+- `src/domain` must never import from Next.js, React, `fs`, `fetch` or `src/db`. This is what makes it easy to unit-test and to explain at the defence. ESLint enforces it.
 - Pages call services. Services combine repositories with domain functions.
-- All data entering the system goes through a `zod` schema: seed files at load time, and form and API payloads at request time.
+- Only `src/data` (and the seed and reset scripts) touch `src/db`. Services never import Drizzle.
+- All data entering the system goes through a `zod` schema: seed files at load time, rows read from Postgres in the repositories, and form and API payloads at request time.
 
 ---
 
@@ -328,13 +360,38 @@ data/
     bkh.json
 scripts/
   generate-seed.ts      # deterministic generator (fixed random seed)
+  load-seed.ts          # validates data/*.json and loads it into a Neon branch (GI-11)
 ```
 
 - `generate-seed.ts` produces realistic 24/7 load profiles: a cooling-driven daily curve, a weekday/weekend difference and noise. It then **injects known anomaly scenarios** (for example, an AHU spike at BSI and a night-time water surge at KSAB).
 - The demo is therefore repeatable, and tests can check that each injected scenario is detected.
 - Seed files are validated against the `zod` schemas in a unit test, so a bad seed fails CI.
+- Meters carry **generic zone labels** (for example "AHU-3, Zone A"), never real layouts or equipment locations.
 
-### 8.2 Work-order persistence (answers open question 2) (proposed)
+### 8.2 Seed loader and Reset demo (GI-11)
+
+The JSON in `data/` is the versioned source; Postgres is where the app reads it.
+
+- `npm run db:seed` (`scripts/load-seed.ts`) validates every seed file with its `zod` schema, then upserts the portfolio, complexes, meters, readings, teams and the seeded work orders in **one transaction**. A file that fails validation stops the load and writes nothing. Running it twice leaves the same rows.
+- New preview branches are seeded automatically after their migrations run.
+- `resetDemo()` in `src/db/reset.ts` deletes all work-order data and reloads the seed. The **Reset demo** button calls it before each presentation.
+
+### 8.3 Tables (GI-03)
+
+The Drizzle schema in `src/db/schema.ts` defines ten tables. `npm run db:generate` writes SQL migrations to `drizzle/`, and `npm run db:migrate` applies them.
+
+| Group | Tables |
+|---|---|
+| Reference data | `portfolio`, `complexes`, `meters`, `readings`, `teams` |
+| Work orders | `work_orders`, `work_order_resolutions`, `work_order_steps`, `work_order_notes`, `work_order_events` |
+
+- Foreign keys are enforced, and only one open work order is allowed per `anomaly_id`.
+- Anomaly ids are deterministic (rule id + meter id + start time), so a work order still points at the same anomaly after the rules run again.
+- Savings are stored in `work_order_resolutions` when an order is resolved, so the report does not change if a factor is later corrected.
+
+### 8.4 Work-order persistence (answers open question 2)
+
+**Decision: Neon Postgres, shared by every viewer.** Reviewers must see one demo state: a work order created on one laptop has to appear on the reviewer's screen. That rules out the browser-local store this document first proposed, which kept a separate state in each browser. In-memory module state is still ruled out, because it is lost on every cold start.
 
 Services depend on an interface, not on a specific storage technology:
 
@@ -347,13 +404,12 @@ interface WorkOrderStore {
 }
 ```
 
-| Option | Persistence | Effort | Recommendation |
-|---|---|---|---|
-| `CookieWorkOrderStore` / client `localStorage` | Per browser | Lowest | Acceptable fallback |
-| **Hosted key-value or Postgres (via Vercel Marketplace)** | Shared across all viewers and deployments | Low–medium; needs one env var | **Recommended for v1** if reviewers should see one shared state |
-| In-memory module state | Lost on every cold start or new serverless instance | — | **Avoid.** It is unreliable on Vercel |
+| Implementation | Where | Used by |
+|---|---|---|
+| **`PostgresWorkOrderStore`** | `src/data`, on the Drizzle client from `src/db` | The app, in every environment |
+| `InMemoryWorkOrderStore` | `src/data` | Service unit tests only, so they run without a database |
 
-Start with the browser-local store so the loop works with **zero configuration**. Switch to the hosted store by changing one line in `src/data/index.ts` once an env var is set. Either way, a **"Reset demo"** action restores the seeded state before each presentation.
+The real interface also covers steps, notes, events, teams and the next display number (GI-12). `src/data/index.ts` chooses the Postgres implementation for the app. A status change and its event are written in one transaction. Integration tests run the Postgres implementation against a temporary Neon branch in CI.
 
 ---
 
@@ -361,8 +417,8 @@ Start with the browser-local store so the loop works with **zero configuration**
 
 | Future capability | Seam that makes it possible |
 |---|---|
-| Live smart meters / BMS / SCADA | Replace `SeedRepository` with a `ReadingSource` adapter; the domain and rules are unchanged |
-| More complexes (all 19) | Data-driven: add entries to `complexes.json` / the data source |
+| Live smart meters / BMS / SCADA | An ingestion job writes real readings into the `readings` table; `ReadingRepository`, the domain and the rules are unchanged |
+| More complexes (all 19) | Data-driven: add rows to `complexes` and `meters` (through the seed or an admin import) |
 | ML anomaly detection | Add a `Rule` implementation backed by a model; it keeps the same `Anomaly` output |
 | SSO / real roles | Replace the role-cookie helper with an auth provider; route guards already centralised in `src/server/auth.ts` |
 | JKR outcome-contract reporting | A new reporting service that consumes the existing `SavingsEstimate` records |
@@ -376,22 +432,31 @@ Start with the browser-local store so the loop works with **zero configuration**
 ├─ BRIEF.md
 ├─ ARCHITECTURE.md
 ├─ README.md
-├─ .env.example                 # documents variable names only (e.g. KV/DB URL); no values
-├─ .github/workflows/ci.yml
+├─ .env.example                 # variable names only (DATABASE_URL, DEMO_NOW); no values
+├─ .github/workflows/
+│  ├─ ci.yml                    # install → typecheck → lint → test → build
+│  ├─ migrate.yml               # migrates the production Neon branch after merge (GI-03)
+│  └─ e2e.yml                   # Playwright demo test against the PR preview (GI-27)
 ├─ data/                        # synthetic seed data (section 8.1)
-├─ scripts/generate-seed.ts
+├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
+├─ mockup/                      # static HTML screen mockups (separate Vercel project)
+├─ scripts/
+│  ├─ generate-seed.ts
+│  └─ load-seed.ts
 ├─ src/
-│  ├─ app/                      # routes (section 7.1), layouts, server actions
+│  ├─ app/                      # routes (section 7.1), layouts, server actions, /api/health
 │  ├─ components/               # UI + charts (client components where needed)
-│  ├─ server/                   # application services, auth/role helper
-│  ├─ data/                     # SeedRepository, WorkOrderStore implementations
+│  ├─ server/                   # application services, clock, auth/role helper
+│  ├─ data/                     # repositories and WorkOrderStore: Postgres + in-memory
+│  ├─ db/                       # Drizzle client (getDb), schema, reset
 │  └─ domain/                   # pure TS: types, schemas, baseline, rules, savings, workOrder
 └─ tests/
    ├─ domain/                   # unit tests: rules, baseline, savings, transitions
-   └─ data/                     # seed-schema validation, injected-scenario detection
+   ├─ data/                     # seed-schema validation, repositories, injected scenarios
+   └─ server/                   # service tests on the in-memory fakes
 ```
 
-**Tooling (proposed):** Next.js (App Router) · TypeScript `strict` · Tailwind CSS · `zod` · Recharts (charts) · Vitest (unit tests) · ESLint.
+**Tooling:** Next.js (App Router) · TypeScript `strict` · Tailwind CSS · `zod` · Drizzle ORM with the `@neondatabase/serverless` driver · Recharts (charts) · Vitest (unit tests) · Playwright (end-to-end) · ESLint.
 
 ---
 
@@ -400,37 +465,61 @@ Start with the browser-local store so the loop works with **zero configuration**
 ```mermaid
 flowchart LR
     B["feature/* branch"] -->|push| PR["Pull Request"]
-    PR --> CI["GitHub Actions<br/>install → tsc --noEmit → lint → test → next build"]
-    PR --> PV["Vercel Preview URL"]
+    PR --> CI["ci.yml<br/>install → tsc --noEmit → lint → test → next build<br/>+ migrations and integration tests on a temporary Neon branch"]
+    PR --> PV["Vercel Preview URL<br/>+ its own Neon preview branch"]
+    PV --> E2E["e2e.yml<br/>Playwright demo test on the preview"]
     CI -->|all green + review| M["merge to protected main"]
-    M --> PROD["Vercel Production"]
+    E2E -->|green| M
+    M --> MIG["migrate.yml<br/>db:migrate on Neon main"]
+    MIG --> PROD["Vercel Production"]
 ```
 
 - **Branch protection on `main`:** requires a PR, a passing `ci.yml` and no direct pushes.
 - **Quality gates:** `tsc --noEmit`, ESLint, Vitest and `npm run build` must all pass with zero errors.
-- **Test focus:** the domain layer. Every rule has tests for both firing and not firing. The savings formulas have worked examples that match what will be presented at the defence. Every invalid state transition is rejected.
-- **Secrets:** stored only in Vercel Environment Variables. `.env*` is git-ignored, and `.env.example` lists the variable names.
+- **Test focus:** the domain layer. Every rule has tests for both firing and not firing. The savings formulas have worked examples that match what will be presented at the defence. Every invalid state transition is rejected. Repositories have integration tests against a real temporary Neon branch.
+- **Workflows:**
+
+  | Workflow | When | What it does |
+  |---|---|---|
+  | `ci.yml` | Every PR and push to `main` | Quality gates; applies migrations to a temporary Neon branch and runs the integration tests there, then deletes the branch |
+  | `migrate.yml` | Push to `main` | Runs `db:migrate` on the production `main` branch before the production deploy is promoted. Migrations never run on production from a laptop |
+  | `e2e.yml` | After a PR's Vercel preview deploys | Runs the Playwright demo test against the preview URL |
+
+- **Secrets:** connection strings live only in Vercel Environment Variables (set by the Neon–Vercel integration) and in local `.env.local`. `.env*` is git-ignored, and `.env.example` lists the variable names. GitHub Actions uses:
+
+  | Secret | Used by | Purpose |
+  |---|---|---|
+  | `NEON_API_KEY` | `ci.yml`, `migrate.yml` | Create and delete temporary Neon branches; look up the production connection |
+  | `NEON_PROJECT_ID` | `ci.yml`, `migrate.yml` | Which Neon project to act on |
+  | `VERCEL_AUTOMATION_BYPASS_SECRET` | `e2e.yml` | Lets the test through Vercel's preview protection |
+
+  `NEON_PROJECT_ID` is set. `NEON_API_KEY` is added through Neon's GitHub integration before GI-03, and `VERCEL_AUTOMATION_BYPASS_SECRET` before GI-27.
+
+- **Health check:** `GET /api/health` runs `select 1` and returns `ok` (200) or `unavailable` (503), with no error detail.
 
 ---
 
 ## 12. Non-functional notes
 
-- **Performance:** about 3 complexes × a few meters × 8 weeks of hourly data comes to tens of thousands of points. Calculating baselines and rules on the server per request is fast enough. Cache results per complex if needed (`unstable_cache` / route segment caching).
+- **Performance:** about 3 complexes × a few meters × 8 weeks of hourly data comes to tens of thousands of rows. Reading them from Postgres and calculating baselines and rules on the server per request is fast enough. Cache results per complex if needed, with `use cache` (Cache Components is enabled).
+- **Demo clock:** the seed ends on a fixed date, so "now" comes from `DEMO_NOW` (default `2026-12-02T23:59:59+08:00`) through `src/server/clock.ts`, never from `Date.now()` in the domain. The screens show the same numbers on the day of the defence as on the day the seed was made.
+- **Neon cold starts:** Neon suspends an idle compute, and the first query afterwards takes a few seconds. Before a presentation, open `/api/health` (or any page) a minute early to wake the database, then press **Reset demo**.
 - **Explainability:** every anomaly shows observed vs expected and the rule that fired. Every savings figure shows its assumptions.
 - **Accessibility:** charts have a data-table fallback; severity is not shown by colour alone.
-- **Data protection:** synthetic or public figures only, as the brief requires. Nothing operational or security-sensitive about border complexes is modelled, such as layouts or equipment locations.
+- **Data protection:** synthetic or public figures only, as the brief requires, in a public repository. Meters use **generic zone labels** (Zone A, Zone B) instead of real locations. Nothing operational or security-sensitive about border complexes is modelled, such as layouts or equipment locations.
 
 ---
 
 ## 13. Decisions and open questions
 
-| # | Brief's open question | Proposed answer |
+| # | Brief's open question | Answer |
 |---|---|---|
-| 1 | Framework / package setup | Next.js App Router + TypeScript strict + Tailwind + zod + Recharts + Vitest |
-| 2 | Work-order persistence | `WorkOrderStore` interface; browser-local store first, hosted KV/Postgres when shared state is needed; never in-memory |
+| 1 | Framework / package setup | Next.js App Router + TypeScript strict + Tailwind + zod + Drizzle ORM + Recharts + Vitest (built in GI-01 and GI-02) |
+| 2 | Work-order persistence | **Neon Postgres**, one shared demo state for every viewer, behind the `WorkOrderStore` interface (section 8.4). Each environment uses its own Neon branch. In-memory fakes are for tests only |
 | 3 | Demo complexes and scenarios | **BSI Johor:** AHU overconsumption (largest burden, RM15.20M/yr). **KSAB:** night-time water surge, to show the water/WST 2040 angle |
 
-**Still to confirm:**
+**Still to confirm** (tracked in GI-29):
 - the tariff and grid emission factor values and their citations (`factors.ts`);
 - the default "assumed duration avoided" used in savings estimates;
-- whether reviewers need one shared demo state, which decides the persistence option.
+- the severity bands below critical, and the off-hours windows for each complex;
+- the `DEMO_NOW` date used for the defence.
