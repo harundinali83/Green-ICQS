@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mark work order resolved dialog</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B60}a:hover{color:#0A4F48}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div style="min-height: 100vh; box-sizing: border-box; background: #5F6763; color: #18211E; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column">
+<div style="height: 68px; background: #0B211D; flex-shrink: 0" aria-hidden="true"></div>
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px">
+
+<div role="dialog" aria-modal="true" aria-labelledby="res-title" style="width: 640px; max-height: 790px; overflow: auto; background: #FFFFFF; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); display: flex; flex-direction: column">
+<div style="padding: 24px 28px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid #ECEEE9">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="res-title" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Mark WO-031 resolved</h2>
+<span style="font-size: 14px; color: #55605B">Fix AHU-3 overconsumption · BSI Johor</span>
+</div>
+<a href="work-order.html" aria-label="Close" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: #3C4642">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</a>
+</div>
+
+<form style="padding: 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">What was done
+<textarea rows="3" style="font: inherit; font-weight: 400; border: 1px solid #C9CEC6; border-radius: 8px; padding: 10px 12px; resize: vertical">Replaced pre-filters. VSD was stuck at full speed after the 27 Nov BMS restart; recalibrated and returned to BMS control. Set-point confirmed.</textarea>
+</label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Resolved on
+<input type="date" value="2026-12-02" style="font: inherit; font-weight: 400; border: 1px solid #C9CEC6; border-radius: 8px; padding: 10px 12px; min-height: 44px; box-sizing: border-box">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Root cause
+<select style="font: inherit; font-weight: 400; border: 1px solid #C9CEC6; border-radius: 8px; padding: 10px 12px; min-height: 44px; background: #FFFFFF">
+<option>Clogged filters</option>
+<option selected="selected">Faulty / uncontrolled VSD</option>
+<option>Stuck damper</option>
+<option>Wrong set-point</option>
+<option>Other</option>
+</select>
+</label>
+</div>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px"><input type="checkbox" checked="checked" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0E6B60">AHU-3 consumption is back within 10% of baseline (checked against the last 6 hours)</label>
+
+<section aria-label="Savings estimate" style="background: #E9F4F1; border: 1px solid #B9DCD4; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 14px; font-weight: 600; color: #0A4F48">Estimated savings recorded with this work order</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #0A4F48">RM 28,152</span><span style="font-size: 13px; color: #24413B">cost avoided</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #0A4F48">55,200 kWh</span><span style="font-size: 13px; color: #24413B">energy avoided</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #0A4F48">42.0 t</span><span style="font-size: 13px; color: #24413B">CO₂e avoided</span></div>
+</div>
+<details style="font-size: 13px; color: #24413B">
+<summary style="cursor: pointer; font-weight: 600; min-height: 24px">How this is calculated</summary>
+<ul style="margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px">
+<li>Excess: 1,840 kWh/day (observed − expected)</li>
+<li>Duration avoided: 30 days (configurable assumption)</li>
+<li>Tariff: RM 0.51/kWh · grid factor 0.76 kgCO₂e/kWh (demo values, to confirm)</li>
+</ul>
+</details>
+</section>
+</form>
+
+<div style="padding: 16px 28px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #ECEEE9">
+<a href="work-order.html" style="display: inline-flex; align-items: center; padding: 11px 18px; min-height: 44px; box-sizing: border-box; border: 1px solid #C9CEC6; border-radius: 10px; color: #18211E; text-decoration: none; font-weight: 500">Cancel</a>
+<a href="report.html" style="display: inline-flex; align-items: center; padding: 11px 20px; min-height: 44px; box-sizing: border-box; background: #0E6B60; border-radius: 10px; color: #FFFFFF; text-decoration: none; font-weight: 600">Mark resolved</a>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

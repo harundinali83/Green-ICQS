@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work orders</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4F5F2}
+a{color:#0E6B60}a:hover{color:#0A4F48}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div style="min-height: 100vh; background: #F4F5F2; color: #18211E; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<header style="background: #10302A; color: #FFFFFF">
+<div style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; text-decoration: none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7FD1C2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>
+<span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">ICQS Utility Savings Copilot</span><span style="font-size: 12px; color: #B8CBC5">MOHA · Synthetic demo data</span></span>
+</a>
+<nav aria-label="Main" style="display: flex; gap: 4px; flex-wrap: wrap">
+<a href="index.html" style="color: #D6E4E0; text-decoration: none; padding: 11px 14px; border-radius: 8px; font-weight: 500">Overview</a>
+<a href="work-orders.html" aria-current="page" style="color: #FFFFFF; background: #1E4A42; text-decoration: none; padding: 11px 14px; border-radius: 8px; font-weight: 600">Work orders</a>
+<a href="report.html" style="color: #D6E4E0; text-decoration: none; padding: 11px 14px; border-radius: 8px; font-weight: 500">Report</a>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<label style="font-size: 13px; color: #B8CBC5; display: flex; align-items: center; gap: 8px">Viewing as
+<select style="font: inherit; font-size: 14px; color: #18211E; background: #FFFFFF; border: 0; border-radius: 8px; padding: 10px 12px; min-height: 44px">
+<option>Facility Manager</option>
+<option selected="selected">Maintenance Lead</option>
+<option>Reviewer (read-only)</option>
+</select>
+</label>
+<button type="button" style="font: inherit; font-size: 14px; color: #FFFFFF; background: transparent; border: 1px solid #5E7F78; border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer">Reset demo</button>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box">
+
+<div role="status" style="display: flex; align-items: center; gap: 12px; background: #DFF1E5; color: #154D2A; border: 1px solid #A9D7B8; border-radius: 10px; padding: 12px 16px; font-size: 14px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+<span><strong>WO-031 created</strong> from anomaly A-101 and assigned to Mechanical team A.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600; letter-spacing: -0.01em">Work orders</h1>
+<p style="margin: 0; color: #55605B">Corrective actions raised from utility anomalies across the pilot complexes</p>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end">
+<div role="tablist" aria-label="Status" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #DADDD6">
+<button type="button" role="tab" aria-selected="false" style="font: inherit; font-size: 14px; border: 0; background: transparent; padding: 10px 14px; min-height: 44px; color: #3C4642; cursor: pointer; border-bottom: 3px solid transparent">All <span style="color: #55605B">6</span></button>
+<button type="button" role="tab" aria-selected="true" style="font: inherit; font-size: 14px; font-weight: 600; border: 0; background: transparent; padding: 10px 14px; min-height: 44px; color: #0A4F48; cursor: pointer; border-bottom: 3px solid #0E6B60">Active <span style="color: #55605B; font-weight: 500">3</span></button>
+<button type="button" role="tab" aria-selected="false" style="font: inherit; font-size: 14px; border: 0; background: transparent; padding: 10px 14px; min-height: 44px; color: #3C4642; cursor: pointer; border-bottom: 3px solid transparent">Resolved <span style="color: #55605B">3</span></button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<label style="font-size: 13px; color: #55605B; display: flex; flex-direction: column; gap: 4px">Complex
+<select style="font: inherit; font-size: 14px; color: #18211E; background: #FFFFFF; border: 1px solid #C9CEC6; border-radius: 8px; padding: 9px 12px; min-height: 44px; min-width: 150px">
+<option selected="selected">All complexes</option><option>BSI Johor</option><option>KSAB Johor</option><option>BKH Kedah</option>
+</select>
+</label>
+<label style="font-size: 13px; color: #55605B; display: flex; flex-direction: column; gap: 4px">Severity
+<select style="font: inherit; font-size: 14px; color: #18211E; background: #FFFFFF; border: 1px solid #C9CEC6; border-radius: 8px; padding: 9px 12px; min-height: 44px; min-width: 140px">
+<option selected="selected">Any severity</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+</select>
+</label>
+<label style="font-size: 13px; color: #55605B; display: flex; flex-direction: column; gap: 4px">Search
+<input type="search" placeholder="ID, title or equipment" style="font: inherit; font-size: 14px; border: 1px solid #C9CEC6; border-radius: 8px; padding: 9px 12px; min-height: 44px; box-sizing: border-box; width: 220px">
+</label>
+</div>
+</div>
+
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 900px">
+<thead>
+<tr style="text-align: left; color: #55605B; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Work order</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Complex</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Severity</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Status</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Assigned to</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Due</th>
+</tr>
+</thead>
+<tbody>
+<tr style="background: #F2F9F7">
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9"><a href="work-order.html" style="font-weight: 600">WO-031 · Fix AHU-3 overconsumption</a><div style="font-size: 13px; color: #55605B">From A-101 · created today, 09:12 · <span style="color: #0A4F48; font-weight: 600">New</span></div></td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9">BSI Johor</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9"><span style="font-size: 12px; font-weight: 600; color: #8A1C2B; background: #FBE4E7; padding: 2px 8px; border-radius: 999px">Critical</span></td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9"><span style="font-size: 12px; font-weight: 600; color: #1F4E89; background: #E3ECF8; padding: 2px 8px; border-radius: 999px">Open</span></td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9">Mechanical team A</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9; font-variant-numeric: tabular-nums">4 Dec</td>
+</tr>
+<tr>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9"><a href="work-order.html" style="font-weight: 600">WO-030 · Trace night-time flow on water main</a><div style="font-size: 13px; color: #55605B">From A-103 · created 29 Nov</div></td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9">KSAB Johor</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9"><span style="font-size: 12px; font-weight: 600; color: #8A3B00; background: #FDEBD8; padding: 2px 8px; border-radius: 999px">High</span></td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9"><span style="font-size: 12px; font-weight: 600; color: #1F4E89; background: #E3ECF8; padding: 2px 8px; border-radius: 999px">Open</span></td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9">Plumbing contractor</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #ECEEE9; font-variant-numeric: tabular-nums">5 Dec</td>
+</tr>
+<tr>
+<td style="padding: 14px 12px"><a href="work-order.html" style="font-weight: 600">WO-029 · Investigate Chiller-1 baseload creep</a><div style="font-size: 13px; color: #55605B">From A-104 · created 25 Nov</div></td>
+<td style="padding: 14px 12px">KSAB Johor</td>
+<td style="padding: 14px 12px"><span style="font-size: 12px; font-weight: 600; color: #6B5200; background: #F8EFC9; padding: 2px 8px; border-radius: 999px">Medium</span></td>
+<td style="padding: 14px 12px"><span style="font-size: 12px; font-weight: 600; color: #6B5200; background: #F8EFC9; padding: 2px 8px; border-radius: 999px">In progress</span></td>
+<td style="padding: 14px 12px">Mechanical team B</td>
+<td style="padding: 14px 12px; font-variant-numeric: tabular-nums">6 Dec</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Recently resolved</h2>
+<a href="report.html" style="font-size: 14px; font-weight: 500">See savings report</a>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 760px">
+<tbody>
+<tr>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9"><span style="font-weight: 600">WO-027 · Restore inspection-bay lighting schedule</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9">BSI Johor</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9"><span style="font-size: 12px; font-weight: 600; color: #1E6B3A; background: #DFF1E5; padding: 2px 8px; border-radius: 999px">Resolved 12 Nov</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right; font-variant-numeric: tabular-nums">RM 3,978 est. saved</td>
+</tr>
+<tr>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9"><span style="font-weight: 600">WO-025 · Replace AHU-1 filters</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9">BKH Kedah</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9"><span style="font-size: 12px; font-weight: 600; color: #1E6B3A; background: #DFF1E5; padding: 2px 8px; border-radius: 999px">Resolved 4 Nov</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right; font-variant-numeric: tabular-nums">RM 8,262 est. saved</td>
+</tr>
+<tr>
+<td style="padding: 12px"><span style="font-weight: 600">WO-022 · Repair leaking cistern, Block B</span></td>
+<td style="padding: 12px">KSAB Johor</td>
+<td style="padding: 12px"><span style="font-size: 12px; font-weight: 600; color: #1E6B3A; background: #DFF1E5; padding: 2px 8px; border-radius: 999px">Resolved 28 Oct</span></td>
+<td style="padding: 12px; text-align: right; font-variant-numeric: tabular-nums">RM 1,848 est. saved</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+</main>
+
+<footer style="max-width: 1280px; margin: 0 auto; padding: 8px 32px 32px; font-size: 12px; color: #55605B; box-sizing: border-box">Demo build · synthetic data only · the role switcher is for demonstration and is not a security boundary</footer>
+</div>
+</body>
+</html>

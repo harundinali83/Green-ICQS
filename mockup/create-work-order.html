@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create work order dialog</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B60}a:hover{color:#0A4F48}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div style="min-height: 100vh; box-sizing: border-box; background: #5F6763; color: #18211E; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column">
+<div style="height: 68px; background: #0B211D; flex-shrink: 0" aria-hidden="true"></div>
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px">
+
+<div role="dialog" aria-modal="true" aria-labelledby="cwo-title" style="width: 640px; max-height: 790px; overflow: auto; background: #FFFFFF; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); display: flex; flex-direction: column">
+<div style="padding: 24px 28px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid #ECEEE9">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="cwo-title" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Create work order</h2>
+<span style="font-size: 14px; color: #55605B">From anomaly <a href="anomaly.html">A-101</a> · <span style="font-size: 12px; font-weight: 700; color: #8A1C2B; background: #FBE4E7; padding: 2px 8px; border-radius: 999px">Critical</span></span>
+</div>
+<a href="anomaly.html" aria-label="Close" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: #3C4642">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</a>
+</div>
+
+<form style="padding: 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Title
+<input type="text" value="Fix AHU-3 overconsumption — BSI Level 2 arrival hall" style="font: inherit; font-weight: 400; border: 1px solid #C9CEC6; border-radius: 8px; padding: 10px 12px; min-height: 44px; box-sizing: border-box">
+</label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Complex
+<input type="text" value="BSI Johor · AHU-3" readonly="readonly" style="font: inherit; font-weight: 400; border: 1px solid #DADDD6; background: #F4F5F2; color: #3C4642; border-radius: 8px; padding: 10px 12px; min-height: 44px; box-sizing: border-box">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Severity
+<input type="text" value="Critical" readonly="readonly" style="font: inherit; font-weight: 400; border: 1px solid #DADDD6; background: #F4F5F2; color: #3C4642; border-radius: 8px; padding: 10px 12px; min-height: 44px; box-sizing: border-box">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Assign to
+<select style="font: inherit; font-weight: 400; border: 1px solid #0E6B60; box-shadow: 0 0 0 3px #CFE7E2; border-radius: 8px; padding: 10px 12px; min-height: 44px; background: #FFFFFF">
+<option>Choose a team…</option>
+<option selected="selected">Mechanical team A</option>
+<option>Mechanical team B</option>
+<option>BMS contractor</option>
+</select>
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Due date
+<input type="date" value="2026-12-04" style="font: inherit; font-weight: 400; border: 1px solid #C9CEC6; border-radius: 8px; padding: 10px 12px; min-height: 44px; box-sizing: border-box">
+</label>
+</div>
+
+<fieldset style="border: 1px solid #DADDD6; border-radius: 10px; padding: 12px 16px 14px; margin: 0; display: flex; flex-direction: column; gap: 4px">
+<legend style="font-size: 14px; font-weight: 600; padding: 0 6px">Recommended steps (from the rule playbook)</legend>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; padding: 6px 0"><input type="checkbox" checked="checked" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0E6B60">Inspect and replace clogged pre-filters and bag filters</label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; padding: 6px 0"><input type="checkbox" checked="checked" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0E6B60">Compare VSD speed with the BMS command; recalibrate if drifting</label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; padding: 6px 0"><input type="checkbox" checked="checked" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0E6B60">Check outdoor-air and return dampers for a stuck-open position</label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; padding: 6px 0"><input type="checkbox" checked="checked" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0E6B60">Confirm the supply-air set-point matches the design value</label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; padding: 6px 0"><input type="checkbox" checked="checked" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0E6B60">Re-check consumption against baseline 24 h after the fix</label>
+</fieldset>
+
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Notes for the team <span style="font-weight: 400; color: #55605B">(optional)</span>
+<textarea rows="2" placeholder="Access arrangements, safety notes…" style="font: inherit; font-weight: 400; border: 1px solid #C9CEC6; border-radius: 8px; padding: 10px 12px; resize: vertical"></textarea>
+</label>
+</form>
+
+<div style="padding: 16px 28px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #ECEEE9">
+<span style="font-size: 13px; color: #55605B">The work order starts as <strong style="color: #1F4E89">Open</strong>.</span>
+<div style="display: flex; gap: 10px">
+<a href="anomaly.html" style="display: inline-flex; align-items: center; padding: 11px 18px; min-height: 44px; box-sizing: border-box; border: 1px solid #C9CEC6; border-radius: 10px; color: #18211E; text-decoration: none; font-weight: 500">Cancel</a>
+<a href="work-orders.html" style="display: inline-flex; align-items: center; padding: 11px 20px; min-height: 44px; box-sizing: border-box; background: #0E6B60; border-radius: 10px; color: #FFFFFF; text-decoration: none; font-weight: 600">Create work order</a>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

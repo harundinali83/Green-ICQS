@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savings and policy report</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4F5F2}
+a{color:#0E6B60}a:hover{color:#0A4F48}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div style="min-height: 100vh; background: #F4F5F2; color: #18211E; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<header style="background: #10302A; color: #FFFFFF">
+<div style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; text-decoration: none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7FD1C2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg>
+<span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">ICQS Utility Savings Copilot</span><span style="font-size: 12px; color: #B8CBC5">MOHA · Synthetic demo data</span></span>
+</a>
+<nav aria-label="Main" style="display: flex; gap: 4px; flex-wrap: wrap">
+<a href="index.html" style="color: #D6E4E0; text-decoration: none; padding: 11px 14px; border-radius: 8px; font-weight: 500">Overview</a>
+<a href="work-orders.html" style="color: #D6E4E0; text-decoration: none; padding: 11px 14px; border-radius: 8px; font-weight: 500">Work orders</a>
+<a href="report.html" aria-current="page" style="color: #FFFFFF; background: #1E4A42; text-decoration: none; padding: 11px 14px; border-radius: 8px; font-weight: 600">Report</a>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<label style="font-size: 13px; color: #B8CBC5; display: flex; align-items: center; gap: 8px">Viewing as
+<select style="font: inherit; font-size: 14px; color: #18211E; background: #FFFFFF; border: 0; border-radius: 8px; padding: 10px 12px; min-height: 44px">
+<option>Facility Manager</option>
+<option>Maintenance Lead</option>
+<option selected="selected">Reviewer (read-only)</option>
+</select>
+</label>
+<button type="button" style="font: inherit; font-size: 14px; color: #FFFFFF; background: transparent; border: 1px solid #5E7F78; border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer">Reset demo</button>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box">
+
+<div role="note" style="display: flex; align-items: center; gap: 10px; background: #E3ECF8; color: #173B68; border-radius: 10px; padding: 10px 16px; font-size: 14px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+<span><strong>Read-only view.</strong> Reviewers can see results and assumptions but cannot change work orders.</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600; letter-spacing: -0.01em">Savings &amp; policy report</h1>
+<p style="margin: 0; color: #55605B">Pilot complexes · 1 Oct – 2 Dec 2026 · 4 resolved actions · MVP estimates on synthetic data</p>
+</div>
+<button type="button" style="font: inherit; font-weight: 500; background: #FFFFFF; color: #18211E; border: 1px solid #C9CEC6; border-radius: 10px; padding: 11px 18px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 14h12v8H6z"></path></svg>
+Print / save as PDF</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #55605B; font-weight: 500">Cost avoided (est.)</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; color: #0E6B60">RM 42,240</span>
+<span style="font-size: 13px; color: #55605B">+RM 28,152 from WO-031 today</span>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #55605B; font-weight: 500">Electricity avoided</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">79,200 kWh</span>
+<span style="font-size: 13px; color: #55605B">≈ 285 GJ</span>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #55605B; font-weight: 500">Water avoided</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">660 m³</span>
+<span style="font-size: 13px; color: #55605B">1 leak repair</span>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #55605B; font-weight: 500">Emissions avoided</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">60.2 tCO₂e</span>
+<span style="font-size: 13px; color: #55605B">electricity only</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+<section style="flex: 3 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Progress toward the annual target</h2>
+<p style="margin: 0; font-size: 14px; color: #3C4642">Target: 15–20% utility reduction across all 19 ICQS complexes = <strong>RM 4.0M – 5.3M per year</strong></p>
+<div style="position: relative; height: 36px; background: #ECEEE9; border-radius: 8px; overflow: hidden" role="img" aria-label="Annualised run-rate RM 0.51 million per year, against a target band of RM 4.0 to 5.3 million per year">
+<div style="position: absolute; top: 0; bottom: 0; left: 75.5%; right: 0; background: #CFE7E2; border-left: 2px dashed #0E6B60"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 0; width: 9.7%; background: #0E6B60"></div>
+</div>
+<div style="position: relative; height: 18px; font-size: 12px; color: #55605B" aria-hidden="true">
+<span style="position: absolute; left: 0">RM 0</span>
+<span style="position: absolute; left: 75.5%; transform: translateX(-50%)">RM 4.0M</span>
+<span style="position: absolute; right: 0">RM 5.3M</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 14px">
+<span><strong style="font-size: 18px; font-family: 'Space Grotesk', sans-serif">RM 0.51M / yr</strong> annualised run-rate from resolved actions</span>
+<span style="color: #55605B">12.8% of the lower target · pilot covers 3 of 19 complexes (82.6% of spend)</span>
+</div>
+</section>
+
+<section style="flex: 2 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Savings by complex</h2>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">BSI Johor</span><span style="font-variant-numeric: tabular-nums">RM 32,130 · 2 actions</span></div>
+<div style="height: 12px; background: #ECEEE9; border-radius: 6px"><div style="width: 100%; height: 100%; background: #0E6B60; border-radius: 6px"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">BKH Kedah</span><span style="font-variant-numeric: tabular-nums">RM 8,262 · 1 action</span></div>
+<div style="height: 12px; background: #ECEEE9; border-radius: 6px"><div style="width: 25.7%; height: 100%; background: #0E6B60; border-radius: 6px"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">KSAB Johor</span><span style="font-variant-numeric: tabular-nums">RM 1,848 · 1 action</span></div>
+<div style="height: 12px; background: #ECEEE9; border-radius: 6px"><div style="width: 5.8%; height: 100%; background: #0E6B60; border-radius: 6px"></div></div>
+</div>
+</div>
+</section>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Resolved actions</h2>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 820px">
+<thead>
+<tr style="text-align: left; color: #55605B; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Work order</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Complex</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600">Resolved</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600; text-align: right">Avoided</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600; text-align: right">Cost avoided</th>
+<th style="padding: 10px 12px; border-bottom: 1px solid #DADDD6; font-weight: 600; text-align: right">tCO₂e</th>
+</tr>
+</thead>
+<tbody style="font-variant-numeric: tabular-nums">
+<tr style="background: #F2F9F7">
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9"><span style="font-weight: 600">WO-031 · Fix AHU-3 overconsumption</span> <span style="font-size: 12px; font-weight: 600; color: #0A4F48">New</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9">BSI Johor</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9">2 Dec</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">55,200 kWh</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">RM 28,152</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">42.0</td>
+</tr>
+<tr>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9"><span style="font-weight: 600">WO-027 · Restore inspection-bay lighting schedule</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9">BSI Johor</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9">12 Nov</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">7,800 kWh</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">RM 3,978</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">5.9</td>
+</tr>
+<tr>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9"><span style="font-weight: 600">WO-025 · Replace AHU-1 filters</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9">BKH Kedah</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9">4 Nov</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">16,200 kWh</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">RM 8,262</td>
+<td style="padding: 12px; border-bottom: 1px solid #ECEEE9; text-align: right">12.3</td>
+</tr>
+<tr>
+<td style="padding: 12px; border-bottom: 1px solid #DADDD6"><span style="font-weight: 600">WO-022 · Repair leaking cistern, Block B</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #DADDD6">KSAB Johor</td>
+<td style="padding: 12px; border-bottom: 1px solid #DADDD6">28 Oct</td>
+<td style="padding: 12px; border-bottom: 1px solid #DADDD6; text-align: right">660 m³</td>
+<td style="padding: 12px; border-bottom: 1px solid #DADDD6; text-align: right">RM 1,848</td>
+<td style="padding: 12px; border-bottom: 1px solid #DADDD6; text-align: right">—</td>
+</tr>
+<tr style="font-weight: 700">
+<td style="padding: 12px" colspan="3">Total</td>
+<td style="padding: 12px; text-align: right">79,200 kWh · 660 m³</td>
+<td style="padding: 12px; text-align: right">RM 42,240</td>
+<td style="padding: 12px; text-align: right">60.2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 1 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Assumptions behind these numbers</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; font-size: 14px">
+<dt style="color: #55605B">Electricity tariff</dt><dd style="margin: 0">RM 0.51/kWh <span style="color: #8A3B00; font-weight: 600">· demo value, confirm against the published TNB tariff</span></dd>
+<dt style="color: #55605B">Water tariff</dt><dd style="margin: 0">RM 2.80/m³ <span style="color: #8A3B00; font-weight: 600">· demo value, confirm with the state water operator</span></dd>
+<dt style="color: #55605B">Grid emission factor</dt><dd style="margin: 0">0.76 kgCO₂e/kWh <span style="color: #8A3B00; font-weight: 600">· demo value, confirm against the published Malaysian grid factor</span></dd>
+<dt style="color: #55605B">Duration avoided</dt><dd style="margin: 0">30 days of excess per resolved anomaly</dd>
+<dt style="color: #55605B">Baseline</dt><dd style="margin: 0">Hour-of-week median, trailing 4 weeks, per meter</dd>
+<dt style="color: #55605B">Annualising</dt><dd style="margin: 0">Daily excess avoided × 365</dd>
+</dl>
+</section>
+
+<section style="flex: 1 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDD6; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Policy alignment</h2>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="border: 1px solid #ECEEE9; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 600">EECA 2024 · ISO 50001</span>
+<span style="font-size: 14px; color: #3C4642">Meter-level records, anomalies and closed actions give Registered Energy Managers the evidence trail for complexes at or above the 21,600 GJ/yr threshold.</span>
+</div>
+<div style="border: 1px solid #ECEEE9; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 600">RMK-13</span>
+<span style="font-size: 14px; color: #3C4642">Turns federal-building decarbonisation into measured operational savings: 60.2 tCO₂e avoided in this period.</span>
+</div>
+<div style="border: 1px solid #ECEEE9; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 600">WST 2040</span>
+<span style="font-size: 14px; color: #3C4642">Water baselines and night-flow leak detection (WO-022, WO-030) support water-efficiency goals.</span>
+</div>
+</div>
+</section>
+</div>
+
+</main>
+
+<footer style="max-width: 1280px; margin: 0 auto; padding: 8px 32px 32px; font-size: 12px; color: #55605B; box-sizing: border-box">Demo build · synthetic data only · the role switcher is for demonstration and is not a security boundary</footer>
+</div>
+</body>
+</html>
