@@ -82,7 +82,19 @@ describe("entity schemas accept valid records", () => {
         meterId: "bsi-ahu-3",
         method: "hour-of-week-median",
         windowWeeks: 4,
+        weeksOfData: 4,
         expected: Array.from({ length: 168 }, () => 202),
+      },
+    ],
+    [
+      "Baseline with gaps and less data than asked for",
+      BaselineSchema,
+      {
+        meterId: "bsi-ahu-3",
+        method: "hour-of-week-median",
+        windowWeeks: 4,
+        weeksOfData: 0.5,
+        expected: Array.from({ length: 168 }, (_, h) => (h < 84 ? 202 : null)),
       },
     ],
     ["DetectedAnomaly", DetectedAnomalySchema, detectedAnomaly],
@@ -146,7 +158,19 @@ describe("entity schemas reject invalid records", () => {
       meterId: "m",
       method: "hour-of-week-median",
       windowWeeks: 4,
+      weeksOfData: 4,
       expected: [1, 2, 3],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a baseline with more data than its window", () => {
+    const result = BaselineSchema.safeParse({
+      meterId: "m",
+      method: "hour-of-week-median",
+      windowWeeks: 4,
+      weeksOfData: 5,
+      expected: Array.from({ length: 168 }, () => 1),
     });
     expect(result.success).toBe(false);
   });

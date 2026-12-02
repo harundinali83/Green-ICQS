@@ -106,14 +106,25 @@ export const HOURS_PER_WEEK = 168;
 
 /**
  * Expected consumption per hour of the week. `expected[h]` is the value for
- * hour-of-week `h` (0 = Monday 00:00 local time, 167 = Sunday 23:00).
+ * hour-of-week `h` (0 = Monday 00:00 local time, 167 = Sunday 23:00), or null
+ * when the window held no reading for that hour (GI-06).
+ *
+ * `windowWeeks` is the window asked for; `weeksOfData` is how much of it the
+ * readings actually cover. `weeksOfData < windowWeeks` means the baseline was
+ * built from less data than asked for.
  */
-export const BaselineSchema = z.object({
-  meterId: IdSchema,
-  method: BaselineMethodSchema,
-  windowWeeks: z.int().positive(),
-  expected: z.array(nonNegative).length(HOURS_PER_WEEK),
-});
+export const BaselineSchema = z
+  .object({
+    meterId: IdSchema,
+    method: BaselineMethodSchema,
+    windowWeeks: z.int().positive(),
+    weeksOfData: nonNegative,
+    expected: z.array(nonNegative.nullable()).length(HOURS_PER_WEEK),
+  })
+  .refine((b) => b.weeksOfData <= b.windowWeeks, {
+    error: "weeksOfData cannot exceed windowWeeks",
+    path: ["weeksOfData"],
+  });
 export type Baseline = z.infer<typeof BaselineSchema>;
 
 const detectedAnomalyShape = {
