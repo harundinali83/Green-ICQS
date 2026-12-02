@@ -1,0 +1,436 @@
+# ARCHITECTURE.md: ICQS Green Maintenance & Utility Savings Copilot (MVP)
+
+> This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
+> Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
+
+---
+
+## 1. Goals and constraints
+
+The architecture has one job: deliver a reliable, explainable **Monitor → Detect → Act → Track & Report** demo loop on Vercel.
+
+| Driver | Architectural consequence |
+|---|---|
+| A live web demo for capstone reviewers | Next.js App Router on Vercel, with no infrastructure to manage |
+| Seeded or synthetic data only | Data is versioned JSON in the repo, with no live meter, BMS or SCADA connections |
+| Rules must be explainable at the defence | Anomaly rules and savings formulas are **pure, deterministic TypeScript functions** |
+| `strict` TypeScript, runtime validation | Shared domain types; `zod` schemas validate seed data and all API and form inputs |
+| Zero-error quality gates | `tsc --noEmit`, lint, unit tests and `next build` must pass in CI before merging |
+| No sensitive data | Only synthetic or publicly presented figures are committed; no secrets in the repo |
+
+**Out of scope for v1, as the brief defines it:**
+- live hardware integration
+- VR/AR
+- JKR procurement workflows
+- reinvestment budgeting
+- SSO / enterprise identity
+- ML pipelines
+- streaming infrastructure
+
+The design leaves **seams** for some of these (section 9) but does not build them.
+
+---
+
+## 2. System context
+
+```mermaid
+flowchart LR
+    FM["Facility / Energy Manager"]
+    ML["Maintenance / Engineering Lead"]
+    PR["MOHA Policy Reviewer<br/>(read-only)"]
+
+    subgraph Vercel
+        APP["Copilot web app<br/>Next.js App Router"]
+    end
+
+    SEED[("Seed data<br/>/data/*.json<br/>(synthetic)")]
+    GH["GitHub repo<br/>PRs + Actions CI"]
+
+    FM --> APP
+    ML --> APP
+    PR --> APP
+    SEED -->|bundled at build| APP
+    GH -->|preview & production deploys| Vercel
+```
+
+The app has no external runtime dependencies. Everything it needs ships in the deployment bundle.
+
+---
+
+## 3. Logical architecture
+
+The app has four layers. Dependencies point **inwards**: the UI depends on the application services, and the services depend on the domain. The domain depends on nothing.
+
+```mermaid
+flowchart TB
+    subgraph UI["Presentation: src/app, src/components"]
+        P1[Pages: Server Components]
+        P2[Interactive widgets: Client Components]
+    end
+
+    subgraph SVC["Application services: src/server"]
+        S1[Monitoring service]
+        S2[Anomaly service]
+        S3[Work-order service]
+        S4[Reporting service]
+    end
+
+    subgraph DOM["Domain: src/domain (pure TS, no I/O)"]
+        D1[types.ts + zod schemas]
+        D2[baseline.ts]
+        D3[rules/*.ts: anomaly rules]
+        D4[savings.ts: RM & CO₂]
+        D5[workOrder.ts: state machine]
+        D6[factors.ts: tariffs & emission factors]
+    end
+
+    subgraph DATA["Data access: src/data"]
+        R1[SeedRepository: reads /data/*.json]
+        R2[WorkOrderStore interface]
+    end
+
+    UI --> SVC --> DOM
+    SVC --> DATA
+    DATA --> DOM
+```
+
+**Rules:**
+- `src/domain` must never import from Next.js, React, `fs` or `fetch`. This is what makes it easy to unit-test and to explain at the defence.
+- Pages call services. Services combine repositories with domain functions.
+- All data entering the system goes through a `zod` schema: seed files at load time, and form and API payloads at request time.
+
+---
+
+## 4. Core loop: Monitor → Detect → Act → Track & Report
+
+```mermaid
+sequenceDiagram
+    actor FM as Facility Manager
+    actor ML as Maintenance Lead
+    participant UI as Web app
+    participant SVC as Services
+    participant DOM as Domain (pure)
+    participant ST as WorkOrderStore
+
+    FM->>UI: Open complex (e.g. BSI)
+    UI->>SVC: getComplexOverview(id)
+    SVC->>DOM: computeBaseline(readings)
+    SVC->>DOM: runRules(readings, baseline)
+    DOM-->>SVC: Anomaly[] (severity, likely cause, excess kWh/m³)
+    SVC-->>UI: Baseline vs recent + anomalies
+    Note over FM,DOM: MONITOR + DETECT
+
+    FM->>UI: Create work order on anomaly
+    UI->>SVC: createWorkOrder(anomalyId)
+    SVC->>DOM: buildWorkOrder(anomaly, playbook)
+    SVC->>ST: save(Open)
+    Note over FM,ST: ACT
+
+    ML->>UI: Filter actions, update status
+    UI->>SVC: transition(id, InProgress → Resolved)
+    SVC->>DOM: assertTransition()
+    SVC->>ST: save(Resolved, resolvedAt)
+
+    FM->>UI: View savings report
+    UI->>SVC: getSavingsSummary()
+    SVC->>DOM: estimateSavings(resolved orders, factors)
+    DOM-->>UI: RM, kWh, m³, kgCO₂e + policy alignment notes
+    Note over FM,ST: TRACK & REPORT
+```
+
+---
+
+## 5. Domain model
+
+### 5.1 Types (`src/domain/types.ts`)
+
+Each type has a matching `zod` schema. The TypeScript types are inferred from the schemas with `z.infer`, so the two can never drift apart.
+
+```ts
+type ComplexId = string;          // e.g. "bsi-johor", "ksab", "bkh"
+type UtilityType = "electricity" | "water";
+type Severity = "low" | "medium" | "high" | "critical";
+type WorkOrderStatus = "Open" | "InProgress" | "Resolved";
+
+interface Complex {
+  id: ComplexId;
+  name: string;                   // "Bangunan Sultan Iskandar"
+  state: string;                  // "Johor"
+  floorAreaM2: number;
+  annualUtilitySpendRM: number;   // public capstone figure
+  meters: Meter[];
+}
+
+interface Meter {
+  id: string;
+  complexId: ComplexId;
+  utility: UtilityType;
+  system: "whole-building" | "AHU" | "chiller" | "lighting" | "cold-chain" | "water-main";
+  unit: "kWh" | "m3";
+}
+
+interface Reading {
+  meterId: string;
+  timestamp: string;              // ISO 8601, local time (Asia/Kuala_Lumpur)
+  value: number;                  // consumption over the interval
+}
+
+interface Baseline {
+  meterId: string;
+  method: "hour-of-week-median";
+  windowWeeks: number;
+  expected: Record<number, number>; // hourOfWeek (0–167) → expected value
+}
+
+interface Anomaly {
+  id: string;
+  meterId: string;
+  complexId: ComplexId;
+  ruleId: RuleId;
+  severity: Severity;
+  start: string;
+  end: string;
+  observed: number;
+  expected: number;
+  excess: number;                 // observed − expected, in meter units
+  likelyCause: string;            // from the rule's explanation
+}
+
+interface WorkOrder {
+  id: string;
+  anomalyId: string;
+  complexId: ComplexId;
+  title: string;
+  recommendedSteps: string[];     // from the rule's playbook
+  status: WorkOrderStatus;
+  assignee?: string;
+  createdAt: string;
+  updatedAt: string;
+  resolvedAt?: string;
+  notes?: string;
+}
+
+interface SavingsEstimate {
+  workOrderId: string;
+  avoidedKWh: number;
+  avoidedM3: number;
+  savedRM: number;
+  avoidedKgCO2e: number;
+  assumptions: string[];          // shown in the UI for transparency
+}
+```
+
+### 5.2 Work-order state machine (`src/domain/workOrder.ts`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open: created from anomaly
+    Open --> InProgress: assigned / started
+    InProgress --> Resolved: intervention logged
+    InProgress --> Open: reopened
+    Resolved --> [*]
+```
+
+`assertTransition(from, to)` rejects any transition not shown above. Savings are calculated **only** for `Resolved` orders.
+
+---
+
+## 6. Domain logic
+
+### 6.1 Baseline (`baseline.ts`) (proposed)
+
+**Method: hour-of-week median.** For each meter, the expected value for each of the 168 hours of the week is the median of that hour over a trailing window of weeks (default 4).
+
+This method suits ICQS complexes because:
+- it captures their 24/7 operating pattern and their weekday/weekend differences;
+- it is simple to explain;
+- unlike a mean, it is not distorted by the spikes the rules are trying to find.
+
+### 6.2 Anomaly rules (`rules/*.ts`)
+
+Every rule is a pure function with the same signature, so new rules can be added without touching the engine:
+
+```ts
+interface Rule {
+  id: RuleId;
+  appliesTo: (meter: Meter) => boolean;
+  detect: (readings: Reading[], baseline: Baseline) => Anomaly[];
+  explanation: string;            // likely cause, shown to users
+  playbook: string[];             // recommended steps → work order
+}
+```
+
+| Rule (proposed) | Applies to | Triggers when | Example likely cause |
+|---|---|---|---|
+| `ahu-overconsumption` | AHU / chiller meters | Consumption > baseline × (1 + threshold) for ≥ N consecutive hours | Clogged filters, a faulty VSD, a stuck damper or a wrong set-point |
+| `off-hours-load` | Whole-building / lighting meters | Load in designated low-occupancy hours > baseline × threshold | Lighting or equipment left on, a BMS schedule override |
+| `continuous-baseload-creep` | Whole-building meters | The daily minimum load rises steadily over the window | Equipment not cycling, cold-chain door seals failing |
+| `water-surge` | Water meters | Night-time flow > baseline × threshold, or a sudden daily jump | A leak, a running cistern, a cooling-tower overflow |
+
+**Severity** depends on the estimated RM impact per day of the excess, not only on the percentage deviation. A 30% spike at BSI matters more than a 30% spike at a small complex.
+
+All thresholds sit in one `rules/config.ts` so they can be tuned and shown to reviewers.
+
+### 6.3 Savings (`savings.ts`, `factors.ts`)
+
+For a resolved work order:
+
+```
+avoidedUnits  = excess rate during the anomaly × assumed duration avoided
+savedRM       = avoidedKWh × electricityTariffRMperKWh + avoidedM3 × waterTariffRMperM3
+avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
+```
+
+- The **"assumed duration avoided"** is the period the waste would have continued without intervention. It is a named, configurable assumption (proposed default: 30 days), not a hidden constant.
+- **Tariffs and the grid emission factor** live in `factors.ts`. Each value comes with a source note, and every `SavingsEstimate` carries its `assumptions[]` so the UI can show them. This meets the brief's requirement for "savings formula transparency". The values must be confirmed with published TNB tariff and Malaysian grid emission factor sources before the demo.
+- Portfolio totals are shown against the **15%–20% / RM4.0M–RM5.3M per year** target. They are labelled as MVP estimates on synthetic data.
+
+---
+
+## 7. Presentation layer
+
+### 7.1 Routes (`src/app`) (proposed)
+
+| Route | Primary user | Purpose | Loop stage |
+|---|---|---|---|
+| `/` | All | Portfolio overview: complexes ranked by utility burden, open anomalies, savings to date | Monitor |
+| `/complexes/[id]` | Facility Manager | Baseline vs recent charts per meter; anomaly list for the complex | Monitor, Detect |
+| `/anomalies/[id]` | Facility Manager | Anomaly detail: observed vs expected, likely cause, "Create work order" button | Detect, Act |
+| `/work-orders` | Maintenance Lead | Filterable list (status, complex, severity) | Act |
+| `/work-orders/[id]` | Maintenance Lead | Recommended steps, status transitions, notes | Act |
+| `/report` | Policy Reviewer | Aggregate RM / kWh / m³ / CO₂ savings, assumptions, EECA 2024 / RMK-13 / WST 2040 alignment notes | Track & Report |
+
+- Pages are **Server Components** that call services directly.
+- Interactive parts (charts, filters, status buttons) are **Client Components**.
+- Mutations go through **Server Actions**, which validate input with `zod`.
+
+### 7.2 Roles (proposed)
+
+SSO is out of scope. A simple **role switcher** in the header (Facility Manager, Maintenance Lead, Reviewer) sets a cookie. It changes:
+- which actions are shown (for example, the Reviewer sees no edit buttons);
+- the default landing page.
+
+The role switcher is for demonstration only. It is **not** a security boundary, and the UI says so.
+
+---
+
+## 8. Data and persistence
+
+### 8.1 Seed data (`/data`)
+
+```
+data/
+  complexes.json        # 3 pilot complexes: BSI Johor, KSAB, BKH (public figures only)
+  meters.json
+  readings/
+    bsi-johor.json      # hourly readings, ~8 weeks per meter
+    ksab.json
+    bkh.json
+scripts/
+  generate-seed.ts      # deterministic generator (fixed random seed)
+```
+
+- `generate-seed.ts` produces realistic 24/7 load profiles: a cooling-driven daily curve, a weekday/weekend difference and noise. It then **injects known anomaly scenarios** (for example, an AHU spike at BSI and a night-time water surge at KSAB).
+- The demo is therefore repeatable, and tests can check that each injected scenario is detected.
+- Seed files are validated against the `zod` schemas in a unit test, so a bad seed fails CI.
+
+### 8.2 Work-order persistence (answers open question 2) (proposed)
+
+Services depend on an interface, not on a specific storage technology:
+
+```ts
+interface WorkOrderStore {
+  list(filter?: WorkOrderFilter): Promise<WorkOrder[]>;
+  get(id: string): Promise<WorkOrder | null>;
+  save(order: WorkOrder): Promise<void>;
+  reset(): Promise<void>;         // "Reset demo" button
+}
+```
+
+| Option | Persistence | Effort | Recommendation |
+|---|---|---|---|
+| `CookieWorkOrderStore` / client `localStorage` | Per browser | Lowest | Acceptable fallback |
+| **Hosted key-value or Postgres (via Vercel Marketplace)** | Shared across all viewers and deployments | Low–medium; needs one env var | **Recommended for v1** if reviewers should see one shared state |
+| In-memory module state | Lost on every cold start or new serverless instance | — | **Avoid.** It is unreliable on Vercel |
+
+Start with the browser-local store so the loop works with **zero configuration**. Switch to the hosted store by changing one line in `src/data/index.ts` once an env var is set. Either way, a **"Reset demo"** action restores the seeded state before each presentation.
+
+---
+
+## 9. Extension seams (v2+, not built)
+
+| Future capability | Seam that makes it possible |
+|---|---|
+| Live smart meters / BMS / SCADA | Replace `SeedRepository` with a `ReadingSource` adapter; the domain and rules are unchanged |
+| More complexes (all 19) | Data-driven: add entries to `complexes.json` / the data source |
+| ML anomaly detection | Add a `Rule` implementation backed by a model; it keeps the same `Anomaly` output |
+| SSO / real roles | Replace the role-cookie helper with an auth provider; route guards already centralised in `src/server/auth.ts` |
+| JKR outcome-contract reporting | A new reporting service that consumes the existing `SavingsEstimate` records |
+
+---
+
+## 10. Repository layout
+
+```
+.
+├─ BRIEF.md
+├─ ARCHITECTURE.md
+├─ README.md
+├─ .env.example                 # documents variable names only (e.g. KV/DB URL); no values
+├─ .github/workflows/ci.yml
+├─ data/                        # synthetic seed data (section 8.1)
+├─ scripts/generate-seed.ts
+├─ src/
+│  ├─ app/                      # routes (section 7.1), layouts, server actions
+│  ├─ components/               # UI + charts (client components where needed)
+│  ├─ server/                   # application services, auth/role helper
+│  ├─ data/                     # SeedRepository, WorkOrderStore implementations
+│  └─ domain/                   # pure TS: types, schemas, baseline, rules, savings, workOrder
+└─ tests/
+   ├─ domain/                   # unit tests: rules, baseline, savings, transitions
+   └─ data/                     # seed-schema validation, injected-scenario detection
+```
+
+**Tooling (proposed):** Next.js (App Router) · TypeScript `strict` · Tailwind CSS · `zod` · Recharts (charts) · Vitest (unit tests) · ESLint.
+
+---
+
+## 11. Quality, CI/CD and deployment
+
+```mermaid
+flowchart LR
+    B["feature/* branch"] -->|push| PR["Pull Request"]
+    PR --> CI["GitHub Actions<br/>install → tsc --noEmit → lint → test → next build"]
+    PR --> PV["Vercel Preview URL"]
+    CI -->|all green + review| M["merge to protected main"]
+    M --> PROD["Vercel Production"]
+```
+
+- **Branch protection on `main`:** requires a PR, a passing `ci.yml` and no direct pushes.
+- **Quality gates:** `tsc --noEmit`, ESLint, Vitest and `npm run build` must all pass with zero errors.
+- **Test focus:** the domain layer. Every rule has tests for both firing and not firing. The savings formulas have worked examples that match what will be presented at the defence. Every invalid state transition is rejected.
+- **Secrets:** stored only in Vercel Environment Variables. `.env*` is git-ignored, and `.env.example` lists the variable names.
+
+---
+
+## 12. Non-functional notes
+
+- **Performance:** about 3 complexes × a few meters × 8 weeks of hourly data comes to tens of thousands of points. Calculating baselines and rules on the server per request is fast enough. Cache results per complex if needed (`unstable_cache` / route segment caching).
+- **Explainability:** every anomaly shows observed vs expected and the rule that fired. Every savings figure shows its assumptions.
+- **Accessibility:** charts have a data-table fallback; severity is not shown by colour alone.
+- **Data protection:** synthetic or public figures only, as the brief requires. Nothing operational or security-sensitive about border complexes is modelled, such as layouts or equipment locations.
+
+---
+
+## 13. Decisions and open questions
+
+| # | Brief's open question | Proposed answer |
+|---|---|---|
+| 1 | Framework / package setup | Next.js App Router + TypeScript strict + Tailwind + zod + Recharts + Vitest |
+| 2 | Work-order persistence | `WorkOrderStore` interface; browser-local store first, hosted KV/Postgres when shared state is needed; never in-memory |
+| 3 | Demo complexes and scenarios | **BSI Johor:** AHU overconsumption (largest burden, RM15.20M/yr). **KSAB:** night-time water surge, to show the water/WST 2040 angle |
+
+**Still to confirm:**
+- the tariff and grid emission factor values and their citations (`factors.ts`);
+- the default "assumed duration avoided" used in savings estimates;
+- whether reviewers need one shared demo state, which decides the persistence option.
