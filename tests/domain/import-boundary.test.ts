@@ -1,5 +1,5 @@
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 // Guards the rule in eslint.config.mjs that keeps src/domain pure.
 const eslint = new ESLint({ cwd: process.cwd() });
@@ -12,6 +12,12 @@ async function lintAs(filePath: string, code: string) {
 }
 
 describe("src/domain import boundary", () => {
+  // The first lint loads the whole ESLint config, which can take longer than
+  // the default 5 s test timeout on a cold machine. Pay that cost once here.
+  beforeAll(async () => {
+    await lintAs("src/domain/warm-up.ts", "export {};\n");
+  }, 60_000);
+
   it.each([
     ['import { NextResponse } from "next/server";'],
     ['import next from "next";'],

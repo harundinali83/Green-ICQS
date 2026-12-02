@@ -15,6 +15,26 @@ npm ci
 
 Copy `.env.example` to `.env.local` and fill in the values when a ticket needs them. `.env*` files other than `.env.example` are git-ignored; never commit real values.
 
+## Database
+
+The app uses the **Green ICQS** Neon Postgres project (Postgres 18, `aws-ap-southeast-1`) through Drizzle ORM and the `@neondatabase/serverless` driver. `src/db/client.ts` holds the one client, which reads `DATABASE_URL`.
+
+| Environment | Neon branch | Where `DATABASE_URL` comes from |
+|---|---|---|
+| Local (`npm run dev`) | `dev` | `.env.local` (git-ignored) |
+| Vercel preview | one branch per preview, created by the Neon–Vercel integration | Set by the integration for that preview |
+| Vercel production | `main` | Vercel Production environment variable |
+
+`GET /api/health` runs `select 1` and returns `{"status":"ok","database":"ok"}` (HTTP 200), or `{"status":"error","database":"unavailable"}` (HTTP 503) without the error detail.
+
+One-time setup (project owner):
+
+1. **Local:** copy `.env.example` to `.env.local` and set `DATABASE_URL` to the `dev` branch's connection string (Neon console → Connect → branch `dev`).
+2. **Vercel:** install the Neon integration from the Vercel Marketplace, link it to the Green ICQS Neon project, and enable a database branch for each preview deployment. Production uses the `main` branch. Check in Vercel → Settings → Environment Variables that the integration sets `DATABASE_URL` (not only `POSTGRES_URL`) for Preview and Production.
+3. **GitHub Actions:** add repository secrets `NEON_API_KEY` (a Neon API key) and `NEON_PROJECT_ID` (`long-feather-24104152`). CI uses them to create temporary branches and migrate production (GI-03, GI-12).
+
+Never put a connection string in the repository, an issue, a PR or a CI log.
+
 ## Run
 
 ```bash
