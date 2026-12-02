@@ -39,6 +39,23 @@ describe("src/domain import boundary", () => {
     expect(rules).toContain("no-restricted-globals");
   });
 
+  it.each([
+    ["export const t = Date.now();", "no-restricted-properties"],
+    ["export const t = new Date();", "no-restricted-syntax"],
+    ["export const t = Date();", "no-restricted-syntax"],
+  ])("rejects the system clock: %s", async (code, rule) => {
+    const rules = await lintAs("src/domain/example.ts", `${code}\n`);
+    expect(rules).toContain(rule);
+  });
+
+  it("allows new Date(value)", async () => {
+    const rules = await lintAs(
+      "src/domain/example.ts",
+      "export const at = (ms: number) => new Date(ms);\n",
+    );
+    expect(rules).toEqual([]);
+  });
+
   it("allows zod", async () => {
     const rules = await lintAs(
       "src/domain/example.ts",

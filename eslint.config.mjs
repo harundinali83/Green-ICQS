@@ -37,6 +37,26 @@ const eslintConfig = defineConfig([
         "error",
         { name: "fetch", message: "src/domain must not do network I/O." },
       ],
+      // Time comes from the demo clock (`now` parameter), never the system clock.
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "Date",
+          property: "now",
+          message: "src/domain must take `now` as a parameter, not read Date.now().",
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: "src/domain must take `now` as a parameter, not call new Date().",
+        },
+        {
+          selector: "CallExpression[callee.name='Date'][arguments.length=0]",
+          message: "src/domain must take `now` as a parameter, not call Date().",
+        },
+      ],
     },
   },
   globalIgnores([
