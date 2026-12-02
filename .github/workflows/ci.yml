@@ -39,3 +39,69 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Migrations and database tests on a throwaway Neon branch (GI-03), so a
+  # broken migration is caught before it reaches production `main`.
+  db:
+    name: db
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Migrations match the schema
+        run: |
+          npx drizzle-kit check
+          npx drizzle-kit generate --name ci-drift-check
+          if [ -n "$(git status --porcelain drizzle)" ]; then
+            echo "::error::src/db/schema.ts has changes with no migration. Run npm run db:generate and commit drizzle/."
+            git status --porcelain drizzle
+            exit 1
+          fi
+
+      # Deleted at the end of the job; expires after two hours if that step
+      # never runs.
+      - name: Branch expiry time
+        id: expiry
+        run: echo "at=$(date -u -d '+2 hours' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Create throwaway Neon branch
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch_name: ci/run-${{ github.run_id }}-${{ github.run_attempt }}
+          parent_branch: main
+          expires_at: ${{ steps.expiry.outputs.at }}
+
+      - name: Apply migrations
+        env:
+          DATABASE_URL: ${{ steps.neon.outputs.db_url }}
+        run: npm run db:migrate
+
+      - name: Apply migrations again (no changes expected)
+        env:
+          DATABASE_URL: ${{ steps.neon.outputs.db_url }}
+        run: npm run db:migrate
+
+      - name: Database tests
+        env:
+          DATABASE_URL: ${{ steps.neon.outputs.db_url }}
+        run: npm run test:db
+
+      - name: Delete Neon branch
+        if: always() && steps.neon.outputs.branch_id != ''
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: ${{ steps.neon.outputs.branch_id }}

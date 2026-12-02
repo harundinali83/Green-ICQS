@@ -3,7 +3,7 @@
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
 >
-> **Build status (2 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), and the Neon connection, `src/db/client.ts` and `/api/health` (GI-02). Items that name a GI ticket, such as `migrate.yml` (GI-03), the seed loader (GI-11), the repositories (GI-12) or `e2e.yml` (GI-27), arrive with that ticket.
+> **Build status (2 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), and the schema, migrations and `migrate.yml` (GI-03). Items that name a GI ticket, such as the seed loader (GI-11), the repositories (GI-12) or `e2e.yml` (GI-27), arrive with that ticket.
 
 ---
 
@@ -425,7 +425,8 @@ The Drizzle schema in `src/db/schema.ts` defines ten tables. `npm run db:generat
 | Reference data | `portfolio`, `complexes`, `meters`, `readings`, `teams` |
 | Work orders | `work_orders`, `work_order_resolutions`, `work_order_steps`, `work_order_notes`, `work_order_events` |
 
-- Foreign keys are enforced, and only one open work order is allowed per `anomaly_id`.
+- Foreign keys are enforced (`on delete restrict` for reference data; a work order's steps, notes, events and resolution are deleted with it), and only one active (Open or InProgress) work order is allowed per `anomaly_id`, through a partial unique index.
+- `work_orders.number` is an identity column. The seed loader (GI-11) inserts the seeded numbers and moves the sequence past them.
 - Anomaly ids are deterministic (rule id + meter id + start time), so a work order still points at the same anomaly after the rules run again.
 - Savings are stored in `work_order_resolutions` when an order is resolved, so the report does not change if a factor is later corrected.
 

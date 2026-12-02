@@ -33,7 +33,21 @@ One-time setup (project owner):
 2. **Vercel:** install the Neon integration from the Vercel Marketplace, link it to the Green ICQS Neon project, and enable a database branch for each preview deployment. Production uses the `main` branch. Check in Vercel → Settings → Environment Variables that the integration sets `DATABASE_URL` (not only `POSTGRES_URL`) for Preview and Production.
 3. **GitHub Actions:** add repository secrets `NEON_API_KEY` (a Neon API key) and `NEON_PROJECT_ID` (`long-feather-24104152`). CI uses them to create temporary branches and migrate production (GI-03, GI-12).
 
+4. **Vercel Deployment Checks:** Vercel → Project → Settings → Deployment Checks → add the GitHub check `migrate`, so a production deploy is promoted only after `migrate.yml` has migrated the `main` branch.
+
 Never put a connection string in the repository, an issue, a PR or a CI log.
+
+### Schema and migrations
+
+The tables are defined in `src/db/schema.ts`; SQL migrations live in `drizzle/`.
+
+| Command | What it does |
+|---|---|
+| `npm run db:generate` | Writes a new migration in `drizzle/` from changes to `src/db/schema.ts`. Commit it with the schema change |
+| `npm run db:migrate` | Applies pending migrations to the branch in `DATABASE_URL` (locally, `dev`). Safe to run again |
+| `npm run test:db` | Database tests (constraints, foreign keys) against `DATABASE_URL`, each in a rolled-back transaction |
+
+Production `main` is migrated only by `.github/workflows/migrate.yml` after a merge, never from a laptop.
 
 ## Run
 
@@ -70,12 +84,14 @@ npm start
 | `src/domain` | Pure TypeScript: types, schemas, baseline, rules, savings, work orders |
 | `data/` | Synthetic seed data |
 | `scripts/` | Seed generator and other scripts |
-| `tests/` | Vitest tests (`tests/domain`, `tests/data`) |
+| `tests/` | Vitest tests (`tests/domain`, `tests/data`, `tests/db`); `tests/integration` needs a Neon branch (`npm run test:db`) |
+| `drizzle/` | SQL migrations generated from `src/db/schema.ts` |
 | `mockup/` | Static HTML screen mockups, deployed as a separate Vercel project |
 
 ## CI and deployment
 
-- `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`.
+- `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`. Its `db` job checks that `drizzle/` matches the schema, applies the migrations twice to a throwaway Neon branch, runs `npm run test:db` there, and deletes the branch.
+- `.github/workflows/migrate.yml` runs `db:migrate` on the production Neon `main` branch after every push to `main`.
 - `main` is protected: changes go through a pull request, and `ci` must pass.
 - Vercel deploys the Next.js app from the repository root, with a preview URL for every pull request.
 - The mockups deploy from a second Vercel project whose root directory is `mockup/`. The app build does not read `mockup/vercel.json`.

@@ -1,0 +1,58 @@
+name: migrate
+
+# Applies database migrations to the production Neon `main` branch after a
+# merge (GI-03). This is the only place production is migrated: never run
+# `db:migrate` against `main` from a laptop.
+#
+# Vercel builds the production deploy of the same commit in parallel. Vercel
+# Deployment Checks hold its promotion until this workflow's `migrate` check
+# passes, so the new code never serves on the old schema.
+# (Vercel → Project → Settings → Deployment Checks → add `migrate`.)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One production migration at a time, and never cancel one halfway.
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Neon's default database and owner role. If either is renamed in the
+      # Neon console, change them here too (the job fails loudly otherwise).
+      - name: Look up the production connection string
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+        run: |
+          url="$(npx --yes neonctl@9.12.0 connection-string main \
+            --project-id "$NEON_PROJECT_ID" --database-name neondb --role-name neondb_owner)"
+          if [ -z "$url" ]; then
+            echo "::error::Could not get the connection string for the Neon main branch."
+            exit 1
+          fi
+          echo "::add-mask::$url"
+          echo "DATABASE_URL=$url" >> "$GITHUB_ENV"
+
+      - name: Apply migrations to production
+        run: npm run db:migrate
