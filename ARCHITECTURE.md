@@ -2,6 +2,8 @@
 
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
+>
+> **Build status (2 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), and the Neon connection, `src/db/client.ts` and `/api/health` (GI-02). Items that name a GI ticket, such as `migrate.yml` (GI-03), the seed loader (GI-11), the repositories (GI-12) or `e2e.yml` (GI-27), arrive with that ticket.
 
 ---
 
@@ -490,6 +492,8 @@ flowchart LR
   | `NEON_API_KEY` | `ci.yml`, `migrate.yml` | Create and delete temporary Neon branches; look up the production connection |
   | `NEON_PROJECT_ID` | `ci.yml`, `migrate.yml` | Which Neon project to act on |
   | `VERCEL_AUTOMATION_BYPASS_SECRET` | `e2e.yml` | Lets the test through Vercel's preview protection |
+
+  `NEON_PROJECT_ID` is set. `NEON_API_KEY` is added through Neon's GitHub integration before GI-03, and `VERCEL_AUTOMATION_BYPASS_SECRET` before GI-27.
 
 - **Health check:** `GET /api/health` runs `select 1` and returns `ok` (200) or `unavailable` (503), with no error detail.
 
