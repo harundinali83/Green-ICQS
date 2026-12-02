@@ -24,7 +24,7 @@
 - Anomaly ids are deterministic (rule id + meter id + start time), so a work order still points at the same anomaly after the rules re-run.
 - Indexes on `readings (meter_id, ts)`, `work_orders (status)` and `work_orders (complex_id)`.
 - Scripts: `db:generate`, `db:migrate`, and a CI step that applies migrations to a throwaway Neon branch.
-- `.github/workflows/migrate.yml`: on push to `main`, runs `db:migrate` against the production Neon branch before Vercel's production deploy is promoted.
+- Vercel's `vercel-build` script runs `db:migrate` before `next build`, so each deploy migrates its own Neon branch (production: `main`) and a failed migration stops the deploy. (Changed from a `migrate.yml` workflow during the build, to avoid needing Vercel Deployment Checks.)
 
 **Acceptance criteria**
 

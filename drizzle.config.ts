@@ -4,8 +4,9 @@ import { defineConfig } from "drizzle-kit";
 // drizzle-kit settings for `npm run db:generate` and `npm run db:migrate`.
 //
 // DATABASE_URL picks the Neon branch. Locally it comes from .env.local (the
-// `dev` branch); in CI it comes from the workflow (a throwaway branch, or
-// `main` in migrate.yml). Production `main` is migrated only from CI.
+// `dev` branch); in CI it is a throwaway branch; on Vercel it is the deploy's
+// own branch (`npm run vercel-build`), which is the only way production
+// `main` is migrated.
 if (!process.env.DATABASE_URL && existsSync(".env.local")) {
   process.loadEnvFile(".env.local");
 }
