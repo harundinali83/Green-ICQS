@@ -1,0 +1,68 @@
+// Demo-clock helpers. Every time-relative function takes `now` as a parameter
+// and never reads the system clock, so the demo always runs at the seed's end
+// date (DEMO_NOW, read once in src/server/clock.ts). ARCHITECTURE.md section 12.
+//
+// The complexes are all in Malaysia, which is UTC+08:00 all year (no daylight
+// saving), so local days are computed with a fixed offset.
+
+/** An instant: a Date or an ISO 8601 date-time string with an offset. */
+export type Instant = Date | string;
+
+/** A half-open time window [from, to). */
+export interface TimeWindow {
+  from: Date;
+  to: Date;
+}
+
+export const LOCAL_UTC_OFFSET_MINUTES = 8 * 60;
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+const OFFSET_MS = LOCAL_UTC_OFFSET_MINUTES * MINUTE_MS;
+
+function toMs(instant: Instant): number {
+  const ms = typeof instant === "string" ? Date.parse(instant) : instant.getTime();
+  if (Number.isNaN(ms)) {
+    throw new RangeError(`Invalid instant: ${String(instant)}`);
+  }
+  return ms;
+}
+
+/** The local calendar date (YYYY-MM-DD, Asia/Kuala_Lumpur) of an instant. */
+export function localDate(instant: Instant): string {
+  return new Date(toMs(instant) + OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** Midnight local time at the start of the day that contains `now`. */
+export function startOfLocalDay(now: Instant): Date {
+  const local = toMs(now) + OFFSET_MS;
+  return new Date(Math.floor(local / DAY_MS) * DAY_MS - OFFSET_MS);
+}
+
+/** Today so far: from local midnight up to `now`. */
+export function today(now: Instant): TimeWindow {
+  return { from: startOfLocalDay(now), to: new Date(toMs(now)) };
+}
+
+/**
+ * The last `days` local calendar days, today included, up to `now`.
+ * `lastNDays(now, 7)` is "last 7 days"; `lastNDays(now, 30)` is "last 30 days".
+ */
+export function lastNDays(now: Instant, days: number): TimeWindow {
+  if (!Number.isInteger(days) || days < 1) {
+    throw new RangeError(`days must be a positive integer, got ${days}`);
+  }
+  const from = startOfLocalDay(now).getTime() - (days - 1) * DAY_MS;
+  return { from: new Date(from), to: new Date(toMs(now)) };
+}
+
+/** Whole days between `start` and `now` ("ongoing for N days"); never negative. */
+export function daysOngoing(start: Instant, now: Instant): number {
+  return Math.max(0, Math.floor((toMs(now) - toMs(start)) / DAY_MS));
+}
+
+/** True when `instant` falls inside the half-open window [from, to). */
+export function isWithin(instant: Instant, window: TimeWindow): boolean {
+  const ms = toMs(instant);
+  return ms >= window.from.getTime() && ms < window.to.getTime();
+}

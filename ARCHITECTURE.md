@@ -176,70 +176,100 @@ sequenceDiagram
 
 ### 5.1 Types (`src/domain/types.ts`)
 
-Each type has a matching `zod` schema. The TypeScript types are inferred from the schemas with `z.infer`, so the two can never drift apart.
+Each type has a matching `zod` schema. The TypeScript types are inferred from the schemas with `z.infer`, so the two can never drift apart. The shapes below match the tables in section 8.3 (GI-03). Enums live in `src/domain/enums.ts`, form input schemas in `src/domain/inputs.ts`, display labels in `src/domain/displayIds.ts` and demo-clock helpers in `src/domain/time.ts`.
+
+Times are ISO 8601 strings with an offset (`"2026-12-02T23:59:59+08:00"`); calendar dates are `"YYYY-MM-DD"` in local time. The repositories (GI-12) convert to and from database types. Fields that can be empty are `null`, as in the database.
 
 ```ts
-type ComplexId = string;          // e.g. "bsi-johor", "ksab", "bkh"
+type ComplexId = string;          // slug, e.g. "bsi-johor", "ksab", "bkh"
 type UtilityType = "electricity" | "water";
 type Severity = "low" | "medium" | "high" | "critical";
 type WorkOrderStatus = "Open" | "InProgress" | "Resolved";
+type Role = "FacilityManager" | "MaintenanceLead" | "Reviewer";
+type RootCause = "clogged-filters" | "faulty-vsd" | "stuck-damper" | "wrong-set-point"
+               | "leak" | "schedule-override" | "other";
+type RuleId = "ahu-overconsumption" | "off-hours-load" | "continuous-baseload-creep" | "water-surge";
+
+interface Portfolio { complexCount: number; annualSpendRM: number }  // one row: 19, RM 26.87M
 
 interface Complex {
   id: ComplexId;
   name: string;                   // "Bangunan Sultan Iskandar"
+  shortName: string;              // "BSI Johor"
   state: string;                  // "Johor"
   floorAreaM2: number;
   annualUtilitySpendRM: number;   // public capstone figure
-  meters: Meter[];
 }
+interface ComplexWithMeters extends Complex { meters: Meter[] }
 
 interface Meter {
   id: string;
   complexId: ComplexId;
+  name: string;                   // generic label, e.g. "AHU-3"
+  location: string;               // generic zone, e.g. "Zone A"; never a real layout
   utility: UtilityType;
   system: "whole-building" | "AHU" | "chiller" | "lighting" | "cold-chain" | "water-main";
-  unit: "kWh" | "m3";
+  unit: "kWh" | "m3";             // kWh for electricity, m3 for water
 }
 
 interface Reading {
   meterId: string;
-  timestamp: string;              // ISO 8601, local time (Asia/Kuala_Lumpur)
-  value: number;                  // consumption over the interval
+  timestamp: string;              // ISO 8601 with offset
+  value: number;                  // consumption over the interval, ≥ 0
 }
+
+interface Team { id: string; name: string }
 
 interface Baseline {
   meterId: string;
   method: "hour-of-week-median";
   windowWeeks: number;
-  expected: Record<number, number>; // hourOfWeek (0–167) → expected value
+  expected: number[];             // 168 values; index = hour of week (0 = Monday 00:00)
 }
 
 interface Anomaly {
-  id: string;
+  id: string;                     // deterministic: rule id + meter id + start time
+  label: string;                  // display label, e.g. "A-101"
   meterId: string;
   complexId: ComplexId;
   ruleId: RuleId;
   severity: Severity;
   start: string;
-  end: string;
+  end: string | null;             // null while ongoing
   observed: number;
   expected: number;
   excess: number;                 // observed − expected, in meter units
   likelyCause: string;            // from the rule's explanation
 }
+// DetectedAnomaly is the same without `label`, as the rules return it.
 
-interface WorkOrder {
-  id: string;
+interface WorkOrder {             // one work_orders row
+  id: string;                     // uuid
+  number: number;                 // 31 → "WO-031"
   anomalyId: string;
+  anomalyLabel: string;           // "A-101"
   complexId: ComplexId;
+  meterId: string;
   title: string;
-  recommendedSteps: string[];     // from the rule's playbook
+  severity: Severity;
   status: WorkOrderStatus;
-  assignee?: string;
+  assigneeTeamId: string | null;
+  dueDate: string | null;         // "YYYY-MM-DD"
+  raisedByRole: Role;
   createdAt: string;
+  startedAt: string | null;
+  resolvedAt: string | null;      // set exactly when status is Resolved
   updatedAt: string;
-  resolvedAt?: string;
-  notes?: string;
+}
+
+interface WorkOrderStep {         // the checklist, copied from the rule's playbook
+  id: string; workOrderId: string; position: number; text: string;
+  doneAt: string | null; doneByRole: Role | null; note: string | null;
+}
+interface WorkOrderNote  { id: string; workOrderId: string; author: string; text: string; createdAt: string }
+interface WorkOrderEvent {        // status changes; fromStatus is null on creation
+  id: string; workOrderId: string; fromStatus: WorkOrderStatus | null;
+  toStatus: WorkOrderStatus; actorRole: Role; at: string;
 }
 
 interface SavingsEstimate {
@@ -250,7 +280,17 @@ interface SavingsEstimate {
   avoidedKgCO2e: number;
   assumptions: string[];          // shown in the UI for transparency
 }
+interface WorkOrderResolution extends SavingsEstimate {  // stored at resolve time
+  summary: string;
+  resolvedOn: string;             // "YYYY-MM-DD", not in the future
+  rootCause: RootCause;
+  verified: boolean;
+}
 ```
+
+**Display labels.** An anomaly keeps its label once given; the seed fixes A-101 to A-105. `assignAnomalyLabels(anomalies, existing)` gives each new anomaly the next unused number, in start-time order with the id as tiebreak, so re-running the rules does not relabel anything.
+
+**Form inputs** (`inputs.ts`): create work order, change status (start or reopen), tick a step, add a note, mark resolved. Schemas whose rules depend on today's date (due date not in the past, resolved date not in the future) are factories that take `now` from the demo clock.
 
 ### 5.2 Work-order state machine (`src/domain/workOrder.ts`)
 
