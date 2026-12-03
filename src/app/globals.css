@@ -52,6 +52,18 @@
   --color-danger: #8a1c2b;
   --color-danger-tint: #fbe4e7;
 
+  /* Charts (GI-18), from mockup/complex.html, anomaly.html and index.html.
+     Lines and fills are graphics: the 3:1 rule applies to the baseline and
+     onset lines (baseline 4.6:1 on white); fills carry a legend and a table. */
+  --color-chart-axis: #c9cec6;
+  --color-chart-baseline: #6e7873;
+  --color-chart-excess: #f6d3d8;
+  --color-chart-excess-border: #d9a1aa;
+  --color-chart-2: #4fa89b;
+  --color-chart-3: #a6d3cb;
+  --color-chart-other: #d9ded8;
+  --color-chart-other-border: #b9bfb8;
+
   --radius-card: 12px;
   --radius-control: 8px;
   --radius-button: 10px;

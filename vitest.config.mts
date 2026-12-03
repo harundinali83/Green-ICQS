@@ -8,7 +8,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
     // Database tests need a Neon branch: `npm run test:db` (vitest.db.config.mts).
     exclude: ["tests/integration/**", "node_modules/**"],
     environment: "node",
