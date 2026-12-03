@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_FACTORS, SavingsFactorsSchema, type SavingsFactors } from "@/domain/factors";
 import {
+  roundDailyExcess,
   allAssumptions,
   annualisedRunRate,
   dailyImpact,
@@ -201,5 +202,24 @@ describe("invalid input", () => {
   it("rejects negative or non-finite excess", () => {
     expect(() => dailyImpact({ unit: "kWh", perDay: -5 })).toThrow(RangeError);
     expect(() => estimateSavings({ workOrderId: WO_031, unit: "kWh", perDay: Number.NaN })).toThrow(RangeError);
+  });
+});
+
+describe("roundDailyExcess (GI-14: stored savings use the rounded daily excess)", () => {
+  it("rounds to the nearest 10 units", () => {
+    expect(roundDailyExcess(1839.5086)).toBe(1840); // A-101 → RM 28,152 over 30 days
+    expect(roundDailyExcess(316.35)).toBe(320);
+    expect(roundDailyExcess(100.68)).toBe(100);
+    expect(roundDailyExcess(73.97)).toBe(70);
+    expect(roundDailyExcess(0)).toBe(0);
+  });
+
+  it("rounds a half up", () => {
+    expect(roundDailyExcess(1835)).toBe(1840);
+  });
+
+  it("rejects a negative or non-finite excess", () => {
+    expect(() => roundDailyExcess(-1)).toThrow(RangeError);
+    expect(() => roundDailyExcess(Number.NaN)).toThrow(RangeError);
   });
 });
