@@ -427,6 +427,7 @@ scripts/
 - The demo is therefore repeatable, and tests can check that each injected scenario is detected.
 - Seed files are validated against the `zod` schemas in a unit test, so a bad seed fails CI.
 - Meters carry **generic zone labels** (for example "AHU-3, Zone A"), never real layouts or equipment locations.
+- The rules find the five seeded anomalies (A-101 to A-105) against a baseline whose 4-week window ends 14 days before `DEMO_NOW` (18 Nov 2026, 23:59:59; `RULES_BASELINE_NOW` in `scripts/generate-seed.ts`). A window ending at `DEMO_NOW` would absorb the 9- and 12-day baseload creeps, so the services (GI-13) must pass this earlier `now`. Their fixed labels are in `data/anomaly-labels.json`, which has no database table: the services pass them to `assignAnomalyLabels` as `existing`. The anomalies behind the resolved orders (A-088, A-093, A-097) are not in the readings, so a work order's `anomalyId` may not match a live anomaly.
 
 ### 8.2 Seed loader and Reset demo (GI-11)
 

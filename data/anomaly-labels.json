@@ -1,0 +1,22 @@
+[
+  {
+    "anomalyId": "ahu-overconsumption:bsi-ahu-3:2026-11-27T14:00:00+08:00",
+    "label": "A-101"
+  },
+  {
+    "anomalyId": "off-hours-load:bsi-lighting-lp2:2026-11-30T22:00:00+08:00",
+    "label": "A-102"
+  },
+  {
+    "anomalyId": "water-surge:ksab-water-main:2026-11-29T01:00:00+08:00",
+    "label": "A-103"
+  },
+  {
+    "anomalyId": "continuous-baseload-creep:ksab-chiller-1:2026-11-24T00:00:00+08:00",
+    "label": "A-104"
+  },
+  {
+    "anomalyId": "continuous-baseload-creep:bkh-cold-chain:2026-11-21T00:00:00+08:00",
+    "label": "A-105"
+  }
+]

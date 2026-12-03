@@ -1,0 +1,18 @@
+[
+  {
+    "id": "mechanical-team-a",
+    "name": "Mechanical team A"
+  },
+  {
+    "id": "mechanical-team-b",
+    "name": "Mechanical team B"
+  },
+  {
+    "id": "bms-contractor",
+    "name": "BMS contractor"
+  },
+  {
+    "id": "plumbing-contractor",
+    "name": "Plumbing contractor"
+  }
+]

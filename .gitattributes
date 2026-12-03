@@ -1,0 +1,2 @@
+# Seed data is compared byte for byte with the generator output (tests/data/seed.test.ts).
+data/** text eol=lf
