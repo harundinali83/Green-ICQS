@@ -22,7 +22,7 @@ The app uses the **Green ICQS** Neon Postgres project (Postgres 18, `aws-ap-sout
 | Environment | Neon branch | Where `DATABASE_URL` comes from |
 |---|---|---|
 | Local (`npm run dev`) | `dev` | `.env.local` (git-ignored) |
-| Vercel preview | one branch per preview, created by the Neon–Vercel integration | Set by the integration for that preview |
+| Vercel preview | one branch per preview (`preview/<git branch>`), created by the Neon–Vercel integration and deleted when its pull request closes | Set by the integration for that preview |
 | Vercel production | `main` | Vercel Production environment variable |
 
 `GET /api/health` runs `select 1` and returns `{"status":"ok","database":"ok"}` (HTTP 200), or `{"status":"error","database":"unavailable"}` (HTTP 503) without the error detail.
@@ -95,6 +95,7 @@ npm start
 
 - `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`. Its `db` job checks that `drizzle/` matches the schema, then (once the `NEON_API_KEY` secret is set) applies the migrations twice to a throwaway Neon branch, runs `npm run test:db` there, and deletes the branch.
 - Vercel runs `npm run vercel-build` for every deploy, which applies migrations to that deploy's Neon branch before building.
+- `.github/workflows/cleanup-preview-branches.yml` deletes a pull request's Neon preview branch (`preview/<git branch>`) when the pull request is closed, so the project stays under Neon's branch limit. Run it by hand (Actions → cleanup-preview-branches → Run workflow) to delete every `preview/…` branch whose pull request is no longer open. It uses the same `NEON_API_KEY` and `NEON_PROJECT_ID` secrets and does nothing without them.
 - `main` is protected: changes go through a pull request, and `ci` must pass.
 - Vercel deploys the Next.js app from the repository root, with a preview URL for every pull request.
 - The mockups deploy from a second Vercel project whose root directory is `mockup/`. The app build does not read `mockup/vercel.json`.
