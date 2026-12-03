@@ -6,8 +6,8 @@ import { expectNoSeriousA11yIssues, open, waitForHealthy } from "./support";
 // together.
 //
 // The figures assume the seed and the default demo clock (DEMO_NOW unset,
-// 2 Dec 2026): the three seeded resolved orders total RM 14,088; resolving
-// WO-031 adds RM 28,152 (1,840 kWh/day × 30 days × RM 0.51/kWh), RM 42,240 in all.
+// 2 Dec 2026): the three seeded resolved orders total RM 14,394; resolving
+// WO-031 adds RM 25,061 (1,840 kWh/day × 30 days × RM 0.454/kWh), RM 39,455 in all.
 
 /** The "Cost avoided (est.)" card on the report. */
 function costAvoided(page: Page) {
@@ -28,7 +28,7 @@ test.beforeAll(async ({ request }) => {
   await waitForHealthy(request);
 });
 
-test("defence demo: anomaly A-101 to a resolved WO-031 and RM 42,240 saved", async ({ page }) => {
+test("defence demo: anomaly A-101 to a resolved WO-031 and RM 39,455 saved", async ({ page }) => {
   await test.step("1. Reset the demo", async () => {
     await open(page, "/");
     await page.getByRole("banner").getByRole("button", { name: "Reset demo" }).click();
@@ -40,11 +40,11 @@ test("defence demo: anomaly A-101 to a resolved WO-031 and RM 42,240 saved", asy
     await expect(dialog).toBeHidden();
   });
 
-  await test.step("2. Check the report before the fix: RM 14,088", async () => {
+  await test.step("2. Check the report before the fix: RM 14,394", async () => {
     await open(page, "/report");
-    await expect(costAvoided(page)).toContainText("RM 14,088");
+    await expect(costAvoided(page)).toContainText("RM 14,394");
     await expect(costAvoided(page)).toContainText("3 resolved actions");
-    await expect(totalRow(page)).toContainText("RM 14,088");
+    await expect(totalRow(page)).toContainText("RM 14,394");
   });
 
   await test.step("3. Open BSI Johor from the overview", async () => {
@@ -99,11 +99,11 @@ test("defence demo: anomaly A-101 to a resolved WO-031 and RM 42,240 saved", asy
     }
   });
 
-  await test.step("8. Mark WO-031 resolved: RM 28,152 saved", async () => {
+  await test.step("8. Mark WO-031 resolved: RM 25,061 saved", async () => {
     await page.getByRole("link", { name: "Mark resolved" }).click();
     const dialog = page.getByRole("dialog", { name: "Mark WO-031 resolved" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("region", { name: "Savings estimate" })).toContainText("RM 28,152");
+    await expect(dialog.getByRole("region", { name: "Savings estimate" })).toContainText("RM 25,061");
     await expectNoSeriousA11yIssues(page, "the Mark resolved dialog");
     await dialog.getByLabel("What was done").fill("Replaced the pre-filters and returned the VSD to BMS control.");
     await dialog.getByLabel("Root cause").selectOption({ index: 1 });
@@ -113,11 +113,11 @@ test("defence demo: anomaly A-101 to a resolved WO-031 and RM 42,240 saved", asy
     await expectNoSeriousA11yIssues(page, "WO-031 (Resolved)");
   });
 
-  await test.step("9. Check the report after the fix: RM 42,240", async () => {
+  await test.step("9. Check the report after the fix: RM 39,455", async () => {
     await open(page, "/report");
-    await expect(costAvoided(page)).toContainText("RM 42,240");
-    await expect(costAvoided(page)).toContainText("+RM 28,152 from WO-031 today");
-    await expect(totalRow(page)).toContainText("RM 42,240");
+    await expect(costAvoided(page)).toContainText("RM 39,455");
+    await expect(costAvoided(page)).toContainText("+RM 25,061 from WO-031 today");
+    await expect(totalRow(page)).toContainText("RM 39,455");
     await expectNoSeriousA11yIssues(page, "the report with WO-031 resolved");
   });
 });

@@ -78,14 +78,14 @@ The defence demo, step by step. `e2e/demo.spec.ts` runs the same steps, with the
 The figures assume the seed and the default demo clock (`DEMO_NOW` unset, 2 Dec 2026). Open `/api/health` a minute early to wake the database.
 
 1. **Reset the demo.** Press **Reset demo** in the header, then **Reset demo** in the dialog. The toast says the next new work order is WO-031.
-2. **Check the report before the fix: RM 14,088.** Open **Report**: cost avoided is RM 14,088 from 3 resolved actions.
+2. **Check the report before the fix: RM 14,394.** Open **Report**: cost avoided is RM 14,394 from 3 resolved actions.
 3. **Open BSI Johor from the overview.** On the overview, open **Bangunan Sultan Iskandar**.
 4. **Open anomaly A-101.** In the complex's anomaly list, open **A-101** (AHU-3 overconsumption).
 5. **Create work order WO-031.** Press **Create work order**, choose **Mechanical team A** under *Assign to*, keep the recommended steps, and press **Create work order**. The work orders list opens with WO-031; open it.
 6. **Start work.** Press **Start work**: WO-031 is In progress.
 7. **Tick every recommended step.** Tick each step; the progress bar fills.
-8. **Mark WO-031 resolved: RM 28,152 saved.** Press **Mark resolved**. The dialog estimates RM 28,152. Fill in *What was done*, choose a root cause, and press **Mark resolved** (or **Resolve anyway** if the recovery check could not confirm it).
-9. **Check the report after the fix: RM 42,240.** Open **Report**: cost avoided is RM 42,240, with "+RM 28,152 from WO-031 today".
+8. **Mark WO-031 resolved: RM 25,061 saved.** Press **Mark resolved**. The dialog estimates RM 25,061. Fill in *What was done*, choose a root cause, and press **Mark resolved** (or **Resolve anyway** if the recovery check could not confirm it).
+9. **Check the report after the fix: RM 39,455.** Open **Report**: cost avoided is RM 39,455, with "+RM 25,061 from WO-031 today".
 
 ## Build
 

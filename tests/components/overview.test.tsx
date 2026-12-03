@@ -85,15 +85,15 @@ describe("PortfolioOverview on the seed", () => {
     ).toBeTruthy();
     expect(screen.getByText("RM 22.20M")).toBeTruthy();
     expect(screen.getByText("of RM 26.87M across all 19 ICQS complexes")).toBeTruthy();
-    expect(screen.getByText("1 critical · 1 high · 2 medium · 1 low")).toBeTruthy();
+    expect(screen.getByText("2 critical · 0 high · 2 medium · 1 low")).toBeTruthy();
     expect(screen.getByText("1 open · 1 in progress")).toBeTruthy();
-    expect(screen.getByText("RM 14,088")).toBeTruthy();
-    expect(screen.getByText(/18\.2 tCO₂e avoided · 3 resolved actions/)).toBeTruthy();
+    expect(screen.getByText("RM 14,394")).toBeTruthy();
+    expect(screen.getByText(/17\.8 tCO₂e avoided · 3 resolved actions/)).toBeTruthy();
   });
 
   it("labels the savings card as an MVP estimate on synthetic data", () => {
     render(<PortfolioOverview overview={overview} />);
-    const value = screen.getByText("RM 14,088");
+    const value = screen.getByText("RM 14,394");
     const card = value.parentElement as HTMLElement;
     expect(within(card).getByText("Estimated savings to date")).toBeTruthy();
     expect(within(card).getByText(SAVINGS_CAVEAT)).toBeTruthy();
@@ -106,7 +106,7 @@ describe("PortfolioOverview on the seed", () => {
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows.map((r) => [...r.querySelectorAll("th, td")].map((c) => c.textContent))).toEqual([
       ["Bangunan Sultan IskandarJohor", "RM 15.20M", "▲ +9.4% above baseline", "▲ +1.2% above baseline", "1 Critical1 Medium"],
-      ["Kompleks Sultan Abu BakarJohor", "RM 5.02M", "▲ +4.1% above baseline", "▲ +31.0% above baseline", "1 High1 Medium"],
+      ["Kompleks Sultan Abu BakarJohor", "RM 5.02M", "▲ +4.1% above baseline", "▲ +31.0% above baseline", "1 Critical1 Medium"],
       ["Bukit Kayu HitamKedah", "RM 1.98M", "▲ +1.8% above baseline", "▼ −0.6% below baseline", "1 Low"],
     ]);
     const links = rows.map((r) => within(r).getByRole("link").getAttribute("href"));
@@ -133,8 +133,8 @@ describe("PortfolioOverview on the seed", () => {
     expect(within(section).getByText("5 open")).toBeTruthy();
     const items = within(section).getAllByRole("listitem");
     expect(items.map((li) => within(li).getByRole("link").textContent)).toEqual([
-      "AHU-3 drawing 38% above baseline",
       "Night-time water flow 3.8× expected",
+      "AHU-3 drawing 38% above baseline",
       "Lighting LP-2 on outside schedule",
       "Chiller-1 minimum load creeping up (+14%)",
       "Cold-chain store minimum load creeping up (+8%)",
@@ -142,11 +142,11 @@ describe("PortfolioOverview on the seed", () => {
     expect(items.map((li) => within(li).getByRole("link").getAttribute("href"))).toEqual(
       overview.latestAnomalies.map((a) => anomalyHref(a.id)),
     );
-    expect(items[0].textContent).toContain("BSI Johor · AHU-3 · since 27 Nov, 14:00");
+    expect(items[1].textContent).toContain("BSI Johor · AHU-3 · since 27 Nov, 14:00");
     expect(items[3].textContent).toContain("since 24 Nov");
     expect(items.map((li) => li.querySelector("span span")?.textContent)).toEqual([
       "Critical",
-      "High",
+      "Critical",
       "Medium",
       "Medium",
       "Low",

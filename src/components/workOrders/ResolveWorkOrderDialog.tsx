@@ -69,7 +69,7 @@ export function recoveryWarning(recovery: RecoveryCheck | null, meterName: strin
   );
 }
 
-/** "RM 28,152 · 55,200 kWh · 42.0 tCO₂e"; water: "RM 1,234 · 660 m³". */
+/** "RM 25,061 · 55,200 kWh · 40.8 tCO₂e"; water: "RM 1,234 · 660 m³". */
 export function savingsSummary(
   savings: Pick<SavingsEstimate, "savedRM" | "avoidedKWh" | "avoidedM3" | "avoidedKgCO2e">,
   unit: MeterUnit,

@@ -6,6 +6,7 @@ import { CardSection, KpiCard, KpiGrid } from "@/components/ui/Card";
 import { PageHeading } from "@/components/ui/PageHeading";
 import type { Role } from "@/domain/enums";
 import { DEMO_FACTORS, GJ_PER_KWH, SAVINGS_TARGET } from "@/domain/factors";
+import { formatFactorValue } from "@/domain/savings";
 import {
   formatDate,
   formatDateRange,
@@ -47,7 +48,7 @@ function plural(n: number, one: string, many = `${one}s`): string {
   return `${formatNumber(n)} ${n === 1 ? one : many}`;
 }
 
-/** "+RM 28,152 from WO-031 today", or "… on 2 Dec" when the period ends earlier. */
+/** "+RM 25,061 from WO-031 today", or "… on 2 Dec" when the period ends earlier. */
 export function lastDayText(report: SavingsReport, today: string): string | null {
   const { savedRM, labels } = report.resolvedOnLastDay;
   if (labels.length === 0) return null;
@@ -66,17 +67,21 @@ export function reportSubtitle(report: SavingsReport): string {
 }
 
 /**
- * An assumption line → its name, value and demo caveat:
+ * An assumption line → its name, value and either its source or its demo caveat:
+ * "Water tariff: RM 5.30/m³ (Ranhill SAJ …)" →
+ * { name: "Water tariff", value: "RM 5.30/m³", source: "Ranhill SAJ …" };
  * "Water tariff: RM 2.80/m³ (demo value, confirm …)" →
  * { name: "Water tariff", value: "RM 2.80/m³", caveat: "demo value, confirm …" }.
  */
-export function splitAssumption(line: string): { name: string; value: string; caveat?: string } {
+export function splitAssumption(line: string): { name: string; value: string; caveat?: string; source?: string } {
   const colon = line.indexOf(": ");
   const name = colon === -1 ? line : line.slice(0, colon);
   const rest = colon === -1 ? "" : line.slice(colon + 2);
-  const demo = /^(.*?) \((demo (?:value|assumption)[^)]*)\)$/.exec(rest);
-  if (!demo) return { name, value: rest };
-  return { name, value: demo[1], caveat: demo[2] };
+  const note = /^(.*?) \(([^()]*)\)$/.exec(rest);
+  if (!note) return { name, value: rest };
+  return /^demo (?:value|assumption)/.test(note[2])
+    ? { name, value: note[1], caveat: note[2] }
+    : { name, value: note[1], source: note[2] };
 }
 
 /** "55,200 kWh" for electricity, "660 m³" for water. */
@@ -149,7 +154,7 @@ function Kpis({ report, today }: { report: SavingsReport; today: string }) {
         value={formatRM(t.savedRM)}
         emphasis
         detail={
-          <Detail basis={`RM ${F.electricityTariff.value.toFixed(2)}/kWh, RM ${F.waterTariff.value.toFixed(2)}/m³, ${days}`}>
+          <Detail basis={`RM ${formatFactorValue(F.electricityTariff.value)}/kWh, RM ${formatFactorValue(F.waterTariff.value)}/m³, ${days}`}>
             {lastDayText(report, today) ?? plural(t.resolvedCount, "resolved action")}
           </Detail>
         }
@@ -167,7 +172,7 @@ function Kpis({ report, today }: { report: SavingsReport; today: string }) {
       <KpiCard
         label="Emissions avoided"
         value={formatTco2e(t.avoidedTCO2e)}
-        detail={<Detail basis={`${F.gridEmissionFactor.value.toFixed(2)} kgCO₂e/kWh grid factor`}>electricity only</Detail>}
+        detail={<Detail basis={`${formatFactorValue(F.gridEmissionFactor.value)} kgCO₂e/kWh grid factor`}>electricity only</Detail>}
       />
     </KpiGrid>
   );
@@ -314,13 +319,14 @@ function Assumptions({ report }: { report: SavingsReport }) {
     <CardSection title="Assumptions behind these numbers" className="flex-[1_1_480px] print:break-inside-avoid">
       <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2.5 text-sm">
         {report.assumptions.map((line) => {
-          const { name, value, caveat } = splitAssumption(line);
+          const { name, value, caveat, source } = splitAssumption(line);
           return (
             <div key={line} className="contents">
               <dt className="text-muted">{name}</dt>
               <dd className="m-0">
                 {value}
                 {caveat ? <span className="font-semibold text-warning"> · {caveat}</span> : null}
+                {source ? <span className="text-muted"> · {source}</span> : null}
               </dd>
             </div>
           );
