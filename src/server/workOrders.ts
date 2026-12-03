@@ -6,8 +6,9 @@ import {
   WorkOrderStepNotFoundError,
   type CreatedWorkOrder,
 } from "@/data";
-import { formatWorkOrderLabel } from "@/domain/displayIds";
-import type { MeterUnit, Role, RootCause, Severity, WorkOrderStatus } from "@/domain/enums";
+import { anomalyTitle } from "@/domain/anomalyTitle";
+import { formatWorkOrderLabel, parseWorkOrderLabel } from "@/domain/displayIds";
+import type { MeterUnit, Role, RootCause, RuleId, Severity, WorkOrderStatus } from "@/domain/enums";
 import { DEMO_FACTORS } from "@/domain/factors";
 import { linkedWorkOrder } from "@/domain/monitoring";
 import { estimateSavings, roundDailyExcess, STORED_EXCESS_ROUNDING } from "@/domain/savings";
@@ -302,12 +303,22 @@ export type SavingsPreview =
 /** The "Savings when resolved" panel and the resolve dialog. */
 export async function previewSavings(id: string, deps: WorkOrderDeps = defaultWorkOrderDeps()): Promise<SavingsPreview> {
   const order = await getOrder(id, deps);
-  if (order.status === "Resolved") {
-    const resolution = await deps.repos.workOrders.resolution(order.id);
-    if (resolution) return { kind: "stored", resolution };
-    return { kind: "unavailable", reason: "No savings were stored for this work order." };
-  }
-  const found = await findAnomaly(order.anomalyId, deps);
+  if (order.status === "Resolved") return storedSavings(order, deps);
+  return estimatedSavings(order, await findAnomaly(order.anomalyId, deps), deps);
+}
+
+async function storedSavings(order: WorkOrder, deps: WorkOrderDeps): Promise<SavingsPreview> {
+  const resolution = await deps.repos.workOrders.resolution(order.id);
+  if (resolution) return { kind: "stored", resolution };
+  return { kind: "unavailable", reason: "No savings were stored for this work order." };
+}
+
+/** An Open or In progress order's savings, from its live anomaly (`findAnomaly`). */
+async function estimatedSavings(
+  order: WorkOrder,
+  found: FoundAnomaly | null,
+  deps: WorkOrderDeps,
+): Promise<SavingsPreview> {
   if (!found) {
     return { kind: "unavailable", reason: `${order.anomalyLabel} is no longer detected, so its savings cannot be estimated.` };
   }
@@ -661,4 +672,120 @@ export async function getStatusTimeline(
 ): Promise<StatusTimeline> {
   const order = await getOrder(id, deps);
   return buildStatusTimeline(order, await deps.repos.workOrders.events(order.id), roleLabel);
+}
+
+// --------------------------------------------------------- detail (GI-24)
+
+export interface LinkedAnomaly {
+  id: string;
+  /** "A-101" */
+  label: string;
+  /** "AHU-3 drawing 38% above baseline"; null when the rules no longer find it. */
+  title: string | null;
+  ruleId: RuleId | null;
+  /** The onset; null when the rules no longer find it. */
+  start: string | null;
+  /** False for anomalies outside the readings (A-088): there is no anomaly page to link to. */
+  live: boolean;
+}
+
+export interface WorkOrderDetail {
+  /** The demo clock's "now" as a local ISO string. */
+  now: string;
+  order: WorkOrder & {
+    /** "WO-031" */
+    label: string;
+    /** Open or In progress and due before the demo clock's day. */
+    isOverdue: boolean;
+  };
+  complex: { id: ComplexId; shortName: string };
+  meter: { id: string; name: string; location: string; unit: MeterUnit };
+  team: Team | null;
+  anomaly: LinkedAnomaly;
+  checklist: Checklist;
+  activity: ActivityItem[];
+  timeline: StatusTimeline;
+  /** "Savings when resolved" before resolving; the stored savings after. */
+  savings: SavingsPreview;
+  /** Set once the order is resolved. */
+  resolution: WorkOrderResolution | null;
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** By display label ("WO-031") or uuid; null for anything else or an unknown order. */
+async function findOrder(idOrLabel: string, deps: WorkOrderDeps): Promise<WorkOrder | null> {
+  const number = parseWorkOrderLabel(idOrLabel);
+  if (number !== null) return deps.repos.workOrders.getByNumber(number);
+  if (UUID_PATTERN.test(idOrLabel)) return deps.repos.workOrders.get(idOrLabel);
+  return null;
+}
+
+/**
+ * Everything the work-order screen shows (GI-24), for an order by its display
+ * label ("WO-031") or id. Null when there is no such order, so the page can
+ * show "not found". The rules run once, for the linked anomaly's headline and
+ * the savings estimate of an Open or In progress order.
+ */
+export async function getWorkOrderDetail(
+  idOrLabel: string,
+  deps: WorkOrderDeps = defaultWorkOrderDeps(),
+): Promise<WorkOrderDetail | null> {
+  const order = await findOrder(idOrLabel, deps);
+  if (!order) return null;
+  const now = toLocalIso(deps.now());
+  const { workOrders, complexes } = deps.repos;
+  const [found, complex, meter, teams, steps, notes, events, resolution] = await Promise.all([
+    findAnomaly(order.anomalyId, deps),
+    complexes.getComplex(order.complexId),
+    complexes.getMeter(order.meterId),
+    workOrders.teams(),
+    workOrders.steps(order.id),
+    workOrders.notes(order.id),
+    workOrders.events(order.id),
+    order.status === "Resolved" ? workOrders.resolution(order.id) : Promise.resolve(null),
+  ]);
+  const savings: SavingsPreview =
+    order.status === "Resolved"
+      ? resolution
+        ? { kind: "stored", resolution }
+        : { kind: "unavailable", reason: "No savings were stored for this work order." }
+      : await estimatedSavings(order, found, deps);
+
+  return {
+    now,
+    order: {
+      ...order,
+      label: formatWorkOrderLabel(order.number),
+      isOverdue: isOverdue(order.dueDate, order.status, now),
+    },
+    complex: { id: order.complexId, shortName: complex?.shortName ?? order.complexId },
+    meter: {
+      id: order.meterId,
+      name: meter?.name ?? order.meterId,
+      location: meter?.location ?? "",
+      unit: meter?.unit ?? "kWh",
+    },
+    team: teams.find((t) => t.id === order.assigneeTeamId) ?? null,
+    anomaly: found
+      ? {
+          id: found.anomaly.id,
+          label: found.anomaly.label,
+          title: anomalyTitle({
+            ruleId: found.anomaly.ruleId,
+            meterName: found.meter.name,
+            deviationPercent: found.impact.deviationPercent,
+            ratio: found.impact.ratio,
+          }),
+          ruleId: found.anomaly.ruleId,
+          start: found.anomaly.start,
+          live: true,
+        }
+      : { id: order.anomalyId, label: order.anomalyLabel, title: null, ruleId: null, start: null, live: false },
+    checklist: { steps, progress: stepProgress(steps), readOnly: order.status === "Resolved" },
+    activity: buildActivity(notes, events, roleLabel),
+    timeline: buildStatusTimeline(order, events, roleLabel),
+    savings,
+    resolution,
+  };
 }
