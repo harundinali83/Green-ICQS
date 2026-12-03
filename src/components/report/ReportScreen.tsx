@@ -70,8 +70,8 @@ export function reportSubtitle(report: SavingsReport): string {
  * An assumption line → its name, value and either its source or its demo caveat:
  * "Water tariff: RM 5.30/m³ (Ranhill SAJ …)" →
  * { name: "Water tariff", value: "RM 5.30/m³", source: "Ranhill SAJ …" };
- * "Water tariff: RM 2.80/m³ (demo value, confirm …)" →
- * { name: "Water tariff", value: "RM 2.80/m³", caveat: "demo value, confirm …" }.
+ * an unconfirmed factor, e.g. "Water tariff: RM 4.00/m³ (demo value, confirm …)" →
+ * { name: "Water tariff", value: "RM 4.00/m³", caveat: "demo value, confirm …" }.
  */
 export function splitAssumption(line: string): { name: string; value: string; caveat?: string; source?: string } {
   const colon = line.indexOf(": ");
