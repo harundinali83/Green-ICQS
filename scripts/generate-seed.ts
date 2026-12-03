@@ -518,7 +518,8 @@ const PLANS: WorkOrderPlan[] = [
     title: "Investigate Chiller-1 baseload creep",
     severity: "medium",
     assigneeTeamId: "mechanical-team-b",
-    dueDate: "2026-12-06",
+    // Before the demo date (2 Dec), so the work-orders list shows an overdue order (GI-23).
+    dueDate: "2026-12-01",
     createdAt: "2026-11-25T10:15:00+08:00",
     startedAt: "2026-11-26T09:00:00+08:00",
     stepsDone: [
