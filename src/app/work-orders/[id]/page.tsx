@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { workOrderHref } from "@/components/complex/complexQuery";
+import { ResolveWorkOrderDialog } from "@/components/workOrders/ResolveWorkOrderDialog";
 import { WorkOrderDetail } from "@/components/workOrders/WorkOrderDetail";
+import { localDate } from "@/domain/time";
 import { can, getRole } from "@/server/auth";
 import { getWorkOrderDetail } from "@/server/workOrders";
 import Loading from "../../loading";
@@ -9,18 +12,38 @@ import Loading from "../../loading";
 // The work-order screen (GI-24), route `/work-orders/[id]`. The id is the
 // order's display label ("WO-031", as every link uses) or its uuid; anything
 // else is not found. The role decides whether the edit controls show (the
-// Reviewer sees none); the server actions check again. `?resolve=1` is where
-// the resolve dialog (GI-25) opens; until then it shows the screen as is.
+// Reviewer sees none); the server actions check again. `?resolve=1` opens the
+// mark resolved dialog (GI-25) over it, for an In progress order and a role
+// that may resolve; otherwise the screen shows as is.
 //
 // Cache Components: `params` and the role cookie are request data, so they
 // are read inside <Suspense> and the page renders at request time.
 
-async function WorkOrderView({ params }: PageProps<"/work-orders/[id]">) {
+async function WorkOrderView({ params, searchParams }: PageProps<"/work-orders/[id]">) {
   await connection();
-  const [{ id }, role] = await Promise.all([params, getRole()]);
+  const [{ id }, query, role] = await Promise.all([params, searchParams, getRole()]);
   const detail = await getWorkOrderDetail(decodeURIComponentSafe(id));
   if (!detail) notFound();
-  return <WorkOrderDetail detail={detail} canEdit={can(role, "toggleStep")} />;
+  const { order, complex, meter, savings } = detail;
+  const resolving = query.resolve === "1" && can(role, "resolveWorkOrder") && order.status === "InProgress";
+
+  return (
+    <>
+      <WorkOrderDetail detail={detail} canEdit={can(role, "toggleStep")} />
+      {resolving ? (
+        <ResolveWorkOrderDialog
+          workOrderId={order.id}
+          label={order.label}
+          subtitle={`${order.title} · ${complex.shortName}`}
+          meterName={meter.name}
+          unit={meter.unit}
+          today={localDate(detail.now)}
+          savings={savings}
+          closeHref={workOrderHref(order.label)}
+        />
+      ) : null}
+    </>
+  );
 }
 
 /** A malformed escape is left as it is, so it is simply not found. */

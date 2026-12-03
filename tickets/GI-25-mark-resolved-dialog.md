@@ -14,7 +14,7 @@
 
 - [ ] If verification fails, the dialog says so and asks for confirmation before resolving.
 - [ ] The savings shown equal what is stored after resolving.
-- [ ] After resolving, the report shows the order as "New".
+- [ ] After resolving, the order appears in the report's resolved actions with its stored savings. (Was: 'the report shows the order as "New"'. Orders have no "New" status, so this was reworded on 4 Dec 2026.)
 
 ---
 Definition of done: `tsc --noEmit`, ESLint, Vitest and `next build` pass in CI and the PR is reviewed.
