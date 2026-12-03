@@ -502,10 +502,12 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 │  └─ e2e.yml                   # Playwright demo test against the PR preview (GI-27)
 ├─ data/                        # synthetic seed data (section 8.1)
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
+├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27)
 ├─ mockup/                      # static HTML screen mockups (separate Vercel project)
 ├─ scripts/
 │  ├─ generate-seed.ts
-│  └─ load-seed.ts
+│  ├─ load-seed.ts
+│  └─ wait-for-vercel-preview.sh # e2e.yml: waits for the PR preview, prints its URL (GI-27)
 ├─ src/
 │  ├─ app/                      # routes (section 7.1), layouts, server actions, /api/health
 │  ├─ components/               # UI + charts (client components where needed)
@@ -544,7 +546,7 @@ flowchart LR
   | Workflow | When | What it does |
   |---|---|---|
   | `ci.yml` | Every PR and push to `main` | Quality gates; applies migrations to a temporary Neon branch and runs the integration tests there, then deletes the branch |
-  | `e2e.yml` | After a PR's Vercel preview deploys | Runs the Playwright demo test against the preview URL |
+  | `e2e.yml` | Every PR from this repository, once its Vercel preview deploys | Waits for the "Vercel – green-icqs" commit status (fails at once if the deploy fails), then runs the Playwright demo test, the axe scan of every page and the phone-width check against the preview URL |
 
 - **Secrets:** connection strings live only in Vercel Environment Variables (set by the Neon–Vercel integration) and in local `.env.local`. `.env*` is git-ignored, and `.env.example` lists the variable names. GitHub Actions uses:
 

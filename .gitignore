@@ -42,3 +42,9 @@ next-env.d.ts
 
 # keep the variable-name template
 !.env.example
+
+# playwright (GI-27)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

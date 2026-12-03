@@ -115,7 +115,12 @@ export function CreateWorkOrderDialog({
       description={
         <span className="inline-flex flex-wrap items-center gap-2">
           <span>
-            From anomaly <Link href={closeHref}>{anomaly.label}</Link> ·
+            {/* Underlined: a link in text must not rely on colour alone (GI-27). */}
+            From anomaly{" "}
+            <Link href={closeHref} className="underline">
+              {anomaly.label}
+            </Link>{" "}
+            ·
           </span>
           <SeverityBadge severity={anomaly.severity} />
         </span>

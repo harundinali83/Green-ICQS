@@ -37,14 +37,14 @@ function StatusTabs({ view, counts }: { view: WorkOrdersView; counts: Record<Wor
               <Link
                 href={workOrdersHref({ ...view, tab })}
                 aria-current={current ? "page" : undefined}
-                aria-label={`${TAB_LABELS[tab]} (${formatNumber(counts[tab])})`}
                 className={
                   current
                     ? `${TAB} border-primary font-semibold text-primary-hover hover:text-primary-hover`
                     : `${TAB} border-transparent text-ink-soft hover:text-ink`
                 }
               >
-                {TAB_LABELS[tab]}
+                {/* The name is the visible text, "Active 3" (WCAG 2.5.3, GI-27). */}
+                {TAB_LABELS[tab]}{" "}
                 <span className="font-medium text-muted">{formatNumber(counts[tab])}</span>
               </Link>
             </li>

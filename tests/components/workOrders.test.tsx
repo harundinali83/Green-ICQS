@@ -127,9 +127,9 @@ describe("WorkOrdersList screen", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Work orders" })).toBeTruthy();
 
     const tabs = within(screen.getByRole("navigation", { name: "Status" }));
-    expect(tabs.getByRole("link", { name: "All (6)" }).getAttribute("aria-current")).toBe("page");
-    expect(tabs.getByRole("link", { name: "Active (3)" }).getAttribute("href")).toBe("/work-orders?tab=active");
-    expect(tabs.getByRole("link", { name: "Resolved (3)" }).getAttribute("href")).toBe("/work-orders?tab=resolved");
+    expect(tabs.getByRole("link", { name: "All 6" }).getAttribute("aria-current")).toBe("page");
+    expect(tabs.getByRole("link", { name: "Active 3" }).getAttribute("href")).toBe("/work-orders?tab=active");
+    expect(tabs.getByRole("link", { name: "Resolved 3" }).getAttribute("href")).toBe("/work-orders?tab=resolved");
 
     const rows = rowsOf(/All work orders/);
     expect(rows.map((r) => within(r).getAllByRole("link")[0].textContent)).toEqual([
@@ -184,8 +184,8 @@ describe("WorkOrdersList screen", () => {
   it("shows only the tab's orders and keeps the counts when switching tab", async () => {
     await renderView({ tab: "active" });
     const tabs = within(screen.getByRole("navigation", { name: "Status" }));
-    expect(tabs.getByRole("link", { name: "Active (3)" }).getAttribute("aria-current")).toBe("page");
-    expect(tabs.getByRole("link", { name: "All (6)" }).getAttribute("aria-current")).toBeNull();
+    expect(tabs.getByRole("link", { name: "Active 3" }).getAttribute("aria-current")).toBe("page");
+    expect(tabs.getByRole("link", { name: "All 6" }).getAttribute("aria-current")).toBeNull();
     expect(rowsOf(/Active work orders/)).toHaveLength(3);
     expect(screen.getByRole("status").textContent).toBe("3 active work orders");
   });
@@ -193,10 +193,10 @@ describe("WorkOrdersList screen", () => {
   it("keeps the filters in the tab links and the counts follow them", async () => {
     await renderView({ complex: "ksab", q: "water" });
     const tabs = within(screen.getByRole("navigation", { name: "Status" }));
-    expect(tabs.getByRole("link", { name: "Active (1)" }).getAttribute("href")).toBe(
+    expect(tabs.getByRole("link", { name: "Active 1" }).getAttribute("href")).toBe(
       "/work-orders?tab=active&complex=ksab&q=water",
     );
-    expect(tabs.getByRole("link", { name: "All (2)" }).getAttribute("href")).toBe("/work-orders?complex=ksab&q=water");
+    expect(tabs.getByRole("link", { name: "All 2" }).getAttribute("href")).toBe("/work-orders?complex=ksab&q=water");
     expect((screen.getByRole("combobox", { name: "Complex" }) as HTMLSelectElement).value).toBe("ksab");
     expect((screen.getByRole("searchbox", { name: "Search" }) as HTMLInputElement).value).toBe("water");
     expect(within(screen.getByRole("status")).getByRole("link", { name: "Reset filters" }).getAttribute("href")).toBe(
@@ -290,7 +290,7 @@ describe("/work-orders page", () => {
   it("reads the view from the URL", async () => {
     await renderPage({ tab: "resolved", severity: "medium" });
     const tabs = within(screen.getByRole("navigation", { name: "Status" }));
-    expect(tabs.getByRole("link", { name: "Resolved (2)" }).getAttribute("aria-current")).toBe("page");
+    expect(tabs.getByRole("link", { name: "Resolved 2" }).getAttribute("aria-current")).toBe("page");
     expect(rowsOf(/Resolved work orders/).map((r) => within(r).getAllByRole("link")[0].textContent)).toEqual([
       "WO-027 · Restore lighting schedule, Zone C",
       "WO-022 · Repair leaking cistern",
@@ -300,7 +300,7 @@ describe("/work-orders page", () => {
   it("shows every complex for an unknown complex id", async () => {
     await renderPage({ complex: "nowhere" });
     expect((screen.getByRole("combobox", { name: "Complex" }) as HTMLSelectElement).value).toBe("");
-    expect(within(screen.getByRole("navigation", { name: "Status" })).getByRole("link", { name: "All (6)" })).toBeTruthy();
+    expect(within(screen.getByRole("navigation", { name: "Status" })).getByRole("link", { name: "All 6" })).toBeTruthy();
   });
 });
 
