@@ -26,9 +26,31 @@ const domainRestrictedImports = {
   ],
 };
 
+// Services and components reach the database only through the repositories in
+// src/data (ticket GI-12, ARCHITECTURE.md section 3): never Drizzle, the Neon
+// driver or src/db.
+const dataAccessRestrictedImports = {
+  patterns: [
+    {
+      group: ["drizzle-orm", "drizzle-orm/*", "@neondatabase/*"],
+      message: "Use the repositories from @/data; only src/data talks to the database.",
+    },
+    {
+      group: ["@/db", "@/db/*", "**/db", "**/db/*"],
+      message: "Use the repositories from @/data; only src/data imports src/db.",
+    },
+  ],
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["src/server/**/*.{ts,tsx,js,mjs}", "src/components/**/*.{ts,tsx,js,mjs}"],
+    rules: {
+      "no-restricted-imports": ["error", dataAccessRestrictedImports],
+    },
+  },
   {
     files: ["src/domain/**/*.{ts,tsx,js,mjs}"],
     rules: {

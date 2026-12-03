@@ -3,7 +3,7 @@
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
 >
-> **Build status (2 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), and the schema and migrations, applied by Vercel's build (GI-03). Items that name a GI ticket, such as the seed loader (GI-11), the repositories (GI-12) or `e2e.yml` (GI-27), arrive with that ticket.
+> **Build status (2 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), the schema and migrations, applied by Vercel's build (GI-03), the seed loader and Reset demo (GI-11), and the repositories in `src/data` (GI-12). Items that name a later GI ticket, such as `e2e.yml` (GI-27), arrive with that ticket.
 
 ---
 
@@ -472,7 +472,7 @@ interface WorkOrderStore {
 | **`PostgresWorkOrderStore`** | `src/data`, on the Drizzle client from `src/db` | The app, in every environment |
 | `InMemoryWorkOrderStore` | `src/data` | Service unit tests only, so they run without a database |
 
-The real interface also covers steps, notes, events, teams and the next display number (GI-12). `src/data/index.ts` chooses the Postgres implementation for the app. A status change and its event are written in one transaction. Integration tests run the Postgres implementation against a temporary Neon branch in CI.
+The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `create` (the database gives the display number), `transition` and `resolve`, and also covers steps, notes, events, resolutions, teams and a `peekNextNumber` for display. `src/data/index.ts` chooses the Postgres implementation for the app. A status change and its event (and, on resolve, the resolution) are written in one transaction, and only if the order is still in the status it was read in. Integration tests run the Postgres implementation against a temporary Neon branch in CI.
 
 ---
 
