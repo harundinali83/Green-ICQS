@@ -3,7 +3,18 @@
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
 >
-> **Build status (3 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), the schema and migrations, applied by Vercel's build (GI-03), the seed loader and Reset demo (GI-11), the repositories in `src/data` (GI-12), the demo clock and monitoring services in `src/server` (GI-13), the reporting service and role helper `src/server/auth.ts` (GI-15), and the work-order service `src/server/workOrders.ts` with its server actions in `src/server/actions` (GI-14). Items that name a later GI ticket, such as `e2e.yml` (GI-27), arrive with that ticket.
+> **Build status (4 Dec 2026):** the MVP design below is built, GI-01 to GI-29:
+> - the scaffold and CI (GI-01) and the Neon connection, `src/db/client.ts` and `/api/health` (GI-02);
+> - the schema and migrations, applied by Vercel's build (GI-03);
+> - the domain: types, savings, baseline, rules, the work-order state machine and the seed generator (GI-04 to GI-10);
+> - the seed loader and Reset demo (GI-11) and the repositories in `src/data` (GI-12);
+> - the services and server actions in `src/server` (GI-13 to GI-16);
+> - the screens and charts in `src/app` and `src/components` (GI-17 to GI-26);
+> - the Playwright demo test, accessibility scan and phone-width check in `e2e/` with `e2e.yml` (GI-27);
+> - this document's Neon database decision (GI-28);
+> - the published tariffs and grid emission factor in `src/domain/factors.ts`, with the demo decisions confirmed (GI-29).
+>
+> The decisions confirmed on GI-29 are listed in section 13.
 
 ---
 
@@ -413,8 +424,13 @@ The role switcher is for demonstration only. It is **not** a security boundary, 
 
 ```
 data/
+  README.md             # says the data is synthetic and where its figures come from
+  portfolio.json        # portfolio totals: complex count and annual spend
   complexes.json        # 3 pilot complexes: BSI Johor, KSAB, BKH (public figures only)
   meters.json
+  teams.json
+  work-orders.json      # seeded work orders, incl. the resolved ones
+  anomaly-labels.json   # fixed labels for the seeded anomalies
   readings/
     bsi-johor.json      # hourly readings, ~8 weeks per meter
     ksab.json
@@ -422,6 +438,7 @@ data/
 scripts/
   generate-seed.ts      # deterministic generator (fixed random seed)
   load-seed.ts          # validates data/*.json and loads it into a Neon branch (GI-11)
+  wait-for-vercel-preview.sh
 ```
 
 - `generate-seed.ts` produces realistic 24/7 load profiles: a cooling-driven daily curve, a weekday/weekend difference and noise. It then **injects known anomaly scenarios** (for example, an AHU spike at BSI and a night-time water surge at KSAB).
@@ -496,11 +513,12 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 ├─ BRIEF.md
 ├─ ARCHITECTURE.md
 ├─ README.md
-├─ .env.example                 # variable names only (DATABASE_URL, DEMO_NOW); no values
+├─ .env.example                 # variable names only (DATABASE_URL, DEMO_NOW, ALLOW_DEMO_RESET); no values
 ├─ .github/workflows/
-│  ├─ ci.yml                    # install → typecheck → lint → test → build
-│  └─ e2e.yml                   # Playwright demo test against the PR preview (GI-27)
-├─ data/                        # synthetic seed data (section 8.1)
+│  ├─ ci.yml                    # ci job: install → typecheck → lint → test → build; db job: migrations + integration tests
+│  ├─ e2e.yml                   # Playwright demo test against the PR preview (GI-27)
+│  └─ cleanup-preview-branches.yml # deletes a closed PR's Neon preview branch
+├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
 ├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27)
 ├─ mockup/                      # static HTML screen mockups (separate Vercel project)
@@ -516,8 +534,11 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 │  ├─ db/                       # Drizzle client (getDb), schema, reset
 │  └─ domain/                   # pure TS: types, schemas, baseline, rules, savings, workOrder
 └─ tests/
-   ├─ domain/                   # unit tests: rules, baseline, savings, transitions
+   ├─ components/               # screen and chart tests (Testing Library)
    ├─ data/                     # seed-schema validation, repositories, injected scenarios
+   ├─ db/                       # schema type checks
+   ├─ domain/                   # unit tests: rules, baseline, savings, transitions
+   ├─ integration/              # Postgres tests on a temporary Neon branch (ci.yml db job)
    └─ server/                   # service tests on the in-memory fakes
 ```
 
@@ -545,18 +566,19 @@ flowchart LR
 
   | Workflow | When | What it does |
   |---|---|---|
-  | `ci.yml` | Every PR and push to `main` | Quality gates; applies migrations to a temporary Neon branch and runs the integration tests there, then deletes the branch |
+  | `ci.yml` | Every PR and push to `main` | `ci` job: the quality gates. `db` job: checks the migrations match the schema, applies them to a temporary Neon branch, runs the integration tests there, then deletes the branch |
   | `e2e.yml` | Every PR from this repository, once its Vercel preview deploys | Waits for the "Vercel – green-icqs" commit status (fails at once if the deploy fails), then runs the Playwright demo test, the axe scan of every page and the phone-width check against the preview URL |
+  | `cleanup-preview-branches.yml` | A PR closes (merged or not), or run by hand | Deletes the `preview/…` Neon branch the Neon–Vercel integration made for that PR; run by hand, it sweeps every `preview/…` branch whose PR is no longer open. Never touches `main`, `dev` or CI's `ci/run-…` branches |
 
 - **Secrets:** connection strings live only in Vercel Environment Variables (set by the Neon–Vercel integration) and in local `.env.local`. `.env*` is git-ignored, and `.env.example` lists the variable names. GitHub Actions uses:
 
   | Secret | Used by | Purpose |
   |---|---|---|
-  | `NEON_API_KEY` | `ci.yml` | Create and delete temporary Neon branches |
-  | `NEON_PROJECT_ID` | `ci.yml` | Which Neon project to act on |
+  | `NEON_API_KEY` | `ci.yml`, `cleanup-preview-branches.yml` | Create and delete Neon branches |
+  | `NEON_PROJECT_ID` | `ci.yml`, `cleanup-preview-branches.yml` | Which Neon project to act on |
   | `VERCEL_AUTOMATION_BYPASS_SECRET` | `e2e.yml` | Lets the test through Vercel's preview protection |
 
-  `NEON_PROJECT_ID` is set. `NEON_API_KEY` is added through Neon's GitHub integration before GI-03, and `VERCEL_AUTOMATION_BYPASS_SECRET` before GI-27.
+  All three are set in the repository. Without the Neon secrets (for example on a fork's PR), the `db` job and the cleanup workflow skip their Neon steps with a warning instead of failing.
 
 - **Health check:** `GET /api/health` runs `select 1` and returns `ok` (200) or `unavailable` (503), with no error detail.
 
@@ -577,7 +599,7 @@ flowchart LR
 
 | # | Brief's open question | Answer |
 |---|---|---|
-| 1 | Framework / package setup | Next.js App Router + TypeScript strict + Tailwind + zod + Drizzle ORM + Recharts + Vitest (built in GI-01 and GI-02) |
+| 1 | Framework / package setup | Next.js App Router + TypeScript strict + Tailwind + zod + Drizzle ORM + Recharts + Vitest (scaffold in GI-01; Drizzle and Neon in GI-02, the schema from GI-03) |
 | 2 | Work-order persistence | **Neon Postgres**, one shared demo state for every viewer, behind the `WorkOrderStore` interface (section 8.4). Each environment uses its own Neon branch. In-memory fakes are for tests only |
 | 3 | Demo complexes and scenarios | **BSI Johor:** AHU overconsumption (largest burden, RM15.20M/yr). **KSAB:** night-time water surge, to show the water/WST 2040 angle |
 

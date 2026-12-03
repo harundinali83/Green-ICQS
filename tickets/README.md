@@ -1,6 +1,6 @@
 # Tickets
 
-The 29 MVP tickets, exported from the GitHub issues. The GitHub issue stays the place to track status.
+The 30 MVP tickets, exported from the GitHub issues. The GitHub issue stays the place to track status.
 
 | Ticket | Title | Area | Issue |
 |---|---|---|---|
@@ -33,3 +33,4 @@ The 29 MVP tickets, exported from the GitHub issues. The GitHub issue stays the 
 | [GI-27](GI-27-end-to-end-demo-test-and-accessibility-pass.md) | End-to-end demo test and accessibility pass | quality | [#27](https://github.com/harundinali83/Green-ICQS/issues/27) |
 | [GI-28](GI-28-update-architecture-md-for-the-neon-database-decision.md) | Update ARCHITECTURE.md for the Neon database decision | docs | [#28](https://github.com/harundinali83/Green-ICQS/issues/28) |
 | [GI-29](GI-29-decisions-to-confirm-before-the-demo.md) | Decisions to confirm before the demo | decisions | [#29](https://github.com/harundinali83/Green-ICQS/issues/29) |
+| [GI-30](GI-30-refresh-architecture-md-after-gi-27.md) | Refresh ARCHITECTURE.md after GI-27 | docs | [#59](https://github.com/harundinali83/Green-ICQS/issues/59) |
