@@ -51,6 +51,8 @@
   --color-success-border: #a9d7b8;
   --color-danger: #8a1c2b;
   --color-danger-tint: #fbe4e7;
+  /* Usage above baseline (GI-19): the "high" orange-brown, 9.2:1 on white. */
+  --color-warning: #8a3b00;
 
   /* Charts (GI-18), from mockup/complex.html, anomaly.html and index.html.
      Lines and fills are graphics: the 3:1 rule applies to the baseline and
