@@ -11,8 +11,8 @@
 - Section 1: data lives in Neon Postgres; the seed JSON is the versioned source loaded into it. Remove "no live runtime dependencies".
 - Section 2: add Neon Postgres (`aws-ap-southeast-1`) and its per-preview branches to the system context diagram.
 - Sections 3 and 10: add `src/db` (Drizzle client, schema, migrations) and `drizzle/`; repositories stay in `src/data`; add `mockup/`.
-- Section 8: seed loader and Reset demo (GI-11); Postgres `WorkOrderStore` and the new tables (GI-03); why the browser-local first step was dropped (one shared demo state for reviewers); the in-memory fakes kept for tests.
-- Section 11: the `migrate.yml` and `e2e.yml` workflows and the `NEON_API_KEY`, `NEON_PROJECT_ID` and `VERCEL_AUTOMATION_BYPASS_SECRET` secrets.
+- Section 8: seed loader and Reset demo (GI-11); the new tables (GI-03) and the Postgres `WorkOrderStore` (GI-12); why the browser-local first step was dropped (one shared demo state for reviewers); the in-memory fakes kept for tests.
+- Section 11: migrations applied by Vercel's `vercel-build` script, the `e2e.yml` workflow, and the `NEON_API_KEY`, `NEON_PROJECT_ID` and `VERCEL_AUTOMATION_BYPASS_SECRET` secrets. (Changed from a `migrate.yml` workflow when GI-03 was built; see GI-03.)
 - Section 12: the demo clock (`DEMO_NOW`), generic zone labels instead of real locations, and Neon cold starts (warm the database before a presentation).
 - Section 13 and `BRIEF.md` section 6: record the answers to the three open questions.
 
