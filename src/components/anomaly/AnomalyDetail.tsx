@@ -1,0 +1,241 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ActualVsBaselineChart } from "@/components/charts";
+import { tariffText, UTILITY_LABELS } from "@/components/complex/ComplexDetail";
+import { workOrderHref } from "@/components/complex/complexQuery";
+import { anomalyHref } from "@/components/overview/PortfolioOverview";
+import { SeverityBadge, StatusBadge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { PageHeading } from "@/components/ui/PageHeading";
+import { DEMO_FACTORS } from "@/domain/factors";
+import {
+  formatDateRange,
+  formatDateTime,
+  formatNumber,
+  formatQuantity,
+  formatRM,
+  formatShortDateTime,
+  unitLabel,
+} from "@/domain/format";
+import type { AnomalyDetail as Detail } from "@/server/monitoring";
+
+// The anomaly detail screen (GI-21), as mockup/anomaly.html. Presentational:
+// every figure comes from `getAnomalyDetail`, passed in by the page, and the
+// page decides whether the viewer may create a work order (the Reviewer may
+// not). With a work order already linked, the button becomes a link to it.
+// Water anomalies are in m³ and have no emissions tile.
+
+/** Opens the create work order dialog (GI-22) on this screen. */
+export function createWorkOrderHref(anomalyId: string): string {
+  return `${anomalyHref(anomalyId)}?create=1`;
+}
+
+/** "ongoing for 5 days", "ended 30 Nov 2026, 06:00". */
+function periodText(end: string | null, daysOngoing: number): string {
+  if (end !== null) return `ended ${formatDateTime(end)}`;
+  return `ongoing for ${formatNumber(daysOngoing)} ${daysOngoing === 1 ? "day" : "days"}`;
+}
+
+/** A running total, rounded to the nearest 10 like the stored savings: 9,197.5 → "9,200". */
+function roughly(value: number): string {
+  return formatNumber(Math.round(value / 10) * 10);
+}
+
+/** "at 0.76 kgCO₂e/kWh (demo factor)". */
+export function emissionFactorText(): string {
+  const f = DEMO_FACTORS.gridEmissionFactor;
+  return `at ${formatNumber(f.value, 2)} ${f.unit}${f.demo ? " (demo factor)" : ""}`;
+}
+
+// --------------------------------------------------------------------- parts
+
+function Tile({
+  label,
+  value,
+  detail,
+  alert = false,
+}: {
+  label: string;
+  value: ReactNode;
+  detail: ReactNode;
+  alert?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-card border border-border bg-surface p-4">
+      <span className="text-xs font-medium text-muted">{label}</span>
+      <span className={`text-xl font-semibold tabular-nums ${alert ? "text-critical" : ""}`}>{value}</span>
+      <span className="text-[13px] text-muted">{detail}</span>
+    </div>
+  );
+}
+
+function Panel({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2.5 rounded-card border border-border bg-surface p-5">
+      <h2 className="m-0 text-[17px]">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function WorkOrderAction({ detail, canCreate }: { detail: Detail; canCreate: boolean }) {
+  const { workOrder, anomaly } = detail;
+  if (workOrder) {
+    return (
+      <ButtonLink href={workOrderHref(workOrder.label)} variant="secondary">
+        View {workOrder.label}
+      </ButtonLink>
+    );
+  }
+  if (!canCreate) return null;
+  return (
+    <ButtonLink href={createWorkOrderHref(anomaly.id)}>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Create work order
+    </ButtonLink>
+  );
+}
+
+// -------------------------------------------------------------------- screen
+
+export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate: boolean }) {
+  const { anomaly, complex, meter, chart, impact, why, workOrder } = detail;
+  const unit = unitLabel(meter.unit);
+  const water = meter.utility === "water";
+  const lastPoint = chart.points.at(-1)?.timestamp ?? chart.from;
+
+  return (
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/" },
+          { label: complex.shortName, href: `/complexes/${encodeURIComponent(complex.id)}` },
+          { label: anomaly.label },
+        ]}
+      />
+
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <SeverityBadge severity={anomaly.severity} />
+          <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+            {anomaly.label} ·{" "}
+            {workOrder ? (
+              <>
+                <Link href={workOrderHref(workOrder.label)} className="font-semibold">
+                  {workOrder.label}
+                </Link>
+                <StatusBadge status={workOrder.status} />
+              </>
+            ) : (
+              "No work order yet"
+            )}
+          </span>
+        </div>
+        <PageHeading
+          title={anomaly.title}
+          description={`${complex.shortName} · ${meter.name}, ${meter.location} · detected ${formatDateTime(
+            detail.onset,
+          )} · ${periodText(anomaly.end, impact.daysOngoing)}`}
+          actions={<WorkOrderAction detail={detail} canCreate={canCreate} />}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
+          <section
+            aria-label={`${meter.name} observed vs expected`}
+            className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-6"
+          >
+            <h2 className="m-0 text-lg">Observed vs expected · {formatDateRange(chart.from, lastPoint)}</h2>
+            <ActualVsBaselineChart
+              title={`${meter.name} hourly consumption`}
+              unit={meter.unit}
+              points={chart.points}
+              showExcess
+              onset={{ at: detail.onset, label: "Onset" }}
+              actualLabel="Observed"
+              expectedLabel="Expected"
+              ticks={{ kind: "hours", everyHours: 12 }}
+              height={280}
+            />
+            <p className="m-0 text-[13px] font-medium text-critical">
+              Dashed red line: onset at {formatShortDateTime(detail.onset)}, the first hour of the run that met the
+              rule&apos;s condition.
+            </p>
+          </section>
+
+          <section
+            aria-label="Impact"
+            className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3"
+          >
+            <Tile
+              label="Observed (avg)"
+              value={`${formatQuantity(anomaly.observed, meter.unit)}/h`}
+              detail={`vs ${formatQuantity(anomaly.expected, meter.unit)}/h expected`}
+            />
+            <Tile
+              label={water ? "Excess water" : "Excess energy"}
+              value={`${formatQuantity(impact.unitsPerDay, meter.unit)}/day`}
+              detail={`≈ ${roughly(impact.unitsSoFar)} ${unit} so far`}
+            />
+            <Tile
+              label="Excess cost"
+              value={`${formatRM(impact.rmPerDay)}/day`}
+              detail={tariffText(meter.utility)}
+              alert
+            />
+            {water ? null : (
+              <Tile
+                label="Excess emissions"
+                value={`${formatNumber(impact.tCO2ePerDay, 2)} tCO₂e/day`}
+                detail={emissionFactorText()}
+              />
+            )}
+          </section>
+        </div>
+
+        <aside
+          aria-label={`About this ${UTILITY_LABELS[meter.utility].toLowerCase()} anomaly`}
+          className="flex min-w-0 flex-[1_1_360px] flex-col gap-4"
+        >
+          <Panel title="Why it was flagged">
+            <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm">
+              <dt className="text-muted">Rule</dt>
+              <dd className="m-0 font-mono text-[13px]">{why.ruleId}</dd>
+              <dt className="text-muted">Condition</dt>
+              <dd className="m-0">{why.condition}</dd>
+              <dt className="text-muted">Baseline</dt>
+              <dd className="m-0">{why.baseline}</dd>
+              <dt className="text-muted">Severity</dt>
+              <dd className="m-0">{why.severityReason}</dd>
+            </dl>
+          </Panel>
+          <Panel title="Likely cause">
+            <p className="m-0 text-sm">{detail.likelyCause}</p>
+          </Panel>
+          <Panel title="Recommended steps">
+            <ol className="m-0 flex flex-col gap-1.5 pl-5 text-sm">
+              {detail.playbook.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <p className="m-0 text-[13px] text-muted">These steps are copied into the work order.</p>
+          </Panel>
+        </aside>
+      </div>
+    </>
+  );
+}
