@@ -59,6 +59,12 @@ export const DEMO_FACTORS: SavingsFactors = {
 /** Days in a year, for the annualised run-rate. */
 export const DAYS_PER_YEAR = 365;
 
+/** Energy in GJ per kWh (1 kWh = 3.6 MJ), for the report's "≈ 285 GJ". */
+export const GJ_PER_KWH = 0.0036;
+
+/** EECA 2024: buildings using at least this much energy a year need a Registered Energy Manager. */
+export const EECA_THRESHOLD_GJ_PER_YEAR = 21_600;
+
 /** The portfolio savings target the run-rate is measured against (BRIEF.md). */
 export const SAVINGS_TARGET = {
   lowerPercent: 15,

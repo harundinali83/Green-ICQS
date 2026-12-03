@@ -3,7 +3,7 @@
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
 >
-> **Build status (3 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), the schema and migrations, applied by Vercel's build (GI-03), the seed loader and Reset demo (GI-11), the repositories in `src/data` (GI-12), and the demo clock and monitoring services in `src/server` (GI-13). Items that name a later GI ticket, such as `e2e.yml` (GI-27), arrive with that ticket.
+> **Build status (3 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), the schema and migrations, applied by Vercel's build (GI-03), the seed loader and Reset demo (GI-11), the repositories in `src/data` (GI-12), the demo clock and monitoring services in `src/server` (GI-13), and the reporting service and role helper `src/server/auth.ts` (GI-15). Items that name a later GI ticket, such as `e2e.yml` (GI-27), arrive with that ticket.
 
 ---
 
