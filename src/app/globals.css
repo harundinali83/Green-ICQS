@@ -1,17 +1,113 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens (ticket GI-17), taken from mockup/*.html. Tailwind 4 reads
+ * them from @theme, so `bg-header`, `text-muted`, `rounded-card` and so on
+ * exist as utilities. Light only: the demo has no dark theme.
+ *
+ * Contrast (WCAG 2.2, checked for GI-17): every text pair here is at least
+ * 4.5:1 (muted on page 5.98:1, white on primary 6.38:1, badge text on its
+ * tint 5.5–7.6:1). Card borders are decoration; form fields use
+ * `border-field` (3.4:1 on the page) so their edge meets the 3:1 rule.
+ */
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+
+  --color-header: #10302a;
+  --color-header-active: #1e4a42;
+  --color-header-text: #d6e4e0;
+  --color-header-muted: #b8cbc5;
+  --color-header-border: #5e7f78;
+  --color-header-accent: #7fd1c2;
+
+  --color-primary: #0e6b60;
+  --color-primary-hover: #0a4f48;
+  --color-primary-tint: #cfe7e2;
+
+  --color-page: #f4f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #18211e;
+  --color-ink-soft: #3c4642;
+  --color-muted: #55605b;
+  --color-border: #daddd6;
+  --color-divider: #eceee9;
+  --color-field: #7d8681;
+
+  /* Badges: text on tint. */
+  --color-critical: #8a1c2b;
+  --color-critical-tint: #fbe4e7;
+  --color-high: #8a3b00;
+  --color-high-tint: #fdebd8;
+  --color-medium: #6b5200;
+  --color-medium-tint: #f8efc9;
+  --color-low: #3d4a55;
+  --color-low-tint: #e6ebef;
+  --color-open: #1f4e89;
+  --color-open-tint: #e3ecf8;
+  --color-success: #1e6b3a;
+  --color-success-tint: #dff1e5;
+  --color-success-ink: #154d2a;
+  --color-success-border: #a9d7b8;
+  --color-danger: #8a1c2b;
+  --color-danger-tint: #fbe4e7;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-button: 10px;
+  --radius-dialog: 16px;
+
+  --container-content: 1280px;
+
+  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 0.3);
+  --shadow-toast: 0 8px 24px rgb(0 0 0 / 0.16);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+@layer base {
+  html {
+    background: var(--color-page);
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--color-primary);
+  }
+
+  a:hover {
+    color: var(--color-primary-hover);
+  }
+
+  /* One visible focus style for every control. */
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-header-accent);
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
