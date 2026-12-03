@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bsi-johor",
+    "name": "Bangunan Sultan Iskandar",
+    "shortName": "BSI Johor",
+    "state": "Johor",
+    "floorAreaM2": 120000,
+    "annualUtilitySpendRM": 15200000
+  },
+  {
+    "id": "ksab",
+    "name": "Kompleks Sultan Abu Bakar",
+    "shortName": "KSAB",
+    "state": "Johor",
+    "floorAreaM2": 45000,
+    "annualUtilitySpendRM": 5020000
+  },
+  {
+    "id": "bkh",
+    "name": "Bukit Kayu Hitam",
+    "shortName": "BKH",
+    "state": "Kedah",
+    "floorAreaM2": 30000,
+    "annualUtilitySpendRM": 1980000
+  }
+]

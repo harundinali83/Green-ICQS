@@ -1,0 +1,533 @@
+[
+  {
+    "workOrder": {
+      "id": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+      "number": 22,
+      "anomalyId": "water-surge:ksab-water-main:2026-10-23T23:00:00+08:00",
+      "anomalyLabel": "A-088",
+      "complexId": "ksab",
+      "meterId": "ksab-water-main",
+      "title": "Repair leaking cistern",
+      "severity": "medium",
+      "status": "Resolved",
+      "assigneeTeamId": "plumbing-contractor",
+      "dueDate": "2026-10-30",
+      "raisedByRole": "FacilityManager",
+      "createdAt": "2026-10-24T09:10:00+08:00",
+      "startedAt": "2026-10-26T08:30:00+08:00",
+      "resolvedAt": "2026-10-28T15:40:00+08:00",
+      "updatedAt": "2026-10-28T15:40:00+08:00"
+    },
+    "steps": [
+      {
+        "id": "c4c8ee9e-5a32-431e-9aa7-ad0015944698",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "position": 0,
+        "text": "Read Water main at night with all known use shut off, and record the flow rate.",
+        "doneAt": "2026-10-26T23:30:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Night flow 7.3 m³/h with all known use shut off, against about 4.5 expected."
+      },
+      {
+        "id": "a2e35a26-db47-4ddf-8c4b-8c936bee5983",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "position": 1,
+        "text": "Check cooling-tower make-up valves and overflows for water running to drain.",
+        "doneAt": "2026-10-27T10:00:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Cooling-tower make-up valves OK."
+      },
+      {
+        "id": "9962fafb-57f3-44a0-bfd5-83cced4ea8b7",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "position": 2,
+        "text": "Walk the washrooms for running cisterns and stuck urinal flush valves.",
+        "doneAt": "2026-10-27T11:20:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Running cistern found in Zone B; flush-valve seal worn."
+      },
+      {
+        "id": "706a20ce-3d45-46b1-8aa9-2ad5d1fa7f73",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "position": 3,
+        "text": "Isolate zones one at a time to locate a leak; call in leak detection if none is found.",
+        "doneAt": "2026-10-28T14:30:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Not needed once the cistern was found."
+      },
+      {
+        "id": "6d32fafe-6d9b-48aa-b29f-399a1d4c450e",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "position": 4,
+        "text": "Re-check night flow against baseline the next night.",
+        "doneAt": "2026-10-28T15:30:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Night flow back to baseline."
+      }
+    ],
+    "notes": [
+      {
+        "id": "101a6d43-c9cc-4ba1-b8f5-c3cb2304a696",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "author": "Plumbing contractor",
+        "text": "Seal replaced on the running cistern in Zone B. Will check night flow tonight.",
+        "createdAt": "2026-10-28T13:05:00+08:00"
+      }
+    ],
+    "events": [
+      {
+        "id": "d0654a6a-04b8-4415-97c3-9a675c82ca94",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "fromStatus": null,
+        "toStatus": "Open",
+        "actorRole": "FacilityManager",
+        "at": "2026-10-24T09:10:00+08:00"
+      },
+      {
+        "id": "45aaec7f-8107-40e0-8c99-58c3a0996f73",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "fromStatus": "Open",
+        "toStatus": "InProgress",
+        "actorRole": "MaintenanceLead",
+        "at": "2026-10-26T08:30:00+08:00"
+      },
+      {
+        "id": "de8ba21d-50cf-4300-9a31-7c440deb2c3f",
+        "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+        "fromStatus": "InProgress",
+        "toStatus": "Resolved",
+        "actorRole": "MaintenanceLead",
+        "at": "2026-10-28T15:40:00+08:00"
+      }
+    ],
+    "resolution": {
+      "workOrderId": "7c73aa9a-b324-4dab-82fa-0b4aa67444f5",
+      "avoidedKWh": 0,
+      "avoidedM3": 660,
+      "savedRM": 1848,
+      "avoidedKgCO2e": 0,
+      "assumptions": [
+        "Water tariff: RM 2.80/m³ (demo value, confirm with the state water operator)",
+        "Emissions: electricity only; water savings count no CO₂e",
+        "Duration avoided: 30 days of excess per resolved anomaly (demo assumption)",
+        "Excess avoided: 22 m³/day × 30 days"
+      ],
+      "summary": "Replaced the worn flush-valve seal on a running cistern in Zone B; night flow is back to baseline.",
+      "resolvedOn": "2026-10-28",
+      "rootCause": "leak",
+      "verified": true
+    }
+  },
+  {
+    "workOrder": {
+      "id": "20ab36ad-5847-4223-b1da-babc393d088a",
+      "number": 25,
+      "anomalyId": "ahu-overconsumption:bkh-ahu-1:2026-10-29T10:00:00+08:00",
+      "anomalyLabel": "A-093",
+      "complexId": "bkh",
+      "meterId": "bkh-ahu-1",
+      "title": "Replace AHU-1 filters",
+      "severity": "high",
+      "status": "Resolved",
+      "assigneeTeamId": "mechanical-team-b",
+      "dueDate": "2026-11-06",
+      "raisedByRole": "FacilityManager",
+      "createdAt": "2026-10-30T09:30:00+08:00",
+      "startedAt": "2026-11-02T08:45:00+08:00",
+      "resolvedAt": "2026-11-04T16:10:00+08:00",
+      "updatedAt": "2026-11-04T16:10:00+08:00"
+    },
+    "steps": [
+      {
+        "id": "fd0013c0-5b44-4f04-9fd7-169a620c3acd",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "position": 0,
+        "text": "Inspect and replace clogged pre-filters and bag filters on AHU-1.",
+        "doneAt": "2026-11-02T10:15:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Pre-filters and bag filters heavily loaded; replaced."
+      },
+      {
+        "id": "06b67e81-d0a7-482e-b834-ae4fbdeb0c86",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "position": 1,
+        "text": "Compare VSD speed with the BMS command; recalibrate if drifting.",
+        "doneAt": "2026-11-02T11:40:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "VSD tracking the BMS command."
+      },
+      {
+        "id": "56349491-bed2-4ecc-8413-2910a479d21e",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "position": 2,
+        "text": "Check outdoor-air and return dampers for a stuck-open position.",
+        "doneAt": "2026-11-02T13:00:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Dampers OK."
+      },
+      {
+        "id": "608e65b5-be29-468e-83d8-56143edd05a7",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "position": 3,
+        "text": "Confirm the supply-air set-point matches the design value.",
+        "doneAt": "2026-11-03T09:30:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Set-point matches the design value."
+      },
+      {
+        "id": "681c0ed3-401f-423c-a69e-b1254569e568",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "position": 4,
+        "text": "Re-check consumption against baseline 24 h after the fix.",
+        "doneAt": "2026-11-04T15:50:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Consumption back within baseline."
+      }
+    ],
+    "notes": [
+      {
+        "id": "95cb1d72-3d69-490c-9b61-95d3634495b8",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "author": "Mechanical team B",
+        "text": "Filters were well past their change date. Added AHU-1 to the monthly filter round.",
+        "createdAt": "2026-11-02T10:20:00+08:00"
+      }
+    ],
+    "events": [
+      {
+        "id": "50dbacb6-8731-4372-a9ad-a23909478a12",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "fromStatus": null,
+        "toStatus": "Open",
+        "actorRole": "FacilityManager",
+        "at": "2026-10-30T09:30:00+08:00"
+      },
+      {
+        "id": "d5a4f245-ba80-44ce-944b-47787fd68765",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "fromStatus": "Open",
+        "toStatus": "InProgress",
+        "actorRole": "MaintenanceLead",
+        "at": "2026-11-02T08:45:00+08:00"
+      },
+      {
+        "id": "ccb8ddef-a686-4dbe-98ce-c928af6d0044",
+        "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+        "fromStatus": "InProgress",
+        "toStatus": "Resolved",
+        "actorRole": "MaintenanceLead",
+        "at": "2026-11-04T16:10:00+08:00"
+      }
+    ],
+    "resolution": {
+      "workOrderId": "20ab36ad-5847-4223-b1da-babc393d088a",
+      "avoidedKWh": 16200,
+      "avoidedM3": 0,
+      "savedRM": 8262,
+      "avoidedKgCO2e": 12312,
+      "assumptions": [
+        "Electricity tariff: RM 0.51/kWh (demo value, confirm against the published TNB tariff)",
+        "Grid emission factor: 0.76 kgCO₂e/kWh (demo value, confirm against the published Malaysian grid emission factor)",
+        "Duration avoided: 30 days of excess per resolved anomaly (demo assumption)",
+        "Excess avoided: 540 kWh/day × 30 days"
+      ],
+      "summary": "Replaced clogged pre-filters and bag filters on AHU-1; consumption is back within baseline.",
+      "resolvedOn": "2026-11-04",
+      "rootCause": "clogged-filters",
+      "verified": true
+    }
+  },
+  {
+    "workOrder": {
+      "id": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+      "number": 27,
+      "anomalyId": "off-hours-load:bsi-lighting-lp2:2026-11-06T22:00:00+08:00",
+      "anomalyLabel": "A-097",
+      "complexId": "bsi-johor",
+      "meterId": "bsi-lighting-lp2",
+      "title": "Restore lighting schedule, Zone C",
+      "severity": "medium",
+      "status": "Resolved",
+      "assigneeTeamId": "bms-contractor",
+      "dueDate": "2026-11-13",
+      "raisedByRole": "FacilityManager",
+      "createdAt": "2026-11-07T08:50:00+08:00",
+      "startedAt": "2026-11-10T09:15:00+08:00",
+      "resolvedAt": "2026-11-12T11:30:00+08:00",
+      "updatedAt": "2026-11-12T11:30:00+08:00"
+    },
+    "steps": [
+      {
+        "id": "c4f17c40-fe2e-492b-965e-44b56a0844af",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "position": 0,
+        "text": "Check the BMS lighting and equipment schedule for Lighting LP-2 against the agreed off-hours.",
+        "doneAt": "2026-11-10T10:00:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Schedule for LP-2 was set to always on."
+      },
+      {
+        "id": "8d71fa2f-4b2b-4fef-8c26-bf19c000ee6c",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "position": 1,
+        "text": "Look for a manual or temporary override left active in the BMS.",
+        "doneAt": "2026-11-10T10:20:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Manual override left active after maintenance; cleared."
+      },
+      {
+        "id": "3a946d37-5f43-48bd-815b-b43b9d5f5ca1",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "position": 2,
+        "text": "Test occupancy sensors and photocells in the zone; replace any stuck on.",
+        "doneAt": "2026-11-10T14:00:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Sensors OK."
+      },
+      {
+        "id": "1cfc014e-f7ef-45c2-919c-15bf9882dde0",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "position": 3,
+        "text": "Walk the zone during off-hours and switch off anything left running.",
+        "doneAt": "2026-11-10T23:00:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": null
+      },
+      {
+        "id": "53e0a3c4-17b6-47c5-99e8-84a35edca8af",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "position": 4,
+        "text": "Re-check off-hours consumption against baseline the next night.",
+        "doneAt": "2026-11-12T11:00:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Two nights back at baseline."
+      }
+    ],
+    "notes": [
+      {
+        "id": "197849ab-d196-4820-9850-3f61a5e308d7",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "author": "BMS contractor",
+        "text": "Override cleared and the off-hours schedule restored for Zone C.",
+        "createdAt": "2026-11-10T10:25:00+08:00"
+      }
+    ],
+    "events": [
+      {
+        "id": "eed04572-4973-497e-b488-0d6d7ad12c82",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "fromStatus": null,
+        "toStatus": "Open",
+        "actorRole": "FacilityManager",
+        "at": "2026-11-07T08:50:00+08:00"
+      },
+      {
+        "id": "d72ec4a1-3b37-42bb-a880-1a3b8e64e0b3",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "fromStatus": "Open",
+        "toStatus": "InProgress",
+        "actorRole": "MaintenanceLead",
+        "at": "2026-11-10T09:15:00+08:00"
+      },
+      {
+        "id": "c05d1cfe-7888-4cd8-9325-06b2ea6d6960",
+        "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+        "fromStatus": "InProgress",
+        "toStatus": "Resolved",
+        "actorRole": "MaintenanceLead",
+        "at": "2026-11-12T11:30:00+08:00"
+      }
+    ],
+    "resolution": {
+      "workOrderId": "4eb86acc-a516-4505-abfc-8d6404f39c4f",
+      "avoidedKWh": 7800,
+      "avoidedM3": 0,
+      "savedRM": 3978,
+      "avoidedKgCO2e": 5928,
+      "assumptions": [
+        "Electricity tariff: RM 0.51/kWh (demo value, confirm against the published TNB tariff)",
+        "Grid emission factor: 0.76 kgCO₂e/kWh (demo value, confirm against the published Malaysian grid emission factor)",
+        "Duration avoided: 30 days of excess per resolved anomaly (demo assumption)",
+        "Excess avoided: 260 kWh/day × 30 days"
+      ],
+      "summary": "Cleared a BMS override left on after maintenance and restored the off-hours lighting schedule for Zone C.",
+      "resolvedOn": "2026-11-12",
+      "rootCause": "schedule-override",
+      "verified": true
+    }
+  },
+  {
+    "workOrder": {
+      "id": "0be9f773-ef33-4a08-a561-96321945f044",
+      "number": 29,
+      "anomalyId": "continuous-baseload-creep:ksab-chiller-1:2026-11-24T00:00:00+08:00",
+      "anomalyLabel": "A-104",
+      "complexId": "ksab",
+      "meterId": "ksab-chiller-1",
+      "title": "Investigate Chiller-1 baseload creep",
+      "severity": "medium",
+      "status": "InProgress",
+      "assigneeTeamId": "mechanical-team-b",
+      "dueDate": "2026-12-06",
+      "raisedByRole": "FacilityManager",
+      "createdAt": "2026-11-25T10:15:00+08:00",
+      "startedAt": "2026-11-26T09:00:00+08:00",
+      "resolvedAt": null,
+      "updatedAt": "2026-11-27T15:10:00+08:00"
+    },
+    "steps": [
+      {
+        "id": "cb200809-3d67-4be1-a65f-ce4d9038ce7b",
+        "workOrderId": "0be9f773-ef33-4a08-a561-96321945f044",
+        "position": 0,
+        "text": "Chart the daily minimum load of Chiller-1 for the last two weeks and note the day the rise began.",
+        "doneAt": "2026-11-26T11:30:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Rise began on 24 Nov."
+      },
+      {
+        "id": "1f575101-5434-4dde-b63b-6d276878aa2d",
+        "workOrderId": "0be9f773-ef33-4a08-a561-96321945f044",
+        "position": 1,
+        "text": "Check the BMS for equipment held on or no longer cycling off at low load: compressors, pumps and fans.",
+        "doneAt": "2026-11-27T15:00:00+08:00",
+        "doneByRole": "MaintenanceLead",
+        "note": "Condenser water pump held on at low load; checking the BMS sequence."
+      },
+      {
+        "id": "3a871637-f9f6-470a-bf1c-2bc931e441ba",
+        "workOrderId": "0be9f773-ef33-4a08-a561-96321945f044",
+        "position": 2,
+        "text": "Inspect cold-room door seals, gaskets and strip curtains; check defrost cycles and door-ajar alarms.",
+        "doneAt": null,
+        "doneByRole": null,
+        "note": null
+      },
+      {
+        "id": "c3a346cf-fb47-4136-a83c-106f6ae4a1da",
+        "workOrderId": "0be9f773-ef33-4a08-a561-96321945f044",
+        "position": 3,
+        "text": "Look for equipment or load added to this meter since the rise began.",
+        "doneAt": null,
+        "doneByRole": null,
+        "note": null
+      },
+      {
+        "id": "79acc8f0-c8bc-4936-83d2-6253fc49bb15",
+        "workOrderId": "0be9f773-ef33-4a08-a561-96321945f044",
+        "position": 4,
+        "text": "Re-check the daily minimum against baseline for three days after the fix.",
+        "doneAt": null,
+        "doneByRole": null,
+        "note": null
+      }
+    ],
+    "notes": [
+      {
+        "id": "d0a1d7e1-7b88-479a-99f4-cd62d9602b8d",
+        "workOrderId": "0be9f773-ef33-4a08-a561-96321945f044",
+        "author": "Mechanical team B",
+        "text": "Pump sequence change logged on 23 Nov. Waiting for the BMS contractor to review it.",
+        "createdAt": "2026-11-27T15:10:00+08:00"
+      }
+    ],
+    "events": [
+      {
+        "id": "52f97a64-e3d9-49aa-92fd-44db12e70baa",
+        "workOrderId": "0be9f773-ef33-4a08-a561-96321945f044",
+        "fromStatus": null,
+        "toStatus": "Open",
+        "actorRole": "FacilityManager",
+        "at": "2026-11-25T10:15:00+08:00"
+      },
+      {
+        "id": "7d18e0fb-7e9b-497a-af8e-64b12c78e690",
+        "workOrderId": "0be9f773-ef33-4a08-a561-96321945f044",
+        "fromStatus": "Open",
+        "toStatus": "InProgress",
+        "actorRole": "MaintenanceLead",
+        "at": "2026-11-26T09:00:00+08:00"
+      }
+    ],
+    "resolution": null
+  },
+  {
+    "workOrder": {
+      "id": "122f773a-34e1-41da-933a-7876ed77d289",
+      "number": 30,
+      "anomalyId": "water-surge:ksab-water-main:2026-11-29T01:00:00+08:00",
+      "anomalyLabel": "A-103",
+      "complexId": "ksab",
+      "meterId": "ksab-water-main",
+      "title": "Trace night-time flow on water main",
+      "severity": "high",
+      "status": "Open",
+      "assigneeTeamId": "plumbing-contractor",
+      "dueDate": "2026-12-05",
+      "raisedByRole": "FacilityManager",
+      "createdAt": "2026-11-29T08:40:00+08:00",
+      "startedAt": null,
+      "resolvedAt": null,
+      "updatedAt": "2026-11-29T08:40:00+08:00"
+    },
+    "steps": [
+      {
+        "id": "16af1253-2962-4dd0-a3e6-42d262614c91",
+        "workOrderId": "122f773a-34e1-41da-933a-7876ed77d289",
+        "position": 0,
+        "text": "Read Water main at night with all known use shut off, and record the flow rate.",
+        "doneAt": null,
+        "doneByRole": null,
+        "note": null
+      },
+      {
+        "id": "0ac8c123-d05c-441d-98ca-bc4412e54bc7",
+        "workOrderId": "122f773a-34e1-41da-933a-7876ed77d289",
+        "position": 1,
+        "text": "Check cooling-tower make-up valves and overflows for water running to drain.",
+        "doneAt": null,
+        "doneByRole": null,
+        "note": null
+      },
+      {
+        "id": "3753cdf1-37bf-4cd2-b49c-004df6d6ee95",
+        "workOrderId": "122f773a-34e1-41da-933a-7876ed77d289",
+        "position": 2,
+        "text": "Walk the washrooms for running cisterns and stuck urinal flush valves.",
+        "doneAt": null,
+        "doneByRole": null,
+        "note": null
+      },
+      {
+        "id": "2b79776e-9cda-43db-a785-797732d6ed10",
+        "workOrderId": "122f773a-34e1-41da-933a-7876ed77d289",
+        "position": 3,
+        "text": "Isolate zones one at a time to locate a leak; call in leak detection if none is found.",
+        "doneAt": null,
+        "doneByRole": null,
+        "note": null
+      },
+      {
+        "id": "38125d49-b6fe-491c-adde-d55392bc42a0",
+        "workOrderId": "122f773a-34e1-41da-933a-7876ed77d289",
+        "position": 4,
+        "text": "Re-check night flow against baseline the next night.",
+        "doneAt": null,
+        "doneByRole": null,
+        "note": null
+      }
+    ],
+    "notes": [],
+    "events": [
+      {
+        "id": "74ad2f2b-01ff-42a5-a2d1-da1635f80819",
+        "workOrderId": "122f773a-34e1-41da-933a-7876ed77d289",
+        "fromStatus": null,
+        "toStatus": "Open",
+        "actorRole": "FacilityManager",
+        "at": "2026-11-29T08:40:00+08:00"
+      }
+    ],
+    "resolution": null
+  }
+]

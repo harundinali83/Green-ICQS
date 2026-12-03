@@ -1,0 +1,110 @@
+[
+  {
+    "id": "bsi-other-loads",
+    "complexId": "bsi-johor",
+    "name": "Other building loads",
+    "location": "All zones",
+    "utility": "electricity",
+    "system": "whole-building",
+    "unit": "kWh"
+  },
+  {
+    "id": "bsi-ahu-3",
+    "complexId": "bsi-johor",
+    "name": "AHU-3",
+    "location": "Zone A",
+    "utility": "electricity",
+    "system": "AHU",
+    "unit": "kWh"
+  },
+  {
+    "id": "bsi-chiller-plant",
+    "complexId": "bsi-johor",
+    "name": "Chiller plant",
+    "location": "Zone B",
+    "utility": "electricity",
+    "system": "chiller",
+    "unit": "kWh"
+  },
+  {
+    "id": "bsi-lighting-lp2",
+    "complexId": "bsi-johor",
+    "name": "Lighting LP-2",
+    "location": "Zone C",
+    "utility": "electricity",
+    "system": "lighting",
+    "unit": "kWh"
+  },
+  {
+    "id": "bsi-water-main",
+    "complexId": "bsi-johor",
+    "name": "Water main",
+    "location": "All zones",
+    "utility": "water",
+    "system": "water-main",
+    "unit": "m3"
+  },
+  {
+    "id": "ksab-other-loads",
+    "complexId": "ksab",
+    "name": "Other building loads",
+    "location": "All zones",
+    "utility": "electricity",
+    "system": "whole-building",
+    "unit": "kWh"
+  },
+  {
+    "id": "ksab-chiller-1",
+    "complexId": "ksab",
+    "name": "Chiller-1",
+    "location": "Zone A",
+    "utility": "electricity",
+    "system": "chiller",
+    "unit": "kWh"
+  },
+  {
+    "id": "ksab-water-main",
+    "complexId": "ksab",
+    "name": "Water main",
+    "location": "All zones",
+    "utility": "water",
+    "system": "water-main",
+    "unit": "m3"
+  },
+  {
+    "id": "bkh-other-loads",
+    "complexId": "bkh",
+    "name": "Other building loads",
+    "location": "All zones",
+    "utility": "electricity",
+    "system": "whole-building",
+    "unit": "kWh"
+  },
+  {
+    "id": "bkh-ahu-1",
+    "complexId": "bkh",
+    "name": "AHU-1",
+    "location": "Zone A",
+    "utility": "electricity",
+    "system": "AHU",
+    "unit": "kWh"
+  },
+  {
+    "id": "bkh-cold-chain",
+    "complexId": "bkh",
+    "name": "Cold-chain store",
+    "location": "Zone B",
+    "utility": "electricity",
+    "system": "cold-chain",
+    "unit": "kWh"
+  },
+  {
+    "id": "bkh-water-main",
+    "complexId": "bkh",
+    "name": "Water main",
+    "location": "All zones",
+    "utility": "water",
+    "system": "water-main",
+    "unit": "m3"
+  }
+]
