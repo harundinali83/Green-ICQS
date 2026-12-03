@@ -13,6 +13,8 @@
 - `startWork`, `reopen` and `resolveWorkOrder(id, {summary, resolvedOn, rootCause, verified})`. Resolving runs `verifyRecovery()`, computes savings and stores them on the order so later factor changes do not rewrite history.
 - `previewSavings(id)` for the "Savings when resolved" panel and the resolve dialog.
 - Server Actions wrap each mutation with zod validation, role checks (GI-15) and cache revalidation.
+  - Each action first calls `authorize("<actionName>")` from `src/server/auth.ts` (names in `MUTATING_ACTIONS`) and returns its `Forbidden` result unchanged; the returned role goes on the events it writes.
+  - Add a test per action that the Reviewer gets `{ ok: false, error: "forbidden" }` from the real action.
 
 **Acceptance criteria**
 
