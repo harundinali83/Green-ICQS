@@ -41,12 +41,24 @@ export async function waitForHealthy(request: APIRequestContext, timeoutMs = 90_
   const deadline = Date.now() + timeoutMs;
   let last = "no response";
   while (Date.now() < deadline) {
-    try {
-      const response = await request.get("/api/health", { timeout: 30_000 });
-      if (response.ok()) return;
-      last = `HTTP ${response.status()}`;
-    } catch (error) {
+    // No redirects: Vercel's preview protection redirects to its login page,
+    // which answers 200 and would pass for a healthy app (GI-27).
+    const response = await request.get("/api/health", { timeout: 30_000, maxRedirects: 0 }).catch((error: unknown) => {
       last = error instanceof Error ? error.message : String(error);
+      return null;
+    });
+    if (response) {
+      const status = response.status();
+      if (status === 401 || status === 403 || (status >= 300 && status < 400)) {
+        throw new Error(
+          `${response.url()} answered HTTP ${status}${response.headers().location ? ` (to ${response.headers().location})` : ""}: ` +
+            "Vercel's Deployment Protection blocked the test. Set VERCEL_AUTOMATION_BYPASS_SECRET to the value of " +
+            "Vercel → Project Settings → Deployment Protection → Protection Bypass for Automation (in GitHub for CI).",
+        );
+      }
+      const body: unknown = await response.json().catch(() => null);
+      if (response.ok() && (body as { status?: unknown } | null)?.status === "ok") return;
+      last = `HTTP ${status}${body ? ` ${JSON.stringify(body)}` : ""}`;
     }
     await new Promise((resolve) => setTimeout(resolve, 3_000));
   }
