@@ -16,6 +16,7 @@ import { isNewWorkOrder, isOverdue, WORK_ORDER_SEARCH_MAX_LENGTH } from "@/domai
 import type {
   ComplexId,
   SavingsEstimate,
+  Team,
   WorkOrder,
   WorkOrderEvent,
   WorkOrderNote,
@@ -207,6 +208,11 @@ export async function createWorkOrder(
   } catch (error) {
     translate(error);
   }
+}
+
+/** The teams a work order can be assigned to, by name (the create dialog, GI-22). */
+export function listTeams(deps: WorkOrderDeps = defaultWorkOrderDeps()): Promise<Team[]> {
+  return deps.repos.workOrders.teams();
 }
 
 // ------------------------------------------------------------- start, reopen
