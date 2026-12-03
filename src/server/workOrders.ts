@@ -15,6 +15,7 @@ import { toLocalIso } from "@/domain/time";
 import type {
   ComplexId,
   SavingsEstimate,
+  Team,
   WorkOrder,
   WorkOrderEvent,
   WorkOrderNote,
@@ -200,6 +201,11 @@ export async function createWorkOrder(
   } catch (error) {
     translate(error);
   }
+}
+
+/** The teams a work order can be assigned to, by name (the create dialog, GI-22). */
+export function listTeams(deps: WorkOrderDeps = defaultWorkOrderDeps()): Promise<Team[]> {
+  return deps.repos.workOrders.teams();
 }
 
 // ------------------------------------------------------------- start, reopen
