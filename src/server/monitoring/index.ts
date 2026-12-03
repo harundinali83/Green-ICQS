@@ -1,4 +1,5 @@
 import { getRepositories, type Repositories } from "@/data";
+import { anomalyTitle } from "@/domain/anomalyTitle";
 import { DEFAULT_WINDOW_WEEKS } from "@/domain/baseline";
 import { assignAnomalyLabels, formatWorkOrderLabel, type AnomalyLabels } from "@/domain/displayIds";
 import type { MeterSystem, MeterUnit, RuleId, Severity, UtilityType, WorkOrderStatus } from "@/domain/enums";
@@ -84,6 +85,8 @@ export interface AnomalySummary {
   id: string;
   /** "A-101" */
   label: string;
+  /** "AHU-3 drawing 38% above baseline" (`anomalyTitle`). */
+  title: string;
   complexId: ComplexId;
   complexShortName: string;
   meterId: string;
@@ -176,6 +179,12 @@ function summarise(item: Labelled, orders: readonly WorkOrder[], now: Date): Ano
   return {
     id: anomaly.id,
     label: item.label,
+    title: anomalyTitle({
+      ruleId: anomaly.ruleId,
+      meterName: item.meter.name,
+      deviationPercent: impact.deviationPercent,
+      ratio: impact.ratio,
+    }),
     complexId: item.complex.id,
     complexShortName: item.complex.shortName,
     meterId: item.meter.id,

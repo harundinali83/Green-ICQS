@@ -98,6 +98,13 @@ describe("getPortfolioOverview on the seed", () => {
     expect(byLabel["A-103"].ratio?.toFixed(1)).toBe("3.8");
     expect(Math.round(byLabel["A-104"].deviationPercent ?? 0)).toBe(14);
     expect(Math.round(byLabel["A-105"].deviationPercent ?? 0)).toBe(8);
+    expect(latestAnomalies.map((a) => a.title)).toEqual([
+      "AHU-3 drawing 38% above baseline",
+      "Night-time water flow 3.8× expected",
+      "Lighting LP-2 on outside schedule",
+      "Chiller-1 minimum load creeping up (+14%)",
+      "Cold-chain store minimum load creeping up (+8%)",
+    ]);
     expect(byLabel["A-103"].workOrder).toMatchObject({ label: "WO-030", status: "Open" });
     expect(byLabel["A-104"].workOrder).toMatchObject({ label: "WO-029", status: "InProgress" });
     expect(byLabel["A-101"].workOrder).toBeNull();
