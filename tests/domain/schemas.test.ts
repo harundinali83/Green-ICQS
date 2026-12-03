@@ -319,4 +319,10 @@ describe("form input schemas", () => {
       AddNoteInputSchema.safeParse({ workOrderId: WO_ID, author: "Lead", text: "Ordered parts" }).success,
     ).toBe(true);
   });
+
+  it("a note's author is optional; blank counts as left out", () => {
+    expect(AddNoteInputSchema.parse({ workOrderId: WO_ID, text: "Ordered parts" }).author).toBeUndefined();
+    expect(AddNoteInputSchema.parse({ workOrderId: WO_ID, author: "  ", text: "Ordered parts" }).author).toBeUndefined();
+    expect(AddNoteInputSchema.safeParse({ workOrderId: WO_ID, author: "x".repeat(101), text: "Hi" }).success).toBe(false);
+  });
 });

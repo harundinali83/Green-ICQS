@@ -4,15 +4,21 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { formatWorkOrderLabel } from "@/domain/displayIds";
 import type { WorkOrderStatus } from "@/domain/enums";
-import { createWorkOrderInputSchema, markResolvedInputSchema } from "@/domain/inputs";
-import type { WorkOrderResolution } from "@/domain/types";
+import {
+  AddNoteInputSchema,
+  createWorkOrderInputSchema,
+  markResolvedInputSchema,
+  ToggleStepInputSchema,
+} from "@/domain/inputs";
+import type { WorkOrderNote, WorkOrderResolution, WorkOrderStep } from "@/domain/types";
+import type { StepProgress } from "@/domain/workOrderActivity";
 import type { RecoveryCheck } from "@/domain/workOrder";
 import { authorize } from "../auth";
 import { now } from "../clock";
 import * as service from "../workOrders";
 import { invalidInput, serviceFailure, type ActionResult } from "./results";
 
-// The work-order server actions (ticket GI-14). Each one, in this order:
+// The work-order server actions (tickets GI-14 and GI-16). Each one, in this order:
 //   1. authorize(<its name>), returning Forbidden unchanged (the Reviewer
 //      cannot change anything; roles are for demonstration, not security);
 //   2. validates its input with zod, returning field errors the form shows;
@@ -123,6 +129,43 @@ export async function resolveWorkOrder(input: unknown): Promise<ActionResult<Res
       ok: true,
       data: { id: resolved.order.id, status: resolved.order.status, resolution: resolved.resolution, recovery: resolved.recovery },
     };
+  } catch (error) {
+    return serviceFailure(error);
+  }
+}
+
+export interface ToggledStepData {
+  step: WorkOrderStep;
+  progress: StepProgress;
+}
+
+/** Ticks or unticks a checklist step (GI-16). Rejected on a resolved order. */
+export async function toggleStep(input: unknown): Promise<ActionResult<ToggledStepData>> {
+  const auth = await authorize("toggleStep");
+  if (!auth.ok) return auth;
+  const parsed = ToggleStepInputSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error, input);
+  const { workOrderId, stepId, done, note } = parsed.data;
+  try {
+    const toggled = await service.toggleStep(workOrderId, stepId, { done, note }, auth.role);
+    revalidateWorkOrderPages();
+    return { ok: true, data: toggled };
+  } catch (error) {
+    return serviceFailure(error);
+  }
+}
+
+/** Adds a note to the activity feed (GI-16). Empty notes and resolved orders are rejected. */
+export async function addNote(input: unknown): Promise<ActionResult<WorkOrderNote>> {
+  const auth = await authorize("addNote");
+  if (!auth.ok) return auth;
+  const parsed = AddNoteInputSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error, input, { text: "Write a note before adding it" });
+  const { workOrderId, ...fields } = parsed.data;
+  try {
+    const note = await service.addNote(workOrderId, fields, auth.role);
+    revalidateWorkOrderPages();
+    return { ok: true, data: note };
   } catch (error) {
     return serviceFailure(error);
   }
