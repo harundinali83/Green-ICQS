@@ -3,6 +3,7 @@ import {
   ActiveWorkOrderExistsError,
   StaleWorkOrderError,
   WorkOrderNotFoundError,
+  WorkOrderStepNotFoundError,
   type CreatedWorkOrder,
 } from "@/data";
 import { formatWorkOrderLabel } from "@/domain/displayIds";
@@ -10,7 +11,24 @@ import type { MeterUnit, Role, RootCause, Severity, WorkOrderStatus } from "@/do
 import { DEMO_FACTORS } from "@/domain/factors";
 import { linkedWorkOrder } from "@/domain/monitoring";
 import { estimateSavings, roundDailyExcess, STORED_EXCESS_ROUNDING } from "@/domain/savings";
-import type { ComplexId, SavingsEstimate, WorkOrder, WorkOrderEvent, WorkOrderResolution } from "@/domain/types";
+import { toLocalIso } from "@/domain/time";
+import type {
+  ComplexId,
+  SavingsEstimate,
+  WorkOrder,
+  WorkOrderEvent,
+  WorkOrderNote,
+  WorkOrderResolution,
+  WorkOrderStep,
+} from "@/domain/types";
+import {
+  buildActivity,
+  buildStatusTimeline,
+  stepProgress,
+  type ActivityItem,
+  type StatusTimeline,
+  type StepProgress,
+} from "@/domain/workOrderActivity";
 import {
   buildWorkOrder,
   canTransition,
@@ -20,6 +38,7 @@ import {
   verifyRecovery,
   type RecoveryCheck,
 } from "@/domain/workOrder";
+import { ROLE_LABELS } from "./auth";
 import { defaultMonitoringDeps, findAnomaly, type FoundAnomaly, type MonitoringDeps } from "./monitoring";
 
 // The work-order service (ticket GI-14): create, list, start, reopen and
@@ -31,6 +50,9 @@ import { defaultMonitoringDeps, findAnomaly, type FoundAnomaly, type MonitoringD
 // Expected failures (unknown order, anomaly already has an order, someone
 // else moved it first, ...) throw `WorkOrderServiceError`, which the actions
 // turn into a result the forms can show.
+//
+// GI-16 adds the checklist, notes, the activity feed and the status timeline
+// at the end of the file.
 
 // ------------------------------------------------------------------ wiring
 
@@ -61,6 +83,10 @@ export type WorkOrderErrorCode =
   | "invalid-transition"
   /** Another viewer changed the order after it was read. */
   | "stale"
+  /** The order is resolved, so its steps and notes can no longer change. */
+  | "read-only"
+  /** No checklist step with that id on the order. */
+  | "step-not-found"
   /** A field is wrong; `fieldErrors` says which. */
   | "invalid-input";
 
@@ -80,6 +106,9 @@ function translate(error: unknown): never {
   if (error instanceof WorkOrderServiceError) throw error;
   if (error instanceof WorkOrderNotFoundError) {
     throw new WorkOrderServiceError("not-found", "This work order no longer exists.");
+  }
+  if (error instanceof WorkOrderStepNotFoundError) {
+    throw new WorkOrderServiceError("step-not-found", "This step is no longer on the work order.");
   }
   if (error instanceof StaleWorkOrderError) {
     throw new WorkOrderServiceError(
@@ -465,4 +494,143 @@ export async function listWorkOrders(
     },
     recentlyResolved,
   };
+}
+
+// ---------------------------------------------- checklist and activity (GI-16)
+
+/** Longest note text and note author, as in `AddNoteInputSchema`. */
+export const NOTE_MAX_LENGTH = 2000;
+export const NOTE_AUTHOR_MAX_LENGTH = 100;
+
+function roleLabel(role: Role): string {
+  return ROLE_LABELS[role];
+}
+
+/** Steps and notes of a resolved order cannot change. */
+function assertEditable(order: WorkOrder, what: "steps" | "notes"): void {
+  if (order.status === "Resolved") {
+    throw new WorkOrderServiceError(
+      "read-only",
+      `${formatWorkOrderLabel(order.number)} is resolved, so its ${what} can no longer change.`,
+    );
+  }
+}
+
+export interface Checklist {
+  steps: WorkOrderStep[];
+  progress: StepProgress;
+  /** True once the order is resolved: the screen shows the steps without checkboxes. */
+  readOnly: boolean;
+}
+
+/** The "Recommended steps" panel. */
+export async function getChecklist(id: string, deps: WorkOrderDeps = defaultWorkOrderDeps()): Promise<Checklist> {
+  const order = await getOrder(id, deps);
+  const steps = await deps.repos.workOrders.steps(order.id);
+  return { steps, progress: stepProgress(steps), readOnly: order.status === "Resolved" };
+}
+
+export interface ToggleStepFields {
+  done: boolean;
+  /** Replaces the step's note when given; left out, the note it has is kept. */
+  note?: string;
+}
+
+export interface ToggledStep {
+  step: WorkOrderStep;
+  progress: StepProgress;
+}
+
+/**
+ * Ticks or unticks one step of an Open or In progress order. Ticking records
+ * the time (demo clock) and `actorRole`; ticking a step that is already done
+ * keeps its first time and role. Unticking clears both. The note is kept
+ * either way unless a new one is given.
+ */
+export async function toggleStep(
+  workOrderId: string,
+  stepId: string,
+  fields: ToggleStepFields,
+  actorRole: Role,
+  deps: WorkOrderDeps = defaultWorkOrderDeps(),
+): Promise<ToggledStep> {
+  try {
+    const order = await getOrder(workOrderId, deps);
+    assertEditable(order, "steps");
+    const steps = await deps.repos.workOrders.steps(order.id);
+    const current = steps.find((s) => s.id === stepId);
+    if (!current) throw new WorkOrderStepNotFoundError(order.id, stepId);
+
+    const note = fields.note?.trim() || current.note;
+    const keepDone = fields.done && current.doneAt !== null;
+    // TODO: updateStep does not re-check the order's status, so a toggle that
+    // races a resolve can still land. Accepted for the demo (GI-16).
+    const step = await deps.repos.workOrders.updateStep({
+      workOrderId: order.id,
+      stepId,
+      doneAt: !fields.done ? null : keepDone ? current.doneAt : toLocalIso(deps.now()),
+      doneByRole: !fields.done ? null : keepDone ? current.doneByRole : actorRole,
+      note: note || null,
+    });
+    return { step, progress: stepProgress(steps.map((s) => (s.id === step.id ? step : s))) };
+  } catch (error) {
+    translate(error);
+  }
+}
+
+export interface AddNoteFields {
+  text: string;
+  /** A team or person; left out or blank, the role's label ("Maintenance Lead"). */
+  author?: string;
+}
+
+/** Adds a note to an Open or In progress order. Empty and blank notes are rejected. */
+export async function addNote(
+  workOrderId: string,
+  fields: AddNoteFields,
+  actorRole: Role,
+  deps: WorkOrderDeps = defaultWorkOrderDeps(),
+): Promise<WorkOrderNote> {
+  const text = fields.text.trim();
+  const author = fields.author?.trim() || roleLabel(actorRole);
+  const fieldErrors: Record<string, string[]> = {};
+  if (text === "") fieldErrors.text = ["Write a note before adding it"];
+  else if (text.length > NOTE_MAX_LENGTH) fieldErrors.text = [`Keep the note under ${NOTE_MAX_LENGTH} characters`];
+  if (author.length > NOTE_AUTHOR_MAX_LENGTH) {
+    fieldErrors.author = [`Keep the name under ${NOTE_AUTHOR_MAX_LENGTH} characters`];
+  }
+  if (Object.keys(fieldErrors).length > 0) {
+    throw new WorkOrderServiceError("invalid-input", "Check the highlighted fields.", fieldErrors);
+  }
+  try {
+    const order = await getOrder(workOrderId, deps);
+    assertEditable(order, "notes");
+    return await deps.repos.workOrders.addNote({
+      workOrderId: order.id,
+      author,
+      text,
+      createdAt: toLocalIso(deps.now()),
+    });
+  } catch (error) {
+    translate(error);
+  }
+}
+
+/** "Notes & activity": notes and status changes, newest first, each with its author and time. */
+export async function getActivity(id: string, deps: WorkOrderDeps = defaultWorkOrderDeps()): Promise<ActivityItem[]> {
+  const order = await getOrder(id, deps);
+  const [notes, events] = await Promise.all([
+    deps.repos.workOrders.notes(order.id),
+    deps.repos.workOrders.events(order.id),
+  ]);
+  return buildActivity(notes, events, roleLabel);
+}
+
+/** The status bar: created, started and resolved times, and who did each. */
+export async function getStatusTimeline(
+  id: string,
+  deps: WorkOrderDeps = defaultWorkOrderDeps(),
+): Promise<StatusTimeline> {
+  const order = await getOrder(id, deps);
+  return buildStatusTimeline(order, await deps.repos.workOrders.events(order.id), roleLabel);
 }

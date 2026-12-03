@@ -50,10 +50,18 @@ export const ToggleStepInputSchema = z.object({
 });
 export type ToggleStepInput = z.infer<typeof ToggleStepInputSchema>;
 
-/** Add a note to the activity feed. Empty notes are rejected. */
+/**
+ * Add a note to the activity feed. Empty notes are rejected. `author` is an
+ * optional team or name; left out or blank, the service uses the role's label.
+ */
 export const AddNoteInputSchema = z.object({
   workOrderId: z.uuid(),
-  author: NonEmptyTextSchema.max(100),
+  author: z
+    .string()
+    .trim()
+    .max(100)
+    .optional()
+    .transform((s) => (s === undefined || s === "" ? undefined : s)),
   text: NonEmptyTextSchema.max(2000),
 });
 export type AddNoteInput = z.infer<typeof AddNoteInputSchema>;
