@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Role } from "@/domain/enums";
 import type { WorkOrderEvent, WorkOrderNote } from "@/domain/types";
-import { buildActivity, buildStatusTimeline, stepProgress } from "@/domain/workOrderActivity";
+import { buildActivity, buildStatusTimeline, statusActions, stepProgress } from "@/domain/workOrderActivity";
 
 // GI-16: the pure helpers behind the checklist, the feed and the timeline.
 
@@ -97,5 +97,13 @@ describe("buildStatusTimeline", () => {
     expect(timeline.started).toBeNull();
     expect(timeline.resolved).toBeNull();
     expect(timeline.created.byRole).toBe("FacilityManager");
+  });
+});
+
+describe("statusActions (GI-24)", () => {
+  it("offers what the state machine allows from each status", () => {
+    expect(statusActions("Open")).toEqual(["start"]);
+    expect(statusActions("InProgress")).toEqual(["reopen", "resolve"]);
+    expect(statusActions("Resolved")).toEqual([]);
   });
 });

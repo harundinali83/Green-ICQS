@@ -13,6 +13,27 @@ export const WORK_ORDER_STATUS_LABELS = {
   Resolved: "Resolved",
 } as const satisfies Record<WorkOrderStatus, string>;
 
+// ------------------------------------------------------------------- actions
+
+/** The header buttons of the work-order screen (GI-24). */
+export type WorkOrderScreenAction = "start" | "reopen" | "resolve";
+
+/**
+ * The status changes an order offers, as the state machine allows them: an
+ * Open order can be started; an In progress order moved back to Open or
+ * resolved; a resolved order nothing. Who may use them is decided by the role.
+ */
+export function statusActions(status: WorkOrderStatus): WorkOrderScreenAction[] {
+  switch (status) {
+    case "Open":
+      return ["start"];
+    case "InProgress":
+      return ["reopen", "resolve"];
+    case "Resolved":
+      return [];
+  }
+}
+
 // ------------------------------------------------------------------ progress
 
 export interface StepProgress {
