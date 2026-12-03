@@ -1,0 +1,70 @@
+import type { ReactNode } from "react";
+
+// Cards (GI-17): white on the page, 1 px border, 12 px radius.
+
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-card border border-border bg-surface ${className}`}>{children}</div>;
+}
+
+/**
+ * A titled section of a page, as the mockups' "Complexes by utility burden" or
+ * "Latest anomalies": h2 title, optional description and an aside on the right.
+ */
+export function CardSection({
+  title,
+  description,
+  aside,
+  children,
+  className = "",
+  headingLevel = 2,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  aside?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  return (
+    <section className={`flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface p-6 ${className}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <Heading className="m-0 text-xl">{title}</Heading>
+          {description ? <p className="m-0 text-sm text-muted">{description}</p> : null}
+        </div>
+        {aside ? <div className="text-[13px] text-muted">{aside}</div> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** A headline figure: label, value, and a line of detail. */
+export function KpiCard({
+  label,
+  value,
+  detail,
+  emphasis = false,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+  detail?: ReactNode;
+  /** Shows the value in the primary green, as "Estimated savings to date". */
+  emphasis?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5 rounded-card border border-border bg-surface p-5">
+      <span className="text-[13px] font-medium text-muted">{label}</span>
+      <span className={`font-display text-[30px] font-semibold leading-tight tabular-nums ${emphasis ? "text-primary" : ""}`}>
+        {value}
+      </span>
+      {detail ? <span className="text-[13px] text-muted">{detail}</span> : null}
+    </div>
+  );
+}
+
+/** A responsive row of KPI cards (230 px minimum each). */
+export function KpiGrid({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4">{children}</div>;
+}

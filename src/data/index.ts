@@ -33,5 +33,8 @@ export function getRepositories(): Repositories {
   return instance;
 }
 
+/** Why Reset demo may not run in this environment, or null (GI-11; the button is GI-17). */
+export { resetRefusal } from "../db/reset";
+
 export * from "./errors";
 export type * from "./repositories";
