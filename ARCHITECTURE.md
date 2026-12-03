@@ -382,9 +382,9 @@ savedRM       = avoidedKWh × electricityTariffRMperKWh + avoidedM3 × waterTari
 avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
 ```
 
-- The **"assumed duration avoided"** is the period the waste would have continued without intervention. It is a named, configurable assumption (proposed default: 30 days), not a hidden constant.
-- **Tariffs and the grid emission factor** live in `factors.ts`. Each value comes with a source note, and every `SavingsEstimate` carries its `assumptions[]` so the UI can show them. This meets the brief's requirement for "savings formula transparency". The values must be confirmed with published TNB tariff and Malaysian grid emission factor sources before the demo.
-- **Stored savings use the daily excess rounded to the nearest 10 units** (kWh or m³; `roundDailyExcess`, GI-14). The excess is a measured average, so 1,839.51 kWh/day for A-101 is stored as 1,840 kWh/day, which gives RM 28,152, 55,200 kWh and 42.0 tCO₂e over 30 days. The rounding is listed in the resolution's assumptions. The anomaly screens still show the unrounded RM/day.
+- The **"assumed duration avoided"** is the period the waste would have continued without intervention. It is a named, configurable assumption (30 days, confirmed on GI-29), not a hidden constant.
+- **Tariffs and the grid emission factor** live in `factors.ts`, with published values confirmed on GI-29: RM 0.454/kWh (Energy Commission RP4 base tariff, Peninsular Malaysia), RM 5.30/m³ (Ranhill SAJ non-domestic, above 35 m³) and 0.74 kgCO₂e/kWh (Energy Commission grid emission factor, Peninsular 2024, provisional). Each value comes with a source note, and every `SavingsEstimate` carries its `assumptions[]` so the UI can show them. This meets the brief's requirement for "savings formula transparency".
+- **Stored savings use the daily excess rounded to the nearest 10 units** (kWh or m³; `roundDailyExcess`, GI-14). The excess is a measured average, so 1,839.51 kWh/day for A-101 is stored as 1,840 kWh/day, which gives RM 25,061, 55,200 kWh and 40.8 tCO₂e over 30 days. The rounding is listed in the resolution's assumptions. The anomaly screens still show the unrounded RM/day.
 - Portfolio totals are shown against the **15%–20% / RM4.0M–RM5.3M per year** target. They are labelled as MVP estimates on synthetic data.
 
 ---
@@ -595,8 +595,8 @@ flowchart LR
 | 2 | Work-order persistence | **Neon Postgres**, one shared demo state for every viewer, behind the `WorkOrderStore` interface (section 8.4). Each environment uses its own Neon branch. In-memory fakes are for tests only |
 | 3 | Demo complexes and scenarios | **BSI Johor:** AHU overconsumption (largest burden, RM15.20M/yr). **KSAB:** night-time water surge, to show the water/WST 2040 angle |
 
-**Still to confirm** (tracked in GI-29):
-- the tariff and grid emission factor values and their citations (`factors.ts`);
-- the default "assumed duration avoided" used in savings estimates;
-- the severity bands below critical, and the off-hours windows for each complex;
-- the `DEMO_NOW` date used for the defence.
+**Confirmed on GI-29** (each decision is recorded on the issue):
+- the tariffs and grid emission factor, with their citations in `factors.ts` (section 6.3);
+- 30 days as the "assumed duration avoided" in savings estimates;
+- severity bands: critical above RM 500/day, high above RM 200, medium above RM 50; off-hours 22:00–06:00 at every complex;
+- `DEMO_NOW` for the defence: 2026-12-02T23:59:59+08:00.

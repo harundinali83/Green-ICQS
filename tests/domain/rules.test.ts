@@ -273,8 +273,8 @@ describe("off-hours-load", () => {
 
   it("counts its excess over the off-hours window only when banding severity", () => {
     // Same hourly excess: 8 off-hours a day cost a third of 24 hours.
-    expect(excessRMPerDay(39, { meter: lighting, factors: DEMO_FACTORS }, 8)).toBeCloseTo(39 * 8 * 0.51);
-    expect(excessRMPerDay(39, { meter: lighting, factors: DEMO_FACTORS }, 24)).toBeCloseTo(39 * 24 * 0.51);
+    expect(excessRMPerDay(39, { meter: lighting, factors: DEMO_FACTORS }, 8)).toBeCloseTo(39 * 8 * 0.454);
+    expect(excessRMPerDay(39, { meter: lighting, factors: DEMO_FACTORS }, 24)).toBeCloseTo(39 * 24 * 0.454);
   });
 
   it("uses each complex's own window", () => {
@@ -397,7 +397,7 @@ describe("runRules", () => {
       baselines: [flatBaseline(ahu.id, 202), flatBaseline(small.id, 20)],
     });
     const severity = Object.fromEntries(flagged.map((f) => [f.anomaly.meterId, f.anomaly.severity]));
-    // 76.76 kWh/h × 24 h × RM 0.51 ≈ RM 940/day; 7.6 kWh/h × 24 × 0.51 ≈ RM 93/day.
+    // 76.76 kWh/h × 24 h × RM 0.454 ≈ RM 836/day; 7.6 kWh/h × 24 × 0.454 ≈ RM 83/day.
     expect(severity).toEqual({ "bsi-ahu-3": "critical", "small-ahu": "medium" });
 
     // And a higher tariff (RM 2/kWh: ≈ RM 365/day) raises severity with the percentage unchanged.

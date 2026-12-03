@@ -11,7 +11,9 @@
 // The readings are a 24/7 load profile per meter (a cooling-driven daily curve,
 // a weekday/weekend difference where it applies, and noise), with the five
 // demo anomalies injected on top. The magnitudes are tuned so the rules and
-// the screens give the numbers on the mockups (tests/data/seed.test.ts).
+// the screens give the numbers on the mockups (tests/data/seed.test.ts). The
+// RM and tCO₂e figures follow the published factors confirmed on GI-29, so
+// they differ from the mockups, which were drawn with the earlier demo values.
 //
 // The rules see these anomalies against a baseline whose 4-week window ends
 // `RULES_BASELINE_LAG_DAYS` before DEMO_NOW (see `RULES_BASELINE_NOW`). With a
@@ -356,7 +358,7 @@ interface InjectedAnomaly {
 export const INJECTED_ANOMALIES: readonly InjectedAnomaly[] = [
   { label: "A-101", ruleId: "ahu-overconsumption", meterId: "bsi-ahu-3", start: "2026-11-27T14:00:00+08:00", severity: "critical" },
   { label: "A-102", ruleId: "off-hours-load", meterId: "bsi-lighting-lp2", start: "2026-11-30T22:00:00+08:00", severity: "medium" },
-  { label: "A-103", ruleId: "water-surge", meterId: "ksab-water-main", start: "2026-11-29T01:00:00+08:00", severity: "high" },
+  { label: "A-103", ruleId: "water-surge", meterId: "ksab-water-main", start: "2026-11-29T01:00:00+08:00", severity: "critical" },
   { label: "A-104", ruleId: "continuous-baseload-creep", meterId: "ksab-chiller-1", start: "2026-11-24T00:00:00+08:00", severity: "medium" },
   { label: "A-105", ruleId: "continuous-baseload-creep", meterId: "bkh-cold-chain", start: "2026-11-21T00:00:00+08:00", severity: "low" },
 ];
@@ -541,7 +543,7 @@ const PLANS: WorkOrderPlan[] = [
     meterId: "ksab-water-main",
     rule: waterSurge,
     title: "Trace night-time flow on water main",
-    severity: "high",
+    severity: "critical",
     assigneeTeamId: "plumbing-contractor",
     dueDate: "2026-12-05",
     createdAt: "2026-11-29T08:40:00+08:00",

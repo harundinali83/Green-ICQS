@@ -170,7 +170,7 @@ describe("continuous-baseload-creep", () => {
     });
     expect(ratio(anomaly)).toBeGreaterThan(1.12);
     expect(ratio(anomaly)).toBeLessThan(1.16);
-    // ≈ 42 kWh/h × 24 h × RM 0.51 ≈ RM 515/day.
+    // ≈ 42 kWh/h × 24 h × RM 0.454 ≈ RM 458/day.
     expect(["high", "critical"]).toContain(anomaly.severity);
     expect(condition).toBe("Daily minimum load > baseline minimum × 1.05 and rising, for ≥ 5 consecutive days");
     expect(playbook).toHaveLength(5);
@@ -187,7 +187,7 @@ describe("continuous-baseload-creep", () => {
     expect(anomaly.end).toBeNull();
     expect(ratio(anomaly)).toBeGreaterThan(1.06);
     expect(ratio(anomaly)).toBeLessThan(1.1);
-    // ≈ 6.4 kWh/h × 24 h × RM 0.51 ≈ RM 78/day.
+    // ≈ 6.4 kWh/h × 24 h × RM 0.454 ≈ RM 70/day.
     expect(anomaly.severity).toBe("medium");
   });
 
@@ -276,8 +276,8 @@ describe("water-surge", () => {
     });
     expect(ratio(anomaly)).toBeGreaterThan(3.6);
     expect(ratio(anomaly)).toBeLessThan(4);
-    // ≈ 5.6 m³/h × 8 night hours × RM 2.80 ≈ RM 125/day.
-    expect(anomaly.severity).toBe("medium");
+    // ≈ 5.6 m³/h × 8 night hours × RM 5.30 ≈ RM 237/day.
+    expect(anomaly.severity).toBe("high");
     expect(condition).toBe(
       "Night flow (22:00–06:00) > baseline × 2.00 for ≥ 3 consecutive night hours, or daily use > baseline × 1.50",
     );

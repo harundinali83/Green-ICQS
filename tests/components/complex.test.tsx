@@ -106,8 +106,8 @@ describe("ComplexDetail helpers", () => {
   });
 
   it("states the tariff of the utility", () => {
-    expect(tariffText("electricity")).toBe("at RM 0.51/kWh (demo factor)");
-    expect(tariffText("water")).toBe("at RM 2.80/m³ (demo factor)");
+    expect(tariffText("electricity")).toBe("at RM 0.454/kWh");
+    expect(tariffText("water")).toBe("at RM 5.30/m³");
   });
 });
 
@@ -141,7 +141,7 @@ describe("ComplexDetail screen", () => {
     expect(screen.getByRole("heading", { level: 2, name: /AHU-3 · .* — actual vs baseline/ })).toBeTruthy();
     expect(screen.getByText("Today (2 Dec)")).toBeTruthy();
     expect(screen.getByText("Excess cost while ongoing")).toBeTruthy();
-    expect(screen.getByText("at RM 0.51/kWh (demo factor)")).toBeTruthy();
+    expect(screen.getByText("at RM 0.454/kWh")).toBeTruthy();
     expect(screen.getByText(/Anomaly period/, { selector: "li" })).toBeTruthy();
   });
 
@@ -187,7 +187,7 @@ describe("ComplexDetail screen", () => {
     );
     expect(screen.getAllByText(/m³/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/kWh/)).toBeNull();
-    if (detail.excessRMPerDay > 0) expect(screen.getByText("at RM 2.80/m³ (demo factor)")).toBeTruthy();
+    if (detail.excessRMPerDay > 0) expect(screen.getByText("at RM 5.30/m³")).toBeTruthy();
   });
 
   it("keeps the utility when switching complex", async () => {

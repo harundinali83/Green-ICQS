@@ -159,7 +159,7 @@ describe("anomalies on the seed", () => {
     ).toEqual([
       ["A-101", "bsi-ahu-3", "ahu-overconsumption", "critical", "2026-11-27T14:00:00+08:00", null],
       ["A-102", "bsi-lighting-lp2", "off-hours-load", "medium", "2026-11-30T22:00:00+08:00", null],
-      ["A-103", "ksab-water-main", "water-surge", "high", "2026-11-29T01:00:00+08:00", null],
+      ["A-103", "ksab-water-main", "water-surge", "critical", "2026-11-29T01:00:00+08:00", null],
       ["A-104", "ksab-chiller-1", "continuous-baseload-creep", "medium", "2026-11-24T00:00:00+08:00", null],
       ["A-105", "bkh-cold-chain", "continuous-baseload-creep", "low", "2026-11-21T00:00:00+08:00", null],
     ]);
@@ -189,17 +189,17 @@ describe("anomalies on the seed", () => {
 describe("seeded savings", () => {
   const resolved = () => workOrders.filter((w) => w.resolution !== null);
 
-  it("total RM 14,088 and 18.2 tCO₂e over 3 resolved actions", () => {
+  it("total RM 14,394 and 17.8 tCO₂e over 3 resolved actions", () => {
     const list = resolved();
     expect(list).toHaveLength(3);
     const rm = list.reduce((sum, w) => sum + (w.resolution?.savedRM ?? 0), 0);
     const kg = list.reduce((sum, w) => sum + (w.resolution?.avoidedKgCO2e ?? 0), 0);
-    expect(rm).toBeCloseTo(14_088, 6);
-    expect(kgToTonnes(kg).toFixed(1)).toBe("18.2");
+    expect(rm).toBeCloseTo(14_394, 6);
+    expect(kgToTonnes(kg).toFixed(1)).toBe("17.8");
   });
 
   it("match the work-orders screen and the GI-05 formula for each order", () => {
-    const expected = { 22: [0, 660, 1_848], 25: [16_200, 0, 8_262], 27: [7_800, 0, 3_978] } as const;
+    const expected = { 22: [0, 660, 3_498], 25: [16_200, 0, 7_354.8], 27: [7_800, 0, 3_541.2] } as const;
     for (const [number, [kWh, m3, rm]] of Object.entries(expected)) {
       const { workOrder, resolution } = byNumber(Number(number));
       expect(resolution).toMatchObject({ avoidedKWh: kWh, avoidedM3: m3, savedRM: rm });
@@ -249,19 +249,19 @@ describe("mockup figures on the seed", () => {
   };
   const pct = (a: Anomaly) => Math.round((a.observed / a.expected - 1) * 100);
 
-  it("A-101: 278 vs 202 kWh/h (+38%), 1,840 kWh/day, RM 940/day", () => {
+  it("A-101: 278 vs 202 kWh/h (+38%), 1,840 kWh/day, RM 840/day", () => {
     const a = anomaly("A-101");
     expect(Math.round(a.observed)).toBe(278);
     expect(Math.round(a.expected)).toBe(202);
     expect(pct(a)).toBe(38);
     const { perDay, rm } = rmPerDay(a);
     expect(Math.round(perDay / 10) * 10).toBe(1_840);
-    expect(Math.round(rm / 10) * 10).toBe(940);
+    expect(Math.round(rm / 10) * 10).toBe(840);
   });
 
-  it("A-102 +22% at RM 160/day, A-103 3.8× at night, A-104 +14%, A-105 +8%", () => {
+  it("A-102 +22% at RM 140/day, A-103 3.8× at night, A-104 +14%, A-105 +8%", () => {
     expect(pct(anomaly("A-102"))).toBe(22);
-    expect(Math.round(rmPerDay(anomaly("A-102")).rm / 10) * 10).toBe(160);
+    expect(Math.round(rmPerDay(anomaly("A-102")).rm / 10) * 10).toBe(140);
     const a103 = anomaly("A-103");
     expect((a103.observed / a103.expected).toFixed(1)).toBe("3.8");
     expect(pct(anomaly("A-104"))).toBe(14);

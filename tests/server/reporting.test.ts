@@ -63,12 +63,12 @@ async function withWo031Resolved(): Promise<Repositories> {
 }
 
 describe("getSavingsReport on the seed with WO-031 resolved", () => {
-  it("totals RM 42,240, 79,200 kWh, 660 m³ and 60.2 tCO₂e over 4 actions", async () => {
+  it("totals RM 39,455, 79,200 kWh, 660 m³ and 58.6 tCO₂e over 4 actions", async () => {
     const { totals } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
-    expect(totals.savedRM).toBeCloseTo(42_240, 6);
+    expect(totals.savedRM).toBeCloseTo(39_454.8, 6);
     expect(totals.avoidedKWh).toBeCloseTo(79_200, 6);
     expect(totals.avoidedM3).toBeCloseTo(660, 6);
-    expect(totals.avoidedTCO2e.toFixed(1)).toBe("60.2");
+    expect(totals.avoidedTCO2e.toFixed(1)).toBe("58.6");
     expect(totals.resolvedCount).toBe(4);
     expect(totals.waterActions).toBe(1);
   });
@@ -87,9 +87,9 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
       ["WO-022", "KSAB", "2026-10-28"],
     ]);
     const wo031 = report.actions[0];
-    expect(wo031.savedRM).toBeCloseTo(28_152, 6);
+    expect(wo031.savedRM).toBeCloseTo(25_060.8, 6);
     expect(wo031.avoidedKWh).toBeCloseTo(55_200, 6);
-    expect(wo031.avoidedTCO2e.toFixed(1)).toBe("42.0");
+    expect(wo031.avoidedTCO2e.toFixed(1)).toBe("40.8");
 
     const sum = (pick: (a: (typeof report.actions)[number]) => number) =>
       report.actions.reduce((total, a) => total + pick(a), 0);
@@ -99,26 +99,26 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
     expect(report.totals.avoidedKgCO2e).toBeCloseTo(sum((a) => a.avoidedKgCO2e), 9);
   });
 
-  it("shows +RM 28,152 from WO-031 on the report's last day", async () => {
+  it("shows +RM 25,061 from WO-031 on the report's last day", async () => {
     const { resolvedOnLastDay } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
-    expect(resolvedOnLastDay.savedRM).toBeCloseTo(28_152, 6);
+    expect(resolvedOnLastDay.savedRM).toBeCloseTo(25_060.8, 6);
     expect(resolvedOnLastDay.labels).toEqual(["WO-031"]);
   });
 
-  it("has savings by complex: BSI RM 32,130 (2), BKH RM 8,262 (1), KSAB RM 1,848 (1)", async () => {
+  it("has savings by complex: BSI RM 28,602 (2), BKH RM 7,355 (1), KSAB RM 3,498 (1)", async () => {
     const { byComplex } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
     expect(byComplex.map((c) => [c.shortName, Math.round(c.savedRM), c.actions])).toEqual([
-      ["BSI Johor", 32_130, 2],
-      ["BKH", 8_262, 1],
-      ["KSAB", 1_848, 1],
+      ["BSI Johor", 28_602, 2],
+      ["BKH", 7_355, 1],
+      ["KSAB", 3_498, 1],
     ]);
   });
 
-  it("has an RM 0.51M/yr run-rate, 12.8% of the RM 4.0M lower target", async () => {
+  it("has an RM 0.48M/yr run-rate, 12.0% of the RM 4.0M lower target", async () => {
     const { runRate, target } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
-    expect(runRate.rmPerYear).toBeCloseTo((42_240 / 30) * 365, 6);
-    expect((runRate.rmPerYear / 1e6).toFixed(2)).toBe("0.51");
-    expect((target.shareOfLowerTarget * 100).toFixed(1)).toBe("12.8");
+    expect(runRate.rmPerYear).toBeCloseTo((39_454.8 / 30) * 365, 6);
+    expect((runRate.rmPerYear / 1e6).toFixed(2)).toBe("0.48");
+    expect((target.shareOfLowerTarget * 100).toFixed(1)).toBe("12.0");
     expect(target.lowerTargetRM).toBe(4_000_000);
     expect(target.upperTargetRM).toBe(5_300_000);
   });
@@ -131,9 +131,9 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
 
   it("lists every assumption, including the GJ conversion and the baseline", async () => {
     const { assumptions } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
-    expect(assumptions.some((a) => a.startsWith("Electricity tariff: RM 0.51/kWh"))).toBe(true);
-    expect(assumptions.some((a) => a.startsWith("Water tariff: RM 2.80/m³"))).toBe(true);
-    expect(assumptions.some((a) => a.startsWith("Grid emission factor: 0.76 kgCO₂e/kWh"))).toBe(true);
+    expect(assumptions.some((a) => a.startsWith("Electricity tariff: RM 0.454/kWh"))).toBe(true);
+    expect(assumptions.some((a) => a.startsWith("Water tariff: RM 5.30/m³"))).toBe(true);
+    expect(assumptions.some((a) => a.startsWith("Grid emission factor: 0.74 kgCO₂e/kWh"))).toBe(true);
     expect(assumptions.some((a) => a.startsWith("Duration avoided: 30 days"))).toBe(true);
     expect(assumptions.some((a) => a.startsWith("Annualising: daily excess avoided × 365"))).toBe(true);
     expect(assumptions).toContain("Baseline: Hour-of-week median, trailing 4 weeks, per meter");
@@ -144,7 +144,7 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
     const { policyNotes, disclaimer } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
     expect(policyNotes.map((n) => n.title)).toEqual(["EECA 2024 · ISO 50001", "RMK-13", "WST 2040"]);
     expect(policyNotes[0].text).toContain("21,600 GJ/yr");
-    expect(policyNotes[1].text).toContain("60.2 tCO₂e avoided in this period");
+    expect(policyNotes[1].text).toContain("58.6 tCO₂e avoided in this period");
     expect(policyNotes[2].text).toContain("(WO-022, WO-030)");
     expect(disclaimer).toBe("MVP estimates on synthetic data");
   });
@@ -156,26 +156,26 @@ describe("getSavingsReport date range", () => {
     expect(report.range).toEqual({ from: "2026-10-01", to: "2026-12-02" });
   });
 
-  it("on the seed alone has 3 actions and RM 14,088", async () => {
+  it("on the seed alone has 3 actions and RM 14,394", async () => {
     const { totals } = await getSavingsReport(undefined, deps());
     expect(totals.resolvedCount).toBe(3);
-    expect(totals.savedRM).toBeCloseTo(14_088, 6);
+    expect(totals.savedRM).toBeCloseTo(14_394, 6);
   });
 
   it("changes the totals and the resolved list when the range changes", async () => {
     const repos = await withWo031Resolved();
     const november = await getSavingsReport({ from: "2026-11-01", to: "2026-11-30" }, deps(repos));
     expect(november.actions.map((a) => a.label)).toEqual(["WO-027", "WO-025"]);
-    expect(november.totals.savedRM).toBeCloseTo(8_262 + 3_978, 6);
+    expect(november.totals.savedRM).toBeCloseTo(7_354.8 + 3_541.2, 6);
     expect(november.totals.avoidedKWh).toBeCloseTo(24_000, 6);
     expect(november.totals.avoidedM3).toBe(0);
     expect(november.resolvedOnLastDay).toEqual({ savedRM: 0, labels: [] });
-    expect(november.policyNotes[1].text).toContain("18.2 tCO₂e");
+    expect(november.policyNotes[1].text).toContain("17.8 tCO₂e");
 
     const october = await getSavingsReport({ from: "2026-10-01", to: "2026-10-31" }, deps(repos));
     expect(october.actions.map((a) => a.label)).toEqual(["WO-022"]);
-    expect(october.totals.savedRM).toBeCloseTo(1_848, 6);
-    expect(october.runRate.rmPerYear).toBeCloseTo((1_848 / 30) * 365, 6);
+    expect(october.totals.savedRM).toBeCloseTo(3_498, 6);
+    expect(october.runRate.rmPerYear).toBeCloseTo((3_498 / 30) * 365, 6);
   });
 
   it("includes both ends of the range", async () => {

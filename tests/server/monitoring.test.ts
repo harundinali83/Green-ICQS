@@ -32,15 +32,15 @@ const round10 = (n: number) => Math.round(n / 10) * 10;
 const pct1 = (n: number | null) => (n === null ? null : n.toFixed(1));
 
 describe("getPortfolioOverview on the seed", () => {
-  it("has 5 open anomalies: 1 critical, 1 high, 2 medium, 1 low", async () => {
+  it("has 5 open anomalies: 2 critical, 2 medium, 1 low", async () => {
     const o = await getPortfolioOverview(undefined, deps());
-    expect(o.openAnomalies).toEqual({ critical: 1, high: 1, medium: 2, low: 1, total: 5 });
+    expect(o.openAnomalies).toEqual({ critical: 2, high: 0, medium: 2, low: 1, total: 5 });
   });
 
-  it("has RM 14,088 saved and 18.2 tCO₂e avoided over 3 resolved actions", async () => {
+  it("has RM 14,394 saved and 17.8 tCO₂e avoided over 3 resolved actions", async () => {
     const { savings } = await getPortfolioOverview(undefined, deps());
-    expect(savings.savedRM).toBeCloseTo(14_088, 6);
-    expect(savings.avoidedTCO2e.toFixed(1)).toBe("18.2");
+    expect(savings.savedRM).toBeCloseTo(14_394, 6);
+    expect(savings.avoidedTCO2e.toFixed(1)).toBe("17.8");
     expect(savings.resolvedCount).toBe(3);
   });
 
@@ -80,15 +80,15 @@ describe("getPortfolioOverview on the seed", () => {
     const o = await getPortfolioOverview(undefined, deps());
     const counts = Object.fromEntries(o.complexes.map((c) => [c.id, c.openAnomalies]));
     expect(counts["bsi-johor"]).toEqual({ critical: 1, high: 0, medium: 1, low: 0, total: 2 });
-    expect(counts.ksab).toEqual({ critical: 0, high: 1, medium: 1, low: 0, total: 2 });
+    expect(counts.ksab).toEqual({ critical: 1, high: 0, medium: 1, low: 0, total: 2 });
     expect(counts.bkh).toEqual({ critical: 0, high: 0, medium: 0, low: 1, total: 1 });
   });
 
   it("lists the latest anomalies most severe first, then newest", async () => {
     const { latestAnomalies } = await getPortfolioOverview(undefined, deps());
     expect(latestAnomalies.map((a) => [a.label, a.severity, a.start])).toEqual([
+      ["A-103", "critical", "2026-11-29T01:00:00+08:00"],
       ["A-101", "critical", "2026-11-27T14:00:00+08:00"],
-      ["A-103", "high", "2026-11-29T01:00:00+08:00"],
       ["A-102", "medium", "2026-11-30T22:00:00+08:00"],
       ["A-104", "medium", "2026-11-24T00:00:00+08:00"],
       ["A-105", "low", "2026-11-21T00:00:00+08:00"],
@@ -99,8 +99,8 @@ describe("getPortfolioOverview on the seed", () => {
     expect(Math.round(byLabel["A-104"].deviationPercent ?? 0)).toBe(14);
     expect(Math.round(byLabel["A-105"].deviationPercent ?? 0)).toBe(8);
     expect(latestAnomalies.map((a) => a.title)).toEqual([
-      "AHU-3 drawing 38% above baseline",
       "Night-time water flow 3.8× expected",
+      "AHU-3 drawing 38% above baseline",
       "Lighting LP-2 on outside schedule",
       "Chiller-1 minimum load creeping up (+14%)",
       "Cold-chain store minimum load creeping up (+8%)",
@@ -138,12 +138,12 @@ describe("getComplexDetail on the seed (BSI Johor, electricity)", () => {
     ]);
   });
 
-  it("gives today +38% vs expected and RM 940/day of excess", async () => {
+  it("gives today +38% vs expected and RM 840/day of excess", async () => {
     const c = await getComplexDetail("bsi-johor", "electricity", undefined, deps());
     expect(Math.round(c?.today.deviationPercent ?? 0)).toBe(38);
     expect(c?.lastDays.days).toBe(7);
     expect(c?.lastDays.actual).toBeGreaterThan(c?.lastDays.expected ?? Infinity);
-    expect(round10(c?.excessRMPerDay ?? 0)).toBe(940);
+    expect(round10(c?.excessRMPerDay ?? 0)).toBe(840);
   });
 
   it("tables A-101 and A-102 with rule, deviation and cost; 2 open, 1 resolved in 30 days", async () => {
@@ -151,8 +151,8 @@ describe("getComplexDetail on the seed (BSI Johor, electricity)", () => {
     expect(
       c?.anomalies.map((a) => [a.label, a.ruleId, Math.round(a.deviationPercent ?? 0), round10(a.rmPerDay), a.workOrder]),
     ).toEqual([
-      ["A-101", "ahu-overconsumption", 38, 940, null],
-      ["A-102", "off-hours-load", 22, 160, null],
+      ["A-101", "ahu-overconsumption", 38, 840, null],
+      ["A-102", "off-hours-load", 22, 140, null],
     ]);
     expect(c?.counts).toEqual({ open: 2, resolvedRecently: 1, resolvedRecentlyDays: 30 });
   });
@@ -161,7 +161,7 @@ describe("getComplexDetail on the seed (BSI Johor, electricity)", () => {
     const lighting = await getComplexDetail("bsi-johor", "electricity", "bsi-lighting-lp2", deps());
     expect(lighting?.meter?.id).toBe("bsi-lighting-lp2");
     expect(lighting?.chart.anomalyBands.map((b) => b.label)).toEqual(["A-102"]);
-    expect(round10(lighting?.excessRMPerDay ?? 0)).toBe(160);
+    expect(round10(lighting?.excessRMPerDay ?? 0)).toBe(140);
 
     const water = await getComplexDetail("ksab", "water", undefined, deps());
     expect(water?.meters.every((m) => m.unit === "m3")).toBe(true);
@@ -170,13 +170,13 @@ describe("getComplexDetail on the seed (BSI Johor, electricity)", () => {
 });
 
 describe("getAnomalyDetail on the seed (A-101)", () => {
-  it("returns 278 vs 202 kWh/h, 1,840 kWh/day and RM 940/day", async () => {
+  it("returns 278 vs 202 kWh/h, 1,840 kWh/day and RM 840/day", async () => {
     const a = await getAnomalyDetail("A-101", deps());
     expect(Math.round(a?.anomaly.observed ?? 0)).toBe(278);
     expect(Math.round(a?.anomaly.expected ?? 0)).toBe(202);
     expect(round10(a?.impact.unitsPerDay ?? 0)).toBe(1_840);
-    expect(round10(a?.impact.rmPerDay ?? 0)).toBe(940);
-    expect(a?.impact.tCO2ePerDay.toFixed(2)).toBe("1.40");
+    expect(round10(a?.impact.rmPerDay ?? 0)).toBe(840);
+    expect(a?.impact.tCO2ePerDay.toFixed(2)).toBe("1.36");
   });
 
   it("gives the onset, days ongoing, excess so far and the chart around the onset", async () => {
@@ -213,7 +213,7 @@ describe("getAnomalyDetail on the seed (A-101)", () => {
     expect(await hours("A-102")).toBe(8);
     expect(await hours("A-103")).toBe(8);
     expect(await hours("A-104")).toBe(24);
-    expect(round10((await getAnomalyDetail("A-102", deps()))?.impact.rmPerDay ?? 0)).toBe(160);
+    expect(round10((await getAnomalyDetail("A-102", deps()))?.impact.rmPerDay ?? 0)).toBe(140);
   });
 });
 
@@ -257,7 +257,7 @@ describe("DEMO_NOW", () => {
     expect(later).toEqual(atSeed);
 
     const a = await getAnomalyDetail("A-101", deps({ now: pinned }));
-    expect(round10(a?.impact.rmPerDay ?? 0)).toBe(940);
+    expect(round10(a?.impact.rmPerDay ?? 0)).toBe(840);
     expect(a?.impact.daysOngoing).toBe(5);
   });
 

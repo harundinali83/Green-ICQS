@@ -10,6 +10,7 @@ import { Delta } from "@/components/ui/Delta";
 import { PageHeading } from "@/components/ui/PageHeading";
 import type { Severity, UtilityType } from "@/domain/enums";
 import { DEMO_FACTORS } from "@/domain/factors";
+import { formatFactorValue } from "@/domain/savings";
 import {
   formatDayMonth,
   formatNumber,
@@ -35,10 +36,10 @@ export const UTILITY_LABELS = {
   water: "Water",
 } as const satisfies Record<UtilityType, string>;
 
-/** "at RM 0.51/kWh (demo factor)", "at RM 2.80/m³ (demo factor)". */
+/** "at RM 0.454/kWh", "at RM 5.30/m³"; a demo value adds " (demo factor)". */
 export function tariffText(utility: UtilityType): string {
   const tariff = utility === "water" ? DEMO_FACTORS.waterTariff : DEMO_FACTORS.electricityTariff;
-  return `at ${formatRM(tariff.value, { decimals: 2 })}/${tariff.unit.replace(/^RM\//, "")}${tariff.demo ? " (demo factor)" : ""}`;
+  return `at RM ${formatFactorValue(tariff.value)}/${tariff.unit.replace(/^RM\//, "")}${tariff.demo ? " (demo factor)" : ""}`;
 }
 
 /** "+38%", "−12%"; a surge with no percentage prints its ratio, "3.8×". */

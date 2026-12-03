@@ -150,22 +150,22 @@ describe("reportQuery", () => {
 // ------------------------------------------------------------- the figures
 
 describe("ReportScreen on the seed with WO-031 resolved", () => {
-  it("shows the mockup's KPIs: RM 42,240, 79,200 kWh ≈ 285 GJ, 660 m³, 60.2 tCO₂e", async () => {
+  it("shows the mockup's KPIs: RM 39,455, 79,200 kWh ≈ 285 GJ, 660 m³, 58.6 tCO₂e", async () => {
     await renderScreen();
-    expect(kpi("Cost avoided (est.)")).toMatch(/^Cost avoided \(est\.\)RM 42,240\+RM 28,152 from WO-031 today ?Basis:/);
+    expect(kpi("Cost avoided (est.)")).toMatch(/^Cost avoided \(est\.\)RM 39,455\+RM 25,061 from WO-031 today ?Basis:/);
     expect(kpi("Electricity avoided")).toMatch(/^Electricity avoided79,200 kWh≈ 285 GJ ?Basis:/);
     expect(kpi("Water avoided")).toMatch(/^Water avoided660 m³1 leak repair ?Basis:/);
-    expect(kpi("Emissions avoided")).toMatch(/^Emissions avoided60\.2 tCO₂eelectricity only ?Basis:/);
+    expect(kpi("Emissions avoided")).toMatch(/^Emissions avoided58\.6 tCO₂eelectricity only ?Basis:/);
   });
 
   it("lists the resolved actions newest first, with New on WO-031 and — for water tCO₂e", async () => {
     await renderScreen();
     const rows = within(table()).getAllByRole("row").slice(1, -1);
     expect(rows.map(rowText)).toEqual([
-      "WO-031 · Fix AHU-3 overconsumption New BSI Johor 2 Dec 55,200 kWh RM 28,152 42.0",
-      expect.stringMatching(/^WO-027 · .* BSI Johor 12 Nov 7,800 kWh RM 3,978 5\.9$/),
-      expect.stringMatching(/^WO-025 · .* BKH 4 Nov 16,200 kWh RM 8,262 12\.3$/),
-      expect.stringMatching(/^WO-022 · .* KSAB 28 Oct 660 m³ RM 1,848 —$/),
+      "WO-031 · Fix AHU-3 overconsumption New BSI Johor 2 Dec 55,200 kWh RM 25,061 40.8",
+      expect.stringMatching(/^WO-027 · .* BSI Johor 12 Nov 7,800 kWh RM 3,541 5\.8$/),
+      expect.stringMatching(/^WO-025 · .* BKH 4 Nov 16,200 kWh RM 7,355 12\.0$/),
+      expect.stringMatching(/^WO-022 · .* KSAB 28 Oct 660 m³ RM 3,498 —$/),
     ]);
     expect(within(rows[0]).getByRole("link", { name: /WO-031/ }).getAttribute("href")).toBe("/work-orders/WO-031");
   });
@@ -177,7 +177,7 @@ describe("ReportScreen on the seed with WO-031 resolved", () => {
     const total = rows[rows.length - 1];
     const cells = (row: Element) => within(row as HTMLElement).getAllByRole("cell");
 
-    expect(rowText(total)).toBe("Total 79,200 kWh · 660 m³ RM 42,240 60.2");
+    expect(rowText(total)).toBe("Total 79,200 kWh · 660 m³ RM 39,455 58.6");
     const sumOf = (col: number) => body.reduce((s, r) => s + (cells(r)[col].textContent === "—" ? 0 : num(cells(r)[col].textContent ?? "")), 0);
     // Columns after the row header: complex, resolved, avoided, RM, tCO₂e.
     expect(num(cells(total)[1].textContent ?? "")).toBe(sumOf(3));
@@ -191,18 +191,18 @@ describe("ReportScreen on the seed with WO-031 resolved", () => {
     await renderScreen();
     const section = screen.getByRole("heading", { name: "Savings by complex" }).closest("section")!;
     expect(within(section).getAllByRole("listitem").map(rowText)).toEqual([
-      "BSI Johor RM 32,130 · 2 actions",
-      "BKH RM 8,262 · 1 action",
-      "KSAB RM 1,848 · 1 action",
+      "BSI Johor RM 28,602 · 2 actions",
+      "BKH RM 7,355 · 1 action",
+      "KSAB RM 3,498 · 1 action",
     ]);
   });
 
-  it("shows progress toward the target: RM 0.51M / yr, 12.8% of the lower target, 3 of 19 complexes", async () => {
+  it("shows progress toward the target: RM 0.48M / yr, 12.0% of the lower target, 3 of 19 complexes", async () => {
     await renderScreen();
     const panel = screen.getByRole("heading", { name: "Progress toward the annual target" }).closest("section")!;
     expect(textOf(panel)).toContain("RM 4.0M – RM 5.3M per year");
-    expect(textOf(panel)).toContain("RM 0.51M / yr annualised run-rate");
-    expect(textOf(panel)).toContain("12.8% of the lower target · pilot covers 3 of 19 complexes (82.6% of spend)");
+    expect(textOf(panel)).toContain("RM 0.48M / yr annualised run-rate");
+    expect(textOf(panel)).toContain("12.0% of the lower target · pilot covers 3 of 19 complexes (82.6% of spend)");
     expect(within(panel).getByRole("img").getAttribute("aria-label")).toBeTruthy();
   });
 
@@ -212,7 +212,7 @@ describe("ReportScreen on the seed with WO-031 resolved", () => {
     const text = textOf(section);
     expect(text).toContain("EECA 2024 · ISO 50001");
     expect(text).toContain("21,600 GJ/yr threshold");
-    expect(text).toContain("60.2 tCO₂e avoided in this period");
+    expect(text).toContain("58.6 tCO₂e avoided in this period");
     expect(text).toMatch(/WST 2040.*\(WO-022, WO-030\)/);
   });
 });
@@ -234,17 +234,17 @@ describe("GI-26 acceptance criteria", () => {
     const report = await renderScreen();
     const page = textOf(document.body);
     // Each KPI card names its factors.
-    expect(page).toContain("Basis: RM 0.51/kWh, RM 2.80/m³, 30 days of excess avoided per action");
+    expect(page).toContain("Basis: RM 0.454/kWh, RM 5.30/m³, 30 days of excess avoided per action");
     expect(page).toContain("Basis: 30 days of excess avoided per action; 1 kWh = 0.0036 GJ");
-    expect(page).toContain("Basis: 0.76 kgCO₂e/kWh grid factor");
-    // Every assumption from the service is listed, with the demo caveats shown.
+    expect(page).toContain("Basis: 0.74 kgCO₂e/kWh grid factor");
+    // Every assumption from the service is listed, with its source.
     const section = screen.getByRole("heading", { name: "Assumptions behind these numbers" }).closest("section")!;
     for (const line of report.assumptions) {
       const { name, value } = splitAssumption(line);
       expect(within(section).getByText(name)).toBeTruthy();
       expect(textOf(section)).toContain(value);
     }
-    expect(textOf(section)).toContain("RM 0.51/kWh · demo value, confirm against the published TNB tariff");
+    expect(textOf(section)).toContain("RM 0.454/kWh · Energy Commission RP4 base tariff, Peninsular Malaysia, Jul 2025–Dec 2027");
     expect(textOf(section)).toContain("Hour-of-week median, trailing 4 weeks, per meter");
     expect(textOf(section)).toContain("daily excess avoided × 365");
   });
@@ -281,7 +281,7 @@ describe("/report", () => {
     await renderPage();
     const nav = screen.getByRole("navigation", { name: "Report period" });
     expect(within(nav).getByRole("link", { current: "page" }).textContent).toBe("Since pilot start");
-    expect(kpi("Cost avoided (est.)")).toContain("RM 42,240");
+    expect(kpi("Cost avoided (est.)")).toContain("RM 39,455");
   });
 
   it("narrows the figures to the period in the URL", async () => {
@@ -289,7 +289,7 @@ describe("/report", () => {
     // Only WO-031 (2 Dec) falls in 26 Nov – 2 Dec.
     expect(screen.getByText(/26 Nov – 2 Dec 2026 · 1 resolved action ·/)).toBeTruthy();
     expect(within(table()).getAllByRole("row")).toHaveLength(3);
-    expect(rowText(within(table()).getAllByRole("row")[2])).toBe("Total 55,200 kWh RM 28,152 42.0");
+    expect(rowText(within(table()).getAllByRole("row")[2])).toBe("Total 55,200 kWh RM 25,061 40.8");
   });
 });
 
@@ -308,8 +308,8 @@ describe("an empty period", () => {
 describe("lastDayText", () => {
   it("says 'today' only when the period ends on the demo date", async () => {
     const report = await getSavingsReport(undefined, deps());
-    expect(lastDayText(report, TODAY)).toBe("+RM 28,152 from WO-031 today");
-    expect(lastDayText(report, "2026-12-03")).toBe("+RM 28,152 from WO-031 on 2 Dec");
+    expect(lastDayText(report, TODAY)).toBe("+RM 25,061 from WO-031 today");
+    expect(lastDayText(report, "2026-12-03")).toBe("+RM 25,061 from WO-031 on 2 Dec");
     const earlier = await getSavingsReport({ from: "2026-10-01", to: "2026-11-30" }, deps());
     expect(lastDayText(earlier, TODAY)).toBeNull();
   });
@@ -330,6 +330,18 @@ describe("splitAssumption", () => {
     expect(splitAssumption("Annualising: daily excess avoided × 365")).toEqual({
       name: "Annualising",
       value: "daily excess avoided × 365",
+    });
+  });
+
+  it("separates a confirmed factor's source, and leaves other brackets in the value", () => {
+    expect(splitAssumption("Water tariff: RM 5.30/m³ (Ranhill SAJ non-domestic tariff above 35 m³, from Aug 2025)")).toEqual({
+      name: "Water tariff",
+      value: "RM 5.30/m³",
+      source: "Ranhill SAJ non-domestic tariff above 35 m³, from Aug 2025",
+    });
+    expect(splitAssumption("Energy: 1 kWh = 0.0036 GJ (3.6 MJ); water adds no energy")).toEqual({
+      name: "Energy",
+      value: "1 kWh = 0.0036 GJ (3.6 MJ); water adds no energy",
     });
   });
 });

@@ -294,7 +294,7 @@ describe("Mark resolved dialog: submitting", () => {
     await renderPage("WO-031", { resolve: "1" });
     const savings = box().getByRole("region", { name: "Savings estimate" });
     const shown = within(savings).getAllByText(/^(RM |[\d,]+ kWh$|[\d.]+ tCO₂e$)/).map((el) => el.textContent);
-    expect(shown).toEqual(["RM 28,152", "55,200 kWh", "42.0 tCO₂e"]);
+    expect(shown).toEqual(["RM 25,061", "55,200 kWh", "40.8 tCO₂e"]);
 
     fill({ rootCause: "clogged-filters" });
     fireEvent.click(field(/AHU-3 consumption is back/));
@@ -308,9 +308,9 @@ describe("Mark resolved dialog: submitting", () => {
       resolvedOn: "2026-12-02",
       verified: true,
     });
-    expect(savingsSummary(stored, "kWh")).toBe("RM 28,152 · 55,200 kWh · 42.0 tCO₂e");
+    expect(savingsSummary(stored, "kWh")).toBe("RM 25,061 · 55,200 kWh · 40.8 tCO₂e");
     expect(screen.getByRole("status").textContent).toContain("WO-031 resolved");
-    expect(screen.getByRole("status").textContent).toContain("RM 28,152 · 55,200 kWh · 42.0 tCO₂e recorded");
+    expect(screen.getByRole("status").textContent).toContain("RM 25,061 · 55,200 kWh · 40.8 tCO₂e recorded");
 
     const report = await getSavingsReport();
     const row = report.actions.find((a) => a.workOrderId === id);
