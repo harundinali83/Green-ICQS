@@ -88,7 +88,7 @@ describe("AnomalyDetail helpers", () => {
   });
 
   it("states the grid emission factor", () => {
-    expect(emissionFactorText()).toBe("at 0.76 kgCO₂e/kWh (demo factor)");
+    expect(emissionFactorText()).toBe("at 0.74 kgCO₂e/kWh");
   });
 });
 
@@ -117,10 +117,10 @@ describe("AnomalyDetail screen", () => {
     expect(tiles.getByText("vs 202 kWh/h expected")).toBeTruthy();
     expect(tiles.getByText("1,840 kWh/day")).toBeTruthy();
     expect(tiles.getByText("≈ 9,200 kWh so far")).toBeTruthy();
-    expect(tiles.getByText(/^RM 9[34]\d\/day$/)).toBeTruthy();
-    expect(tiles.getByText("at RM 0.51/kWh (demo factor)")).toBeTruthy();
-    expect(tiles.getByText("1.40 tCO₂e/day")).toBeTruthy();
-    expect(tiles.getByText("at 0.76 kgCO₂e/kWh (demo factor)")).toBeTruthy();
+    expect(tiles.getByText(/^RM 8[34]\d\/day$/)).toBeTruthy();
+    expect(tiles.getByText("at RM 0.454/kWh")).toBeTruthy();
+    expect(tiles.getByText("1.36 tCO₂e/day")).toBeTruthy();
+    expect(tiles.getByText("at 0.74 kgCO₂e/kWh")).toBeTruthy();
 
     expect(screen.getByText("ahu-overconsumption")).toBeTruthy();
     expect(screen.getByText("Consumption > baseline × 1.25 for ≥ 6 consecutive hours")).toBeTruthy();
@@ -162,7 +162,7 @@ describe("AnomalyDetail screen", () => {
     expect(tiles.getByText("Excess water")).toBeTruthy();
     expect(tiles.getByText(/m³\/h$/)).toBeTruthy();
     expect(tiles.getByText(/m³\/day$/)).toBeTruthy();
-    expect(tiles.getByText("at RM 2.80/m³ (demo factor)")).toBeTruthy();
+    expect(tiles.getByText("at RM 5.30/m³")).toBeTruthy();
     expect(tiles.queryByText("Excess emissions")).toBeNull();
     expect(screen.queryByText(/CO₂/)).toBeNull();
     expect(screen.queryByText(/kWh/)).toBeNull();

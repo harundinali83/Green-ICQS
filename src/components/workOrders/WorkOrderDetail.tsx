@@ -109,7 +109,7 @@ function Timeline({ timeline }: { timeline: StatusTimeline }) {
   );
 }
 
-/** "55,200 kWh · 42.0 tCO₂e avoided"; water: "660 m³ avoided". */
+/** "55,200 kWh · 40.8 tCO₂e avoided"; water: "660 m³ avoided". */
 function avoidedText(savings: Pick<SavingsEstimate, "avoidedKWh" | "avoidedM3" | "avoidedKgCO2e">): string {
   if (savings.avoidedM3 > 0 && savings.avoidedKWh === 0) return `${formatQuantity(savings.avoidedM3, "m3")} avoided`;
   return `${formatQuantity(savings.avoidedKWh, "kWh")} · ${formatTco2e(kgToTonnes(savings.avoidedKgCO2e))} avoided`;
@@ -135,13 +135,15 @@ function SavingsPanel({ savings }: { savings: SavingsPreview }) {
     );
   }
   const { estimate, perDay, unit } = savings;
-  const days = DEMO_FACTORS.durationAvoided.value;
+  const duration = DEMO_FACTORS.durationAvoided;
+  const days = duration.value;
+  const durationNote = duration.demo ? "demo assumption" : duration.source;
   return (
     <Panel title="Savings when resolved" tone="savings">
       <span className="text-[26px] font-semibold text-primary-hover">≈ {formatRM(estimate.savedRM)}</span>
       <span className="text-sm">{avoidedText(estimate)}</span>
       <span className="text-[13px]">
-        {formatNumber(perDay)} {unitLabel(unit)}/day excess × {days} days avoided (demo assumption)
+        {formatNumber(perDay)} {unitLabel(unit)}/day excess × {days} days avoided ({durationNote})
       </span>
     </Panel>
   );

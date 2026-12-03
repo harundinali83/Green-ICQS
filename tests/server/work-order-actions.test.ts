@@ -169,14 +169,14 @@ describe("startWork and reopenWorkOrder", () => {
 });
 
 describe("resolveWorkOrder", () => {
-  it("stores RM 28,152, 55,200 kWh and 42.0 tCO₂e for WO-031", async () => {
+  it("stores RM 25,061, 55,200 kWh and 40.8 tCO₂e for WO-031", async () => {
     const id = await startedWo031();
     const result = await resolveWorkOrder({ ...RESOLVE, workOrderId: id });
     expect(result).toMatchObject({ ok: true, data: { id, status: "Resolved" } });
     const stored = await repos.workOrders.resolution(id);
-    expect(stored?.savedRM).toBeCloseTo(28_152, 6);
+    expect(stored?.savedRM).toBeCloseTo(25_060.8, 6);
     expect(stored?.avoidedKWh).toBeCloseTo(55_200, 6);
-    expect(kgToTonnes(stored?.avoidedKgCO2e ?? 0).toFixed(1)).toBe("42.0");
+    expect(kgToTonnes(stored?.avoidedKgCO2e ?? 0).toFixed(1)).toBe("40.8");
     expect(stored?.verified).toBe(true);
   });
 

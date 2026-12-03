@@ -80,7 +80,7 @@ export interface SavingsReport {
   actions: ResolvedAction[];
   /** The sum of `actions`, so the table's totals row always equals its rows. */
   totals: ReportTotals;
-  /** What was resolved on the report's last day ("+RM 28,152 from WO-031 today"). */
+  /** What was resolved on the report's last day ("+RM 25,061 from WO-031 today"). */
   resolvedOnLastDay: { savedRM: number; labels: string[] };
   runRate: RunRate;
   target: TargetProgress;

@@ -18,7 +18,7 @@ You are given a ticket number (GI-xx or the GitHub issue number).
    - Scope: nothing that belongs to another GI ticket.
    - Architecture: domain logic is pure TypeScript in `src/domain` (no I/O, no `Date.now()`; time comes from `DEMO_NOW`); external input validated with zod; database access only through the data-access layer.
    - Tests: Vitest coverage for new rules, savings formulas and work-order state changes.
-   - Savings factors: RM 0.51/kWh, RM 2.80/m³, 0.76 kgCO₂e/kWh, 30 days avoided.
+   - Savings factors: RM 0.454/kWh, RM 5.30/m³, 0.74 kgCO₂e/kWh (provisional), 30 days avoided (modelling assumption), each with its source in `src/domain/factors.ts` (decided in GI-29). `mockup/*.html` keeps the old demo figures on purpose.
    - No secrets, `.env` files or real site names (public repo; generic zone labels only).
 
 Reply with: the acceptance-criteria table, gate results, blocking issues (file:line), suggestions, and a last line that is exactly `Verdict: APPROVE` or `Verdict: CHANGES REQUESTED`.

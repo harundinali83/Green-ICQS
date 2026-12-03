@@ -116,7 +116,7 @@ export function estimateSavings(
     assumptions: [
       ...utilityAssumptions(input.unit, factors),
       durationAssumption(factors.durationAvoided),
-      `Excess avoided: ${fmt(input.perDay)} ${unitLabel(input.unit)}/day × ${factors.durationAvoided.value} days`,
+      `Excess avoided: ${formatFactorValue(input.perDay)} ${unitLabel(input.unit)}/day × ${factors.durationAvoided.value} days`,
     ],
   };
 }
@@ -201,13 +201,13 @@ function utilityAssumptions(unit: MeterUnit, f: SavingsFactors): string[] {
 
 function factorAssumption(name: string, f: Factor): string {
   const value = f.unit.startsWith("RM/")
-    ? `RM ${fmt(f.value)}/${f.unit.slice(3)}`
-    : `${fmt(f.value)} ${f.unit}`;
+    ? `RM ${formatFactorValue(f.value)}/${f.unit.slice(3)}`
+    : `${formatFactorValue(f.value)} ${f.unit}`;
   return `${name}: ${value}${f.demo ? ` (demo value, ${f.source})` : ` (${f.source})`}`;
 }
 
 function durationAssumption(f: Factor): string {
-  return `Duration avoided: ${f.value} days of excess per resolved anomaly${f.demo ? " (demo assumption)" : ""}`;
+  return `Duration avoided: ${f.value} days of excess per resolved anomaly${f.demo ? " (demo assumption)" : ` (${f.source})`}`;
 }
 
 function annualisingAssumption(): string {
@@ -218,8 +218,8 @@ function unitLabel(unit: MeterUnit): string {
   return unit === "m3" ? "m³" : unit;
 }
 
-/** At least two decimals, more if the value has them: 0.51, 2.80, 0.515. */
-function fmt(n: number): string {
+/** A factor value with at least two decimals, more if it has them: 0.454, 5.30, 0.74. */
+export function formatFactorValue(n: number): string {
   const decimals = (String(n).split(".")[1] ?? "").length;
   return Number.isInteger(n) ? String(n) : n.toFixed(Math.max(2, decimals));
 }

@@ -44,7 +44,7 @@ export function sinceText(start: string): string {
   return `since ${formatTime(start) === "00:00" ? formatDayMonth(start) : formatShortDateTime(start)}`;
 }
 
-/** "1 critical · 1 high · 2 medium · 1 low". */
+/** "2 critical · 0 high · 2 medium · 1 low". */
 function severityLine(counts: SeverityCounts): string {
   return SEVERITY_ORDER.map((s) => `${formatNumber(counts[s])} ${SEVERITY_LABELS[s].toLowerCase()}`).join(" · ");
 }

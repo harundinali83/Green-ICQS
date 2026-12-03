@@ -85,19 +85,19 @@ describe("anomalyImpact", () => {
   it("turns the hourly excess into per-day and so-far figures at the demo factors", () => {
     const i = anomalyImpact(a101, "kWh", 24, NOW);
     expect(i.unitsPerDay).toBe(1_824);
-    expect(i.rmPerDay).toBeCloseTo(1_824 * 0.51, 9);
-    expect(i.tCO2ePerDay).toBeCloseTo((1_824 * 0.76) / 1000, 9);
+    expect(i.rmPerDay).toBeCloseTo(1_824 * 0.454, 9);
+    expect(i.tCO2ePerDay).toBeCloseTo((1_824 * 0.74) / 1000, 9);
     expect(i.daysOngoing).toBe(5);
     expect(i.unitsSoFar).toBe(1_824 * 5);
     expect(i.ratio).toBeCloseTo(278 / 202, 9);
-    expect(i.assumptions[0]).toContain("RM 0.51/kWh");
+    expect(i.assumptions[0]).toContain("RM 0.454/kWh");
   });
 
   it("uses the rule's hours a day, counts no CO₂e for water, and stops counting at the end", () => {
     const water = { start: "2026-11-29T01:00:00+08:00", end: "2026-12-01T01:00:00+08:00", observed: 7.6, expected: 2, excess: 5.6 };
     const i = anomalyImpact(water, "m3", 8, NOW);
     expect(i.unitsPerDay).toBeCloseTo(44.8, 9);
-    expect(i.rmPerDay).toBeCloseTo(44.8 * 2.8, 9);
+    expect(i.rmPerDay).toBeCloseTo(44.8 * 5.3, 9);
     expect(i.kgCO2ePerDay).toBe(0);
     expect(i.daysOngoing).toBe(2);
   });

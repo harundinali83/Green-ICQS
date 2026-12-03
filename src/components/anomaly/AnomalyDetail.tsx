@@ -42,7 +42,7 @@ function roughly(value: number): string {
   return formatNumber(Math.round(value / 10) * 10);
 }
 
-/** "at 0.76 kgCO₂e/kWh (demo factor)". */
+/** "at 0.74 kgCO₂e/kWh"; a demo value adds " (demo factor)". */
 export function emissionFactorText(): string {
   const f = DEMO_FACTORS.gridEmissionFactor;
   return `at ${formatNumber(f.value, 2)} ${f.unit}${f.demo ? " (demo factor)" : ""}`;

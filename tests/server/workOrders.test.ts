@@ -219,15 +219,15 @@ describe("every status change writes an event with the role that made it", () =>
 // ----------------------------------------------------------------- resolve
 
 describe("resolveWorkOrder", () => {
-  it("stores RM 28,152, 55,200 kWh and 42.0 tCO₂e for WO-031", async () => {
+  it("stores RM 25,061, 55,200 kWh and 40.8 tCO₂e for WO-031", async () => {
     const d = deps();
     const id = await startedWo031(d);
     const { order, resolution } = await resolveWorkOrder(id, RESOLVE, "MaintenanceLead", d);
     expect(order.status).toBe("Resolved");
-    expect(resolution.savedRM).toBeCloseTo(28_152, 6);
+    expect(resolution.savedRM).toBeCloseTo(25_060.8, 6);
     expect(resolution.avoidedKWh).toBeCloseTo(55_200, 6);
     expect(resolution.avoidedM3).toBe(0);
-    expect(kgToTonnes(resolution.avoidedKgCO2e).toFixed(1)).toBe("42.0");
+    expect(kgToTonnes(resolution.avoidedKgCO2e).toFixed(1)).toBe("40.8");
     expect(resolution.assumptions).toContain("Excess avoided: 1840 kWh/day × 30 days");
     expect(resolution.assumptions).toContain("Daily excess rounded to the nearest 10 kWh");
 
@@ -308,7 +308,7 @@ describe("previewSavings", () => {
     if (preview.kind !== "estimate") return;
     expect(preview.perDay).toBe(1840);
     expect(preview.unit).toBe("kWh");
-    expect(preview.estimate.savedRM).toBeCloseTo(28_152, 6);
+    expect(preview.estimate.savedRM).toBeCloseTo(25_060.8, 6);
     expect(preview.recovery?.status).toBe("not-recovered");
   });
 
@@ -317,7 +317,7 @@ describe("previewSavings", () => {
     const wo27 = await orderByNumber(d, 27);
     const preview = await previewSavings(wo27.id, d);
     expect(preview).toEqual({ kind: "stored", resolution: await d.repos.workOrders.resolution(wo27.id) });
-    if (preview.kind === "stored") expect(preview.resolution.savedRM).toBeCloseTo(3_978, 6);
+    if (preview.kind === "stored") expect(preview.resolution.savedRM).toBeCloseTo(3_541.2, 6);
   });
 
   it("estimates water in m³ with no CO₂e (WO-030, A-103)", async () => {
@@ -327,7 +327,7 @@ describe("previewSavings", () => {
     expect(preview.unit).toBe("m3");
     expect(preview.perDay).toBe(100);
     expect(preview.estimate.avoidedM3).toBe(3_000);
-    expect(preview.estimate.savedRM).toBeCloseTo(8_400, 6);
+    expect(preview.estimate.savedRM).toBeCloseTo(15_900, 6);
     expect(preview.estimate.avoidedKgCO2e).toBe(0);
   });
 
@@ -370,9 +370,9 @@ describe("listWorkOrders", () => {
   it("lists recently resolved orders newest first, with RM saved", async () => {
     const { recentlyResolved } = await listWorkOrders({}, deps());
     expect(recentlyResolved.map((r) => [r.label, r.complexShortName, r.resolvedOn, Math.round(r.savedRM)])).toEqual([
-      ["WO-027", "BSI Johor", "2026-11-12", 3_978],
-      ["WO-025", "BKH", "2026-11-04", 8_262],
-      ["WO-022", "KSAB", "2026-10-28", 1_848],
+      ["WO-027", "BSI Johor", "2026-11-12", 3_541],
+      ["WO-025", "BKH", "2026-11-04", 7_355],
+      ["WO-022", "KSAB", "2026-10-28", 3_498],
     ]);
   });
 
@@ -382,7 +382,7 @@ describe("listWorkOrders", () => {
     await resolveWorkOrder(id, RESOLVE, "MaintenanceLead", d);
     const { recentlyResolved, counts } = await listWorkOrders({}, d);
     expect(recentlyResolved[0]).toMatchObject({ label: "WO-031", resolvedOn: "2026-12-02" });
-    expect(Math.round(recentlyResolved[0].savedRM)).toBe(28_152);
+    expect(Math.round(recentlyResolved[0].savedRM)).toBe(25_061);
     expect(counts).toEqual({ all: 6, active: 2, resolved: 4 });
   });
 
@@ -394,8 +394,8 @@ describe("listWorkOrders", () => {
     expect(ksab.counts).toEqual({ all: 3, active: 2, resolved: 1 });
     expect(ksab.recentlyResolved.map((r) => r.label)).toEqual(["WO-022"]);
 
-    const ksabHigh = await listWorkOrders({ complexId: "ksab", severity: "high" }, d);
-    expect(ksabHigh.items.map((i) => i.label)).toEqual(["WO-030"]);
+    const ksabCritical = await listWorkOrders({ complexId: "ksab", severity: "critical" }, d);
+    expect(ksabCritical.items.map((i) => i.label)).toEqual(["WO-030"]);
 
     const ahu = await listWorkOrders({ search: "ahu" }, d);
     expect(ahu.items.map((i) => i.label)).toEqual(["WO-031", "WO-025"]);

@@ -157,9 +157,9 @@ describe("WorkOrdersList screen", () => {
 
     const resolved = within(screen.getByRole("table", { name: /Recently resolved/ }));
     expect(resolved.getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual([
-      "WO-027 · Restore lighting schedule, Zone CBSI JohorResolved 12 NovRM 3,978 est. saved",
-      "WO-025 · Replace AHU-1 filtersBKHResolved 4 NovRM 8,262 est. saved",
-      "WO-022 · Repair leaking cisternKSABResolved 28 OctRM 1,848 est. saved",
+      "WO-027 · Restore lighting schedule, Zone CBSI JohorResolved 12 NovRM 3,541 est. saved",
+      "WO-025 · Replace AHU-1 filtersBKHResolved 4 NovRM 7,355 est. saved",
+      "WO-022 · Repair leaking cisternKSABResolved 28 OctRM 3,498 est. saved",
     ]);
     expect(screen.getByRole("link", { name: "See savings report" }).getAttribute("href")).toBe(REPORT_HREF);
     expect(REPORT_HREF).toBe("/report");

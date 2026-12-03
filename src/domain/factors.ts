@@ -2,9 +2,10 @@ import { z } from "zod";
 
 // Tariffs, the grid emission factor and the other named assumptions behind
 // every RM, kWh, m³ and tCO₂e figure (ARCHITECTURE.md section 6.3, GI-05).
-// All values are demo values until they are confirmed against published
-// sources before the demo (GI-29). Pass a different `SavingsFactors` to any
-// function in savings.ts to change both the figures and their assumption text.
+// The tariffs and the emission factor are published values, and the duration
+// avoided is a stated assumption, all confirmed on GI-29 (4 Dec 2026). Pass a
+// different `SavingsFactors` to any function in savings.ts to change both the
+// figures and their assumption text.
 
 export const FactorSchema = z.object({
   value: z.number().positive(),
@@ -30,29 +31,41 @@ export const SavingsFactorsSchema = z.object({
 export type SavingsFactors = z.infer<typeof SavingsFactorsSchema>;
 
 export const DEMO_FACTORS: SavingsFactors = {
+  // Energy Commission, RP4 base tariff for Peninsular Malaysia, 1 Jul 2025 –
+  // 31 Dec 2027: 45.4 sen/kWh (The Malaysian Reserve, 30 Jun 2025). It is the
+  // average tariff, so it includes capacity and network costs, which suits a
+  // flat per-kWh saving; the Medium Voltage energy charge alone (29.83 sen)
+  // would understate it.
   electricityTariff: {
-    value: 0.51,
+    value: 0.454,
     unit: "RM/kWh",
-    source: "confirm against the published TNB tariff",
-    demo: true,
+    source: "Energy Commission RP4 base tariff, Peninsular Malaysia, Jul 2025–Dec 2027",
+    demo: false,
   },
+  // Ranhill SAJ (Johor), non-domestic above 35 m³ a month, from 1 Aug 2025
+  // (ranhillsaj.com.my/water-tariff). A border complex uses far more than 35 m³.
   waterTariff: {
-    value: 2.8,
+    value: 5.3,
     unit: "RM/m³",
-    source: "confirm with the state water operator",
-    demo: true,
+    source: "Ranhill SAJ non-domestic tariff above 35 m³, from Aug 2025",
+    demo: false,
   },
+  // Energy Commission, "Grid Emission Factor (GEF) in Malaysia, 2022-2024
+  // (Provisional)", published 23 Feb 2026: Peninsular 2024 = 0.740 Gg CO₂e/GWh
+  // (= kgCO₂e/kWh). Provisional until endorsed by the Government of Malaysia.
   gridEmissionFactor: {
-    value: 0.76,
+    value: 0.74,
     unit: "kgCO₂e/kWh",
-    source: "confirm against the published Malaysian grid emission factor",
-    demo: true,
+    source: "Energy Commission grid emission factor, Peninsular Malaysia 2024, provisional",
+    demo: false,
   },
+  // A stated modelling assumption, not a published figure: without the alert,
+  // a fault runs about a month before routine inspection finds it.
   durationAvoided: {
     value: 30,
     unit: "days",
-    source: "proposed default, configurable",
-    demo: true,
+    source: "modelling assumption, configurable",
+    demo: false,
   },
 };
 
