@@ -1,0 +1,79 @@
+name: cleanup-preview-branches
+
+# Deletes the Neon branch the Neon–Vercel integration made for a pull
+# request's preview once the pull request is closed (merged or not). Those
+# branches are named `preview/<head branch>`, e.g.
+# `preview/feature/gi-23-work-orders-list-screen`, and are never deleted by
+# the integration, so they piled up until the project hit its branch limit
+# (3 Dec 2026: CI's `db` job and every Vercel preview failed with a Neon 422).
+#
+# Run it by hand (Actions → cleanup-preview-branches → Run workflow) to sweep
+# every `preview/…` branch whose pull request is no longer open.
+#
+# Only branches named `preview/…` are touched: never `main`, `dev` or CI's
+# `ci/run-…` branches. Needs the NEON_API_KEY and NEON_PROJECT_ID secrets
+# (README, Database); without them, and for pull requests from forks (which
+# get no secrets), it does nothing and says so.
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+
+concurrency:
+  group: cleanup-preview-branches
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  cleanup:
+    name: cleanup
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete Neon preview branches
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${NEON_API_KEY:-}" ] || [ -z "${NEON_PROJECT_ID:-}" ]; then
+            echo "::warning title=Preview cleanup skipped::NEON_API_KEY or NEON_PROJECT_ID is not set, so no Neon preview branch was deleted."
+            exit 0
+          fi
+
+          api="https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}/branches"
+          auth=(-H "Authorization: Bearer ${NEON_API_KEY}" -H "Accept: application/json")
+
+          # Every branch as "id<TAB>name", preview branches only.
+          branches=$(curl -fsS "${auth[@]}" "$api" | jq -r '.branches[] | select(.name | startswith("preview/")) | "\(.id)\t\(.name)"')
+
+          if [ "$EVENT" = "pull_request" ]; then
+            targets=$(printf '%s\n' "$branches" | awk -F '\t' -v name="preview/${HEAD_REF}" '$2 == name')
+          else
+            # Manual sweep: keep the branches of pull requests that are still open.
+            keep=$(mktemp)
+            gh pr list --repo "$REPO" --state open --limit 200 --json headRefName -q '.[].headRefName' \
+              | sed 's|^|preview/|' > "$keep"
+            targets=$(printf '%s\n' "$branches" | awk -F '\t' 'FILENAME == ARGV[1] { keep[$0] = 1; next } $2 != "" && !($2 in keep)' "$keep" -)
+          fi
+
+          if [ -z "$targets" ]; then
+            echo "No Neon preview branch to delete."
+            exit 0
+          fi
+
+          printf '%s\n' "$targets" | while IFS=$'\t' read -r id name; do
+            # Never the production or dev branch, whatever the name filter says.
+            case "$name" in main|dev) continue ;; esac
+            echo "Deleting Neon branch ${name} (${id})"
+            curl -fsS -X DELETE "${auth[@]}" "${api}/${id}" > /dev/null
+          done
