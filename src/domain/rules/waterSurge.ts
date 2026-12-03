@@ -1,7 +1,7 @@
 import { localHour, toMs } from "../time";
 import { formatHourWindow, hoursInWindow, isInHourWindow, offHoursWindowFor } from "./config";
 import { DAY_MS, HOURS_PER_DAY, completeDays, dayRuns, type Day } from "./days";
-import { buildAnomaly, detectRuns, mean } from "./runs";
+import { buildFinding, detectRuns, mean } from "./runs";
 import type { Rule } from "./types";
 
 // water-surge: water flowing when it should not (the KSAB night-time surge in
@@ -46,14 +46,14 @@ export const waterSurge: Rule = {
     // same leak would otherwise give two anomalies. Dropping the day, not the
     // whole run of days, keeps jump days before and after it.
     const coveredByNightFlow = (day: Day) =>
-      nightFlow.some((n) => toMs(n.start) < day.startMs + DAY_MS && (n.end === null || toMs(n.end) > day.startMs));
+      nightFlow.some(({ anomaly: n }) => toMs(n.start) < day.startMs + DAY_MS && (n.end === null || toMs(n.end) > day.startMs));
     const isJump = (day: Day) =>
       day.expected !== null &&
       total(day.observed) > total(day.expected) * dailyJumpMultiplier &&
       !coveredByNightFlow(day);
     const dailyJumps = dayRuns(completeDays(context), isJump)
       .map(({ days, ongoing }) =>
-        buildAnomaly(context, {
+        buildFinding(context, {
           ruleId: "water-surge",
           startMs: days[0].startMs,
           endMs: ongoing ? null : days[days.length - 1].startMs + DAY_MS,

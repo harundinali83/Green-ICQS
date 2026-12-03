@@ -1,5 +1,5 @@
 import { DAY_MS, HOURS_PER_DAY, completeDays, dayRuns, trend, type Day } from "./days";
-import { buildAnomaly, mean } from "./runs";
+import { buildFinding, mean } from "./runs";
 import type { Rule } from "./types";
 
 // continuous-baseload-creep: the load a meter never drops below (its daily
@@ -35,7 +35,7 @@ export const baseloadCreep: Rule = {
       .filter(({ days }) => days.length >= minConsecutiveDays)
       .filter(({ days }) => trend(days.map((d) => minimum(d.observed))) > 0)
       .map(({ days, ongoing }) =>
-        buildAnomaly(context, {
+        buildFinding(context, {
           ruleId: "continuous-baseload-creep",
           startMs: days[0].startMs,
           // Ended: at the end of the last day above threshold.

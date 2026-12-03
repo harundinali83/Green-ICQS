@@ -4,7 +4,7 @@ import { dailyImpact, excessPerDay } from "../savings";
 import { toLocalIso, toMs } from "../time";
 import type { DetectedAnomaly, Reading } from "../types";
 import { severityForRMPerDay, type Threshold } from "./config";
-import type { RuleContext } from "./types";
+import type { RuleContext, RuleFinding } from "./types";
 
 // The run detector the threshold rules share: find runs of consecutive
 // eligible hours where observed > expected × multiplier, and turn each run
@@ -52,7 +52,7 @@ function nextEligible(ms: number, isEligible: (ms: number) => boolean): number |
   return null;
 }
 
-export function detectRuns(context: RuleContext, options: RunOptions): DetectedAnomaly[] {
+export function detectRuns(context: RuleContext, options: RunOptions): RuleFinding[] {
   const { meter, baseline } = context;
   const { threshold, isEligible } = options;
 
@@ -60,7 +60,7 @@ export function detectRuns(context: RuleContext, options: RunOptions): DetectedA
     .filter((r) => r.meterId === meter.id)
     .sort((a, b) => toMs(a.timestamp) - toMs(b.timestamp));
 
-  const anomalies: DetectedAnomaly[] = [];
+  const anomalies: RuleFinding[] = [];
   let run: Hour[] = [];
   let lastEligibleMs: number | null = null;
 
@@ -102,10 +102,10 @@ export function detectRuns(context: RuleContext, options: RunOptions): DetectedA
   return anomalies;
 }
 
-function toAnomaly(run: Hour[], ongoing: boolean, context: RuleContext, options: RunOptions): DetectedAnomaly {
+function toAnomaly(run: Hour[], ongoing: boolean, context: RuleContext, options: RunOptions): RuleFinding {
   const first = run[0];
   const last = run[run.length - 1];
-  return buildAnomaly(context, {
+  return buildFinding(context, {
     ruleId: options.ruleId,
     startMs: first.ms,
     // Ended: at the end of the last hour above threshold.
@@ -149,6 +149,11 @@ export function buildAnomaly(context: RuleContext, span: AnomalySpan): DetectedA
     excess,
     likelyCause: span.likelyCause,
   };
+}
+
+/** An anomaly from what a rule found, with the hours a day its excess applies. */
+export function buildFinding(context: RuleContext, span: AnomalySpan): RuleFinding {
+  return { anomaly: buildAnomaly(context, span), activeHoursPerDay: span.activeHoursPerDay };
 }
 
 export function mean(values: readonly number[]): number {
