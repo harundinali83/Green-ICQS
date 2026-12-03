@@ -41,17 +41,19 @@ export async function waitForHealthy(request: APIRequestContext, timeoutMs = 90_
   const deadline = Date.now() + timeoutMs;
   let last = "no response";
   while (Date.now() < deadline) {
-    // No redirects: Vercel's preview protection redirects to its login page,
-    // which answers 200 and would pass for a healthy app (GI-27).
-    const response = await request.get("/api/health", { timeout: 30_000, maxRedirects: 0 }).catch((error: unknown) => {
+    // Redirects are followed: with the bypass secret Vercel answers 307 back to
+    // the same URL to set its cookie. Without it, Vercel's preview protection
+    // redirects to its login page, which answers 200 and would pass for a
+    // healthy app, so the final URL must still be /api/health (GI-27).
+    const response = await request.get("/api/health", { timeout: 30_000 }).catch((error: unknown) => {
       last = error instanceof Error ? error.message : String(error);
       return null;
     });
     if (response) {
       const status = response.status();
-      if (status === 401 || status === 403 || (status >= 300 && status < 400)) {
+      if (status === 401 || status === 403 || new URL(response.url()).pathname !== "/api/health") {
         throw new Error(
-          `${response.url()} answered HTTP ${status}${response.headers().location ? ` (to ${response.headers().location})` : ""}: ` +
+          `/api/health ended at ${response.url()} (HTTP ${status}): ` +
             "Vercel's Deployment Protection blocked the test. Set VERCEL_AUTOMATION_BYPASS_SECRET to the value of " +
             "Vercel → Project Settings → Deployment Protection → Protection Bypass for Automation (in GitHub for CI).",
         );
