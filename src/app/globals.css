@@ -116,6 +116,34 @@
   }
 }
 
+/*
+ * Printing the savings report (GI-26): the app header (nav, role switcher,
+ * Reset demo) is left out, tables keep their header row on every page, and
+ * nothing in a row splits across pages. The report's own controls carry
+ * `print:hidden`. Scoped to the report, so other pages print as before.
+ */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body:has([data-print-report]) {
+    background: #ffffff;
+  }
+
+  body:has([data-print-report]) header.on-dark {
+    display: none;
+  }
+
+  [data-print-report] thead {
+    display: table-header-group;
+  }
+
+  [data-print-report] tr {
+    break-inside: avoid;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
