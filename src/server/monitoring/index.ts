@@ -334,6 +334,12 @@ export interface MeterOption {
   alertCount: number;
 }
 
+export interface ComplexOption {
+  id: ComplexId;
+  /** "BSI Johor" */
+  shortName: string;
+}
+
 export interface AnomalyBand {
   id: string;
   label: string;
@@ -346,6 +352,8 @@ export interface AnomalyBand {
 export interface ComplexDetail {
   now: string;
   complex: Complex & { shareOfPortfolio: number };
+  /** Every pilot complex, by annual utility spend as on the overview, for the complex switcher. */
+  complexes: ComplexOption[];
   utility: UtilityType;
   meters: MeterOption[];
   /** The meter on the chart; null when the complex has no meter for this utility. */
@@ -440,6 +448,9 @@ export async function getComplexDetail(
   return {
     now: toLocalIso(now),
     complex: { ...complex, shareOfPortfolio: complex.annualUtilitySpendRM / portfolio.annualSpendRM },
+    complexes: [...snap.analyses]
+      .sort((a, b) => b.complex.annualUtilitySpendRM - a.complex.annualUtilitySpendRM)
+      .map((a) => ({ id: a.complex.id, shortName: a.complex.shortName })),
     utility,
     meters,
     meter,
