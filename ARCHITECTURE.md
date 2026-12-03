@@ -434,12 +434,13 @@ scripts/
 The JSON in `data/` is the versioned source; Postgres is where the app reads it.
 
 - `npm run db:seed` (`scripts/load-seed.ts`) validates every seed file with its `zod` schema, then upserts the portfolio, complexes, meters, readings, teams and the seeded work orders in **one transaction**. A file that fails validation stops the load and writes nothing. Running it twice leaves the same rows.
-- New preview branches are seeded automatically after their migrations run.
-- `resetDemo()` in `src/db/reset.ts` deletes all work-order data and reloads the seed. The **Reset demo** button calls it before each presentation.
+- The zod schemas of the seed files live in `src/data/seed-schemas.ts`, shared by the generator and the loader. The load itself is `loadSeed()` in `src/db/seed.ts`; it upserts on each table's key, leaves work orders created in the app alone, and moves the work-order number sequence past the seeded numbers (next order WO-031).
+- Every deploy runs `db:seed -- --if-empty` after its migrations (`npm run vercel-build`), so a new, empty branch is seeded automatically and a branch that already holds data (production `main`, or a preview copied from it) is left alone. On production, `db:seed` refuses to run without `--if-empty` or `--force`.
+- `resetDemo()` in `src/db/reset.ts` deletes all work-order data (steps, notes, events and resolutions cascade) and reloads the seeded work orders in one transaction. The reference data cannot be changed in the app, so it stays as loaded. The **Reset demo** button calls it before each presentation. On production it runs only when `ALLOW_DEMO_RESET=true`.
 
 ### 8.3 Tables (GI-03)
 
-The Drizzle schema in `src/db/schema.ts` defines ten tables. `npm run db:generate` writes SQL migrations to `drizzle/`, and `npm run db:migrate` applies them. Each Vercel deploy runs `npm run vercel-build` (`db:migrate`, then `next build`), so previews migrate their own Neon branch and production migrates `main`; a failed migration fails the build and nothing is deployed.
+The Drizzle schema in `src/db/schema.ts` defines ten tables. `npm run db:generate` writes SQL migrations to `drizzle/`, and `npm run db:migrate` applies them. Each Vercel deploy runs `npm run vercel-build` (`db:migrate`, then `db:seed -- --if-empty`, then `next build`), so previews migrate their own Neon branch and production migrates `main`; a failed migration fails the build and nothing is deployed.
 
 | Group | Tables |
 |---|---|
