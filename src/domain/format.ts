@@ -66,6 +66,17 @@ export function formatRM(value: number | null | undefined, options: RinggitOptio
   return `${sign}RM ${body}`;
 }
 
+/**
+ * Ringgit always in millions, for chart marks and target figures (GI-18):
+ * 4_000_000 → "RM 4.0M", 510_000, 2 → "RM 0.51M", 0 → "RM 0".
+ */
+export function formatRMMillions(value: number | null | undefined, decimals = 1): string {
+  if (!isNumber(value)) return MISSING;
+  const text = grouped(Math.abs(value) / 1_000_000, decimals);
+  if (!/[1-9]/.test(text)) return "RM 0";
+  return `${value < 0 ? MINUS : ""}RM ${text}M`;
+}
+
 /** 55200 → "55,200 kWh". */
 export function formatKwh(value: number | null | undefined): string {
   return isNumber(value) ? `${formatNumber(value)} kWh` : MISSING;

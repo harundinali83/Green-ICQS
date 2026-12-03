@@ -11,6 +11,7 @@ import {
   formatPercent,
   formatQuantity,
   formatRM,
+  formatRMMillions,
   formatShare,
   formatShortDateTime,
   formatTco2e,
@@ -138,5 +139,16 @@ describe("dates in Asia/Kuala_Lumpur", () => {
 
   it("throws on an invalid instant", () => {
     expect(() => formatDate("not a date")).toThrow(RangeError);
+  });
+});
+
+describe("formatRMMillions", () => {
+  it("prints ringgit in millions for chart marks (GI-18)", () => {
+    expect(formatRMMillions(4_000_000)).toBe("RM 4.0M");
+    expect(formatRMMillions(5_300_000)).toBe("RM 5.3M");
+    expect(formatRMMillions(510_000, 2)).toBe("RM 0.51M");
+    expect(formatRMMillions(0)).toBe("RM 0");
+    expect(formatRMMillions(-1_250_000, 2)).toBe("−RM 1.25M");
+    expect(formatRMMillions(null)).toBe(MISSING);
   });
 });

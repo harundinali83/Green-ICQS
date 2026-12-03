@@ -22,6 +22,7 @@ export function DataTable<Row>({
   rowKey,
   minWidth = 620,
   empty = "Nothing to show.",
+  maxHeight,
 }: {
   /** Read by screen readers; visually hidden. */
   caption: string;
@@ -31,9 +32,18 @@ export function DataTable<Row>({
   /** Below this width the table scrolls sideways (px). */
   minWidth?: number;
   empty?: ReactNode;
+  /** Above this height the table scrolls down under a sticky header (px). */
+  maxHeight?: number;
 }) {
+  const sticky = maxHeight !== undefined;
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+    <div
+      className={sticky ? "overflow-auto" : "overflow-x-auto"}
+      style={sticky ? { maxHeight } : undefined}
+      tabIndex={0}
+      role="region"
+      aria-label={caption}
+    >
       <table className="w-full border-collapse text-sm" style={{ minWidth }}>
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -42,7 +52,9 @@ export function DataTable<Row>({
               <th
                 key={col.key}
                 scope="col"
-                className={`border-b border-border px-3 py-2.5 font-semibold ${col.numeric ? "text-right" : ""}`}
+                className={`border-b border-border px-3 py-2.5 font-semibold ${col.numeric ? "text-right" : ""} ${
+                  sticky ? "sticky top-0 bg-surface" : ""
+                }`}
               >
                 {col.header}
               </th>
