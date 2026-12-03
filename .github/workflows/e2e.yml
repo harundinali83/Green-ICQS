@@ -1,0 +1,84 @@
+name: e2e
+
+# The defence demo, end to end, on the pull request's Vercel preview (GI-27):
+# waits for Vercel to deploy the PR's head commit, then runs the Playwright
+# demo test, the axe scan of every page and the phone-width check against the
+# preview URL and its own seeded Neon branch.
+#
+# The demo test presses Reset demo, so it changes the preview's data: only one
+# run per pull request at a time. Pull requests from forks get no secrets and
+# are skipped.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  statuses: read
+  pull-requests: read
+
+jobs:
+  e2e:
+    name: e2e
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # The commit Vercel deployed, so the tests match the app they run against.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check for VERCEL_AUTOMATION_BYPASS_SECRET
+        env:
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if [ -z "$BYPASS" ]; then
+            echo "::error title=Missing secret::VERCEL_AUTOMATION_BYPASS_SECRET is not set, so the test cannot get past Vercel's preview protection. Create it in Vercel (Project Settings → Deployment Protection → Protection Bypass for Automation) and add the same value as a GitHub Actions secret (README, CI and deployment)."
+            exit 1
+          fi
+
+      - name: Wait for the Vercel preview
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          TIMEOUT_SECONDS: "1200"
+        run: |
+          url=$(bash scripts/wait-for-vercel-preview.sh)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Testing the preview at $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Demo test, accessibility and phone width
+        env:
+          E2E_BASE_URL: ${{ steps.preview.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: npm run test:e2e
+
+      - name: Upload the Playwright report
+        if: ${{ !cancelled() && steps.preview.outputs.url != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

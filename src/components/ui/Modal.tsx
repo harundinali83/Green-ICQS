@@ -43,6 +43,14 @@ export function Modal({
     } else if (!open && dialog.open) {
       dialog.close();
     }
+    // Next.js keeps a page it navigates away from mounted but hidden (React
+    // <Activity>), which runs this cleanup. Without close() its dialog would
+    // stay modal and leave the new page inert: after Create work order, the
+    // work orders list could not be clicked (found by GI-27). If the page
+    // shows again, the effect above reopens it.
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, [open]);
 
   // Whatever closed it (Esc, close(), unmount), put focus back.

@@ -67,6 +67,25 @@ Open http://localhost:3000.
 | `npm run typecheck` | Generates Next.js route types, then `tsc --noEmit` |
 | `npm run lint` | ESLint, including the rule that keeps `src/domain` free of Next.js, React, file and network I/O, and `src/db` |
 | `npm test` | Vitest, once (`npm run test:watch` to keep it running) |
+| `npm run test:e2e` | Playwright (GI-27): the demo script below, an axe accessibility scan of every page and a phone-width check. Runs against `E2E_BASE_URL`, or `http://localhost:3000` (starting `npm run dev` if needed). **It presses Reset demo**, so run it only against a database you are happy to reset, never production |
+
+The first time, install the browser with `npx playwright install chromium`. When a test fails, `npx playwright show-report` opens the report with screenshots and traces.
+
+## Demo script
+
+The defence demo, step by step. `e2e/demo.spec.ts` runs the same steps, with the same numbers and titles, on every pull request's preview, so a change that breaks the demo fails CI. Change the two together.
+
+The figures assume the seed and the default demo clock (`DEMO_NOW` unset, 2 Dec 2026). Open `/api/health` a minute early to wake the database.
+
+1. **Reset the demo.** Press **Reset demo** in the header, then **Reset demo** in the dialog. The toast says the next new work order is WO-031.
+2. **Check the report before the fix: RM 14,088.** Open **Report**: cost avoided is RM 14,088 from 3 resolved actions.
+3. **Open BSI Johor from the overview.** On the overview, open **Bangunan Sultan Iskandar**.
+4. **Open anomaly A-101.** In the complex's anomaly list, open **A-101** (AHU-3 overconsumption).
+5. **Create work order WO-031.** Press **Create work order**, choose **Mechanical team A** under *Assign to*, keep the recommended steps, and press **Create work order**. The work orders list opens with WO-031; open it.
+6. **Start work.** Press **Start work**: WO-031 is In progress.
+7. **Tick every recommended step.** Tick each step; the progress bar fills.
+8. **Mark WO-031 resolved: RM 28,152 saved.** Press **Mark resolved**. The dialog estimates RM 28,152. Fill in *What was done*, choose a root cause, and press **Mark resolved** (or **Resolve anyway** if the recovery check could not confirm it).
+9. **Check the report after the fix: RM 42,240.** Open **Report**: cost avoided is RM 42,240, with "+RM 28,152 from WO-031 today".
 
 ## Build
 
@@ -94,6 +113,8 @@ npm start
 ## CI and deployment
 
 - `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`. Its `db` job checks that `drizzle/` matches the schema, then (once the `NEON_API_KEY` secret is set) applies the migrations twice to a throwaway Neon branch, runs `npm run test:db` there, and deletes the branch.
+- `.github/workflows/e2e.yml` (GI-27) runs on every pull request from this repository. It waits for Vercel's "Vercel – green-icqs" status on the PR's head commit (failing at once, with the Vercel link, if the deploy fails, or after 20 minutes if Vercel never reports), reads the preview URL from the vercel[bot] comment, then runs `npm run test:e2e` against it. The Playwright report is uploaded as an artifact. Only one run per pull request at a time, because the demo test resets the preview's data. It is not a required check yet.
+  - It needs the secret `VERCEL_AUTOMATION_BYPASS_SECRET` to get past Vercel's preview protection: create it in Vercel (Project Settings → Deployment Protection → Protection Bypass for Automation), then add the same value with `gh secret set VERCEL_AUTOMATION_BYPASS_SECRET --repo harundinali83/Green-ICQS`. Without it the job fails and says so.
 - Vercel runs `npm run vercel-build` for every deploy, which applies migrations to that deploy's Neon branch before building.
 - `.github/workflows/cleanup-preview-branches.yml` deletes a pull request's Neon preview branch (`preview/<git branch>`) when the pull request is closed, so the project stays under Neon's branch limit. Run it by hand (Actions → cleanup-preview-branches → Run workflow) to delete every `preview/…` branch whose pull request is no longer open. It uses the same `NEON_API_KEY` and `NEON_PROJECT_ID` secrets and does nothing without them.
 - `main` is protected: changes go through a pull request, and `ci` must pass.
