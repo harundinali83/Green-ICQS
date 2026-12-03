@@ -349,10 +349,12 @@ The threshold rules share one run detector: a run is consecutive eligible hours 
 |---|---|---|---|
 | `ahu-overconsumption` (GI-07) | AHU / chiller meters | Consumption > baseline × 1.25 for ≥ 6 consecutive hours | Clogged filters, a faulty VSD, a stuck damper or a wrong set-point |
 | `off-hours-load` (GI-07) | Whole-building / lighting meters | Load in the complex’s off-hours window (22:00–06:00 at every complex) > baseline × 1.20 for ≥ 3 consecutive off-hours; a run carries across nights | Lighting or equipment left on, a BMS schedule override |
-| `continuous-baseload-creep` | Whole-building meters | The daily minimum load rises steadily over the window | Equipment not cycling, cold-chain door seals failing |
-| `water-surge` | Water meters | Night-time flow > baseline × threshold, or a sudden daily jump | A leak, a running cistern, a cooling-tower overflow |
+| `continuous-baseload-creep` (GI-08) | Whole-building / chiller / cold-chain meters | Daily minimum load > the baseline's minimum for that day × 1.05 for ≥ 5 consecutive complete days, and rising over them (positive least-squares slope) | Equipment not cycling, cold-chain door seals failing |
+| `water-surge` (GI-08) | Water meters | Night flow (the off-hours window) > baseline × 2.0 for ≥ 3 consecutive night hours, or a day's total > the baseline's daily total × 1.5 | A leak, a running cistern, a cooling-tower overflow |
 
-**Severity** depends on the estimated RM impact per day of the excess, not only on the percentage deviation. A 30% spike at BSI matters more than a 30% spike at a small complex. Bands: critical above RM 500/day, high above RM 200, medium above RM 50, low otherwise. The RM/day counts the excess over the hours a day the rule applies (24 for AHUs, the off-hours window for off-hours load).
+The day-based checks (baseload creep, the water daily jump) use complete local days only: a day with a missing hour, or with no baseline for one of its hours, breaks the run of days. A run that includes the last complete day is ongoing; otherwise `end` is midnight after its last day. For creep, `observed` and `expected` are the run's average daily minimum and baseline minimum, per hour. A day that a night-flow anomaly on the same meter overlaps never counts as a water daily jump, so one leak gives one anomaly and one work order; jump days before and after it still count. Baseload creep was first scoped to whole-building meters only; GI-08 widened it to chiller and cold-chain meters, since the demo's creep anomalies are on KSAB Chiller-1 and the BKH cold-chain store.
+
+**Severity** depends on the estimated RM impact per day of the excess, not only on the percentage deviation. A 30% spike at BSI matters more than a 30% spike at a small complex. Bands: critical above RM 500/day, high above RM 200, medium above RM 50, low otherwise. The RM/day counts the excess over the hours a day the rule applies (24 for AHUs, baseload creep and water daily jumps; the off-hours window for off-hours load and water night flow).
 
 All thresholds sit in one `rules/config.ts` so they can be tuned and shown to reviewers.
 

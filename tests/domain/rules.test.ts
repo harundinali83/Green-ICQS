@@ -351,7 +351,12 @@ describe("runRules", () => {
   it("runs every rule that applies to each meter", () => {
     const flagged = runRules({ meters, readings, baselines });
     expect(flagged.map((f) => f.anomaly.ruleId)).toEqual(["ahu-overconsumption", "off-hours-load"]);
-    expect(RULES.map((r) => r.id)).toEqual(["ahu-overconsumption", "off-hours-load"]);
+    expect(RULES.map((r) => r.id)).toEqual([
+      "ahu-overconsumption",
+      "off-hours-load",
+      "continuous-baseload-creep",
+      "water-surge",
+    ]);
   });
 
   it("gives the same anomaly ids when run twice, whatever the reading order", () => {

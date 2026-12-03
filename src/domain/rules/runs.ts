@@ -105,26 +105,52 @@ export function detectRuns(context: RuleContext, options: RunOptions): DetectedA
 function toAnomaly(run: Hour[], ongoing: boolean, context: RuleContext, options: RunOptions): DetectedAnomaly {
   const first = run[0];
   const last = run[run.length - 1];
-  const observed = mean(run.map((h) => h.observed));
-  const expected = mean(run.map((h) => h.expected));
-  const excess = observed - expected;
-  const rmPerDay = excessRMPerDay(excess, context, options.activeHoursPerDay);
+  return buildAnomaly(context, {
+    ruleId: options.ruleId,
+    startMs: first.ms,
+    // Ended: at the end of the last hour above threshold.
+    endMs: ongoing ? null : last.ms + HOUR_MS,
+    observed: mean(run.map((h) => h.observed)),
+    expected: mean(run.map((h) => h.expected)),
+    activeHoursPerDay: options.activeHoursPerDay,
+    likelyCause: options.likelyCause,
+  });
+}
+
+/** What a rule found, before it becomes an anomaly. */
+export interface AnomalySpan {
+  ruleId: RuleId;
+  startMs: number;
+  /** null while ongoing. */
+  endMs: number | null;
+  /** Average observed rate over the span, per hour. */
+  observed: number;
+  /** Average expected rate over the span, per hour. */
+  expected: number;
+  /** Hours a day the excess applies, for the RM/day that sets severity. */
+  activeHoursPerDay: number;
+  likelyCause: string;
+}
+
+/** An anomaly from what a rule found: its id, severity and local start and end times. */
+export function buildAnomaly(context: RuleContext, span: AnomalySpan): DetectedAnomaly {
+  const excess = span.observed - span.expected;
+  const rmPerDay = excessRMPerDay(excess, context, span.activeHoursPerDay);
   return {
-    id: anomalyId(options.ruleId, context.meter.id, first.ms),
+    id: anomalyId(span.ruleId, context.meter.id, span.startMs),
     meterId: context.meter.id,
     complexId: context.meter.complexId,
-    ruleId: options.ruleId,
+    ruleId: span.ruleId,
     severity: severityForRMPerDay(rmPerDay, context.config),
-    start: toLocalIso(new Date(first.ms)),
-    // Ended: at the end of the last hour above threshold.
-    end: ongoing ? null : toLocalIso(new Date(last.ms + HOUR_MS)),
-    observed,
-    expected,
+    start: toLocalIso(new Date(span.startMs)),
+    end: span.endMs === null ? null : toLocalIso(new Date(span.endMs)),
+    observed: span.observed,
+    expected: span.expected,
     excess,
-    likelyCause: options.likelyCause,
+    likelyCause: span.likelyCause,
   };
 }
 
-function mean(values: number[]): number {
+export function mean(values: readonly number[]): number {
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
