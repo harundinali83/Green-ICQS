@@ -12,6 +12,7 @@ import { DEMO_FACTORS } from "@/domain/factors";
 import { linkedWorkOrder } from "@/domain/monitoring";
 import { estimateSavings, roundDailyExcess, STORED_EXCESS_ROUNDING } from "@/domain/savings";
 import { toLocalIso } from "@/domain/time";
+import { isNewWorkOrder, isOverdue, WORK_ORDER_SEARCH_MAX_LENGTH } from "@/domain/workOrderList";
 import type {
   ComplexId,
   SavingsEstimate,
@@ -40,7 +41,13 @@ import {
   type RecoveryCheck,
 } from "@/domain/workOrder";
 import { ROLE_LABELS } from "./auth";
-import { defaultMonitoringDeps, findAnomaly, type FoundAnomaly, type MonitoringDeps } from "./monitoring";
+import {
+  defaultMonitoringDeps,
+  findAnomaly,
+  type ComplexOption,
+  type FoundAnomaly,
+  type MonitoringDeps,
+} from "./monitoring";
 
 // The work-order service (ticket GI-14): create, list, start, reopen and
 // resolve work orders, and preview their savings. It combines the store with
@@ -393,6 +400,10 @@ export interface WorkOrderListItem {
   dueDate: string | null;
   createdAt: string;
   resolvedAt: string | null;
+  /** Created on the demo clock's day (GI-23). */
+  isNew: boolean;
+  /** Open or In progress and due before the demo clock's day (GI-23). */
+  isOverdue: boolean;
 }
 
 export interface RecentlyResolvedItem {
@@ -412,6 +423,10 @@ export interface WorkOrderList {
   counts: Record<WorkOrderTab, number>;
   /** The newest resolutions (by resolved date) among the filtered orders. */
   recentlyResolved: RecentlyResolvedItem[];
+  /** The pilot complexes by annual utility spend (as the complex switcher), for the complex filter. */
+  complexes: ComplexOption[];
+  /** The demo clock's "now" as a local ISO string: "today" on the screen. */
+  now: string;
 }
 
 const ACTIVE: readonly WorkOrderStatus[] = ["Open", "InProgress"];
@@ -422,7 +437,7 @@ function inTab(status: WorkOrderStatus, tab: WorkOrderTab): boolean {
 }
 
 function matches(item: WorkOrderListItem, search: string): boolean {
-  const needle = search.trim().toLowerCase();
+  const needle = search.slice(0, WORK_ORDER_SEARCH_MAX_LENGTH).trim().toLowerCase();
   if (needle === "") return true;
   return [item.label, String(item.number), item.anomalyLabel, item.title, item.meterName].some((field) =>
     field.toLowerCase().includes(needle),
@@ -435,6 +450,7 @@ export async function listWorkOrders(
   deps: WorkOrderDeps = defaultWorkOrderDeps(),
 ): Promise<WorkOrderList> {
   const tab = query.tab ?? "all";
+  const now = toLocalIso(deps.now());
   const { workOrders, complexes } = deps.repos;
   const [orders, resolutions, pilot, meters, teams] = await Promise.all([
     workOrders.list({ complexId: query.complexId, severity: query.severity }),
@@ -467,6 +483,8 @@ export async function listWorkOrders(
         dueDate: o.dueDate,
         createdAt: o.createdAt,
         resolvedAt: o.resolvedAt,
+        isNew: isNewWorkOrder(o.createdAt, now),
+        isOverdue: isOverdue(o.dueDate, o.status, now),
       }),
     )
     .filter((item) => matches(item, query.search ?? ""));
@@ -499,6 +517,10 @@ export async function listWorkOrders(
       resolved: filtered.filter((item) => inTab(item.status, "resolved")).length,
     },
     recentlyResolved,
+    complexes: [...pilot]
+      .sort((a, b) => b.annualUtilitySpendRM - a.annualUtilitySpendRM)
+      .map((c) => ({ id: c.id, shortName: c.shortName })),
+    now,
   };
 }
 
