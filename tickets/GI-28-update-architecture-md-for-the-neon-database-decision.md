@@ -18,9 +18,9 @@
 
 **Acceptance criteria**
 
-- [ ] No section still says data is bundled JSON with no external runtime dependency.
-- [ ] Every Mermaid diagram renders on GitHub.
-- [ ] The team has reviewed and merged it before GI-02 is merged.
+- [x] No section still says data is bundled JSON with no external runtime dependency.
+- [x] Every Mermaid diagram renders on GitHub.
+- [ ] The team has reviewed and merged it before GI-02 is merged. (Not met: merged 10 minutes after GI-02, with no review; no effect, since the document matches GI-02. See the closing check on #28.)
 
 ---
 Definition of done: `tsc --noEmit`, ESLint, Vitest and `next build` pass in CI and the PR is reviewed.
