@@ -68,6 +68,19 @@ export function excessPerDay(excessPerHour: number, activeHoursPerDay = 24): num
   return excessPerHour * activeHoursPerDay;
 }
 
+/**
+ * Resolved work orders store savings on the daily excess rounded to this many
+ * units (kWh or m³), so a stored estimate does not carry the false precision
+ * of a measured average (1,839.51 kWh/day is stored as 1,840; GI-14).
+ */
+export const STORED_EXCESS_ROUNDING = 10;
+
+/** A daily excess rounded to the nearest `STORED_EXCESS_ROUNDING` units. */
+export function roundDailyExcess(perDay: number): number {
+  assertNonNegative(perDay, "perDay");
+  return Math.round(perDay / STORED_EXCESS_ROUNDING) * STORED_EXCESS_ROUNDING;
+}
+
 /** kg → tonnes, for tCO₂e on screen. */
 export function kgToTonnes(kg: number): number {
   return kg / 1000;

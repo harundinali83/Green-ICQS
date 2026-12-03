@@ -21,7 +21,7 @@ import {
 import { DEFAULT_RULES_CONFIG, severityReason } from "@/domain/rules";
 import { kgToTonnes } from "@/domain/savings";
 import { lastNDays, toLocalIso, toMs, type TimeWindow } from "@/domain/time";
-import type { Complex, ComplexId, Meter, WorkOrder } from "@/domain/types";
+import type { Anomaly, Baseline, Complex, ComplexId, Meter, WorkOrder } from "@/domain/types";
 import { now as clockNow } from "../clock";
 import type { ComplexAnalysis, Finding } from "./analysis";
 import { cachedComplexAnalysis } from "./cache";
@@ -440,6 +440,49 @@ export async function getComplexDetail(
     excessRMPerDay: onMeter.filter((a) => a.open && a.ongoing).reduce((sum, a) => sum + a.rmPerDay, 0),
     anomalies: summaries,
     counts: { open: open.length, resolvedRecently, resolvedRecentlyDays: RESOLVED_RECENT_DAYS },
+  };
+}
+
+// ----------------------------------------------------------- anomaly lookup
+
+/** One live anomaly with what the work-order service (GI-14) builds on. */
+export interface FoundAnomaly {
+  now: Date;
+  /** The anomaly with its display label, as `buildWorkOrder` takes it. */
+  anomaly: Anomaly;
+  activeHoursPerDay: number;
+  playbook: string[];
+  complex: Complex;
+  meter: Meter;
+  /** The meter's baseline from the rules' window; null when it has none. */
+  baseline: Baseline | null;
+  /** What its excess costs per day, unrounded. */
+  impact: AnomalyImpact;
+}
+
+/**
+ * A live anomaly by id or display label ("A-101"), or null when the rules do
+ * not find one. Resolved orders of anomalies outside the readings (A-088,
+ * A-093, A-097) give null.
+ */
+export async function findAnomaly(
+  idOrLabel: string,
+  deps: MonitoringDeps = defaultMonitoringDeps(),
+): Promise<FoundAnomaly | null> {
+  const { now, anomalies, analyses } = await snapshot(deps, COMPLEX_TOTAL_DAYS);
+  const item = anomalies.find((a) => a.finding.anomaly.id === idOrLabel || a.label === idOrLabel);
+  if (!item) return null;
+  const baseline =
+    analyses.find((a) => a.complex.id === item.complex.id)?.baselines.find((b) => b.meterId === item.meter.id) ?? null;
+  return {
+    now,
+    anomaly: { ...item.finding.anomaly, label: item.label },
+    activeHoursPerDay: item.finding.activeHoursPerDay,
+    playbook: item.finding.playbook,
+    complex: item.complex,
+    meter: item.meter,
+    baseline,
+    impact: impactOf(item, now),
   };
 }
 

@@ -3,7 +3,7 @@
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
 >
-> **Build status (3 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), the schema and migrations, applied by Vercel's build (GI-03), the seed loader and Reset demo (GI-11), the repositories in `src/data` (GI-12), the demo clock and monitoring services in `src/server` (GI-13), and the reporting service and role helper `src/server/auth.ts` (GI-15). Items that name a later GI ticket, such as `e2e.yml` (GI-27), arrive with that ticket.
+> **Build status (3 Dec 2026):** this is the target design. Built so far: the scaffold and CI (GI-01), the Neon connection, `src/db/client.ts` and `/api/health` (GI-02), the domain types (GI-04), the schema and migrations, applied by Vercel's build (GI-03), the seed loader and Reset demo (GI-11), the repositories in `src/data` (GI-12), the demo clock and monitoring services in `src/server` (GI-13), the reporting service and role helper `src/server/auth.ts` (GI-15), and the work-order service `src/server/workOrders.ts` with its server actions in `src/server/actions` (GI-14). Items that name a later GI ticket, such as `e2e.yml` (GI-27), arrive with that ticket.
 
 ---
 
@@ -375,6 +375,7 @@ avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
 
 - The **"assumed duration avoided"** is the period the waste would have continued without intervention. It is a named, configurable assumption (proposed default: 30 days), not a hidden constant.
 - **Tariffs and the grid emission factor** live in `factors.ts`. Each value comes with a source note, and every `SavingsEstimate` carries its `assumptions[]` so the UI can show them. This meets the brief's requirement for "savings formula transparency". The values must be confirmed with published TNB tariff and Malaysian grid emission factor sources before the demo.
+- **Stored savings use the daily excess rounded to the nearest 10 units** (kWh or m³; `roundDailyExcess`, GI-14). The excess is a measured average, so 1,839.51 kWh/day for A-101 is stored as 1,840 kWh/day, which gives RM 28,152, 55,200 kWh and 42.0 tCO₂e over 30 days. The rounding is listed in the resolution's assumptions. The anomaly screens still show the unrounded RM/day.
 - Portfolio totals are shown against the **15%–20% / RM4.0M–RM5.3M per year** target. They are labelled as MVP estimates on synthetic data.
 
 ---
@@ -394,7 +395,7 @@ avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
 
 - Pages are **Server Components** that call services directly.
 - Interactive parts (charts, filters, status buttons) are **Client Components**.
-- Mutations go through **Server Actions**, which validate input with `zod`.
+- Mutations go through **Server Actions** (`src/server/actions`), which call `authorize()`, validate input with `zod`, call a service and revalidate the pages. Each returns `{ ok: true, data }` or `{ ok: false, error, message, fieldErrors? }` (`src/server/actions/results.ts`), so the forms can show messages per field.
 
 ### 7.2 Roles (proposed)
 
