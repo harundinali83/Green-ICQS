@@ -10,6 +10,12 @@ import { ComplexIdSchema, type ComplexId } from "../types";
 // Decided 2026-12-03 for GI-07 (to record on GI-29): severity bands
 // 500 / 200 / 50 RM per day, off-hours 22:00–06:00 at every complex, and the
 // off-hours trigger baseline × 1.20 for ≥ 3 consecutive off-hours.
+//
+// Decided 2026-12-03 for GI-08 (to record on GI-29): baseload creep fires when
+// the daily minimum stays above the baseline's daily minimum × 1.05 for ≥ 5
+// consecutive days and is rising over them; water surge fires on night flow
+// (the off-hours window) above baseline × 2.0 for ≥ 3 consecutive night hours,
+// or on a day's total above the baseline's daily total × 1.5.
 
 /** A run of hours above `baseline × multiplier` long enough to flag. */
 export const ThresholdSchema = z.object({
@@ -39,10 +45,29 @@ export const SeverityBandSchema = z.object({
 });
 export type SeverityBand = z.infer<typeof SeverityBandSchema>;
 
+/** Daily minimum load above the baseline's daily minimum, day after day. */
+export const BaseloadCreepSchema = z.object({
+  /** Flag a day when its minimum > the baseline's minimum for that day × multiplier. */
+  multiplier: z.number().gt(1),
+  /** The run must last at least this many consecutive complete days. */
+  minConsecutiveDays: z.int().min(2),
+});
+export type BaseloadCreep = z.infer<typeof BaseloadCreepSchema>;
+
+export const WaterSurgeSchema = z.object({
+  /** Night flow (the complex's off-hours window) above baseline. */
+  night: ThresholdSchema,
+  /** Flag a day when its total > the baseline's total for that day × this. */
+  dailyJumpMultiplier: z.number().gt(1),
+});
+export type WaterSurge = z.infer<typeof WaterSurgeSchema>;
+
 export const RulesConfigSchema = z.object({
   ahuOverconsumption: ThresholdSchema,
   offHoursLoad: ThresholdSchema,
-  /** Low-occupancy hours for the off-hours rule, per complex. */
+  baseloadCreep: BaseloadCreepSchema,
+  waterSurge: WaterSurgeSchema,
+  /** Low-occupancy hours for the off-hours and water night-flow rules, per complex. */
   offHoursWindows: z.record(ComplexIdSchema, HourWindowSchema),
   /** Used for a complex with no entry in `offHoursWindows`. */
   defaultOffHoursWindow: HourWindowSchema,
@@ -61,6 +86,11 @@ const NIGHT: HourWindow = { startHour: 22, endHour: 6 };
 export const DEFAULT_RULES_CONFIG: RulesConfig = {
   ahuOverconsumption: { multiplier: 1.25, minConsecutiveHours: 6 },
   offHoursLoad: { multiplier: 1.2, minConsecutiveHours: 3 },
+  baseloadCreep: { multiplier: 1.05, minConsecutiveDays: 5 },
+  waterSurge: {
+    night: { multiplier: 2, minConsecutiveHours: 3 },
+    dailyJumpMultiplier: 1.5,
+  },
   offHoursWindows: {
     "bsi-johor": NIGHT,
     ksab: NIGHT,

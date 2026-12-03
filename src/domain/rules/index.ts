@@ -2,21 +2,23 @@ import { DEMO_FACTORS, type SavingsFactors } from "../factors";
 import { toMs } from "../time";
 import type { Baseline, Meter, Reading } from "../types";
 import { ahuOverconsumption } from "./ahuOverconsumption";
+import { baseloadCreep } from "./baseloadCreep";
 import { DEFAULT_RULES_CONFIG, type RulesConfig } from "./config";
 import { offHoursLoad } from "./offHoursLoad";
+import { waterSurge } from "./waterSurge";
 import type { FlaggedAnomaly, Rule } from "./types";
 
-// The rule engine (ARCHITECTURE.md section 6.2, GI-07): run every rule that
+// The rule engine (ARCHITECTURE.md section 6.2, GI-07 and GI-08): run every rule that
 // applies to each meter and collect what they flag. Pure and deterministic:
 // the same inputs give the same anomalies, ids and order.
 
 export * from "./config";
 export type { FlaggedAnomaly, Rule, RuleContext } from "./types";
 export { anomalyId, excessRMPerDay } from "./runs";
-export { ahuOverconsumption, offHoursLoad };
+export { ahuOverconsumption, baseloadCreep, offHoursLoad, waterSurge };
 
-/** The rules built so far; GI-08 adds baseload creep and water surge. */
-export const RULES: readonly Rule[] = [ahuOverconsumption, offHoursLoad];
+/** Every anomaly rule (ARCHITECTURE.md section 6.2), in the order they run. */
+export const RULES: readonly Rule[] = [ahuOverconsumption, offHoursLoad, baseloadCreep, waterSurge];
 
 export interface RunRulesInput {
   meters: readonly Meter[];
