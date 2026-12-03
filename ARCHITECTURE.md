@@ -306,6 +306,11 @@ stateDiagram-v2
 
 `assertTransition(from, to)` rejects any transition not shown above. Savings are calculated **only** for `Resolved` orders.
 
+- `buildWorkOrder(anomaly, input, { id, now, raisedByRole })` makes the Open order, its checklist and the creation event. Severity, complex, meter and anomaly label come from the anomaly; the title and steps come from the create form, which the dialog prefills from the anomaly and its playbook. The order's number, and the step and event ids, are given by the database.
+- `transitionWorkOrder(order, to, { now, actorRole })` checks the move, sets `startedAt` on the first start and `resolvedAt` on resolve, and returns the event for the activity feed.
+- `canResolve(order, fields)` needs an InProgress order, a summary, a root cause and a resolved date, and lists every missing piece.
+- `verifyRecovery(readings, baseline, now)` looks at the 6 complete local hours before `now`: `recovered` when every hour is at or below baseline × 1.10 (below baseline is fine), `not-recovered` when any hour is above, `insufficient-data` when an hour has no reading or no baseline. It only informs the resolve dialog's "verified" tick; it never blocks resolving.
+
 ---
 
 ## 6. Domain logic
