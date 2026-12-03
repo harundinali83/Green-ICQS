@@ -19,7 +19,7 @@ export interface RuleContext {
 export interface Rule {
   id: RuleId;
   appliesTo: (meter: Meter) => boolean;
-  detect: (context: RuleContext) => DetectedAnomaly[];
+  detect: (context: RuleContext) => RuleFinding[];
   /** The "Condition" line of the "Why it was flagged" panel. */
   condition: (meter: Meter, config: RulesConfig) => string;
   /** Likely cause, shown to users and stored as the anomaly's `likelyCause`. */
@@ -28,9 +28,19 @@ export interface Rule {
   playbook: (meter: Meter) => string[];
 }
 
-/** An anomaly as `runRules` returns it: what the rule found, plus how to explain and fix it. */
-export interface FlaggedAnomaly {
+/**
+ * What a rule found: the anomaly, and how many hours a day its excess applies
+ * (24 for round-the-clock waste, the off-hours window's length for night-time
+ * waste). The services need the hours to turn the hourly excess into a daily
+ * one; the anomaly itself does not record them.
+ */
+export interface RuleFinding {
   anomaly: DetectedAnomaly;
+  activeHoursPerDay: number;
+}
+
+/** An anomaly as `runRules` returns it: what the rule found, plus how to explain and fix it. */
+export interface FlaggedAnomaly extends RuleFinding {
   condition: string;
   playbook: string[];
 }

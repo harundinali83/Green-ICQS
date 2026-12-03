@@ -13,7 +13,7 @@ import type { FlaggedAnomaly, Rule } from "./types";
 // the same inputs give the same anomalies, ids and order.
 
 export * from "./config";
-export type { FlaggedAnomaly, Rule, RuleContext } from "./types";
+export type { FlaggedAnomaly, Rule, RuleContext, RuleFinding } from "./types";
 export { anomalyId, excessRMPerDay } from "./runs";
 export { ahuOverconsumption, baseloadCreep, offHoursLoad, waterSurge };
 
@@ -52,9 +52,10 @@ export function runRules(input: RunRulesInput): FlaggedAnomaly[] {
     const readings = readingsByMeter.get(meter.id) ?? [];
     for (const rule of rules) {
       if (!rule.appliesTo(meter)) continue;
-      for (const anomaly of rule.detect({ meter, readings, baseline, config, factors })) {
+      for (const { anomaly, activeHoursPerDay } of rule.detect({ meter, readings, baseline, config, factors })) {
         flagged.push({
           anomaly,
+          activeHoursPerDay,
           condition: rule.condition(meter, config),
           playbook: rule.playbook(meter),
         });

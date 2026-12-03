@@ -31,6 +31,7 @@ import {
   waterSurge,
   type Rule,
 } from "../src/domain/rules";
+import { RULES_BASELINE_LAG_DAYS, rulesBaselineNow } from "../src/domain/monitoring";
 import { estimateSavings } from "../src/domain/savings";
 import { hourOfWeek, localHour, toLocalIso, toMs } from "../src/domain/time";
 import {
@@ -62,12 +63,10 @@ export const FIRST_READING = "2026-10-08T00:00:00+08:00";
 /** Last hourly reading. */
 export const LAST_READING = "2026-12-02T23:00:00+08:00";
 
-/** How far before DEMO_NOW the rules' baseline window ends. */
-export const RULES_BASELINE_LAG_DAYS = 14;
+/** How far before DEMO_NOW the rules' baseline window ends (shared with the GI-13 services). */
+export { RULES_BASELINE_LAG_DAYS };
 /** End of the 4-week baseline window the rules compare against: 18 Nov 2026, 23:59:59. */
-export const RULES_BASELINE_NOW = toLocalIso(
-  new Date(toMs(SEED_NOW) - RULES_BASELINE_LAG_DAYS * 24 * 3600 * 1000),
-);
+export const RULES_BASELINE_NOW = toLocalIso(rulesBaselineNow(SEED_NOW));
 
 const HOUR_MS = 3600 * 1000;
 const DAY_MS = 24 * HOUR_MS;
