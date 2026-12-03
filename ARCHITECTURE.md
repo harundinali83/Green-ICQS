@@ -3,16 +3,18 @@
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
 >
-> **Build status (4 Dec 2026):** the MVP design below is built, GI-01 to GI-27:
+> **Build status (4 Dec 2026):** the MVP design below is built, GI-01 to GI-29:
 > - the scaffold and CI (GI-01) and the Neon connection, `src/db/client.ts` and `/api/health` (GI-02);
 > - the schema and migrations, applied by Vercel's build (GI-03);
 > - the domain: types, savings, baseline, rules, the work-order state machine and the seed generator (GI-04 to GI-10);
 > - the seed loader and Reset demo (GI-11) and the repositories in `src/data` (GI-12);
 > - the services and server actions in `src/server` (GI-13 to GI-16);
 > - the screens and charts in `src/app` and `src/components` (GI-17 to GI-26);
-> - the Playwright demo test, accessibility scan and phone-width check in `e2e/` with `e2e.yml` (GI-27).
+> - the Playwright demo test, accessibility scan and phone-width check in `e2e/` with `e2e.yml` (GI-27);
+> - this document's Neon database decision (GI-28);
+> - the published tariffs and grid emission factor in `src/domain/factors.ts`, with the demo decisions confirmed (GI-29).
 >
-> The values listed in section 13 as still to confirm are tracked in GI-29.
+> The decisions confirmed on GI-29 are listed in section 13.
 
 ---
 
@@ -422,8 +424,13 @@ The role switcher is for demonstration only. It is **not** a security boundary, 
 
 ```
 data/
+  README.md             # says the data is synthetic and where its figures come from
+  portfolio.json        # portfolio totals: complex count and annual spend
   complexes.json        # 3 pilot complexes: BSI Johor, KSAB, BKH (public figures only)
   meters.json
+  teams.json
+  work-orders.json      # seeded work orders, incl. the resolved ones
+  anomaly-labels.json   # fixed labels for the seeded anomalies
   readings/
     bsi-johor.json      # hourly readings, ~8 weeks per meter
     ksab.json
@@ -431,6 +438,7 @@ data/
 scripts/
   generate-seed.ts      # deterministic generator (fixed random seed)
   load-seed.ts          # validates data/*.json and loads it into a Neon branch (GI-11)
+  wait-for-vercel-preview.sh
 ```
 
 - `generate-seed.ts` produces realistic 24/7 load profiles: a cooling-driven daily curve, a weekday/weekend difference and noise. It then **injects known anomaly scenarios** (for example, an AHU spike at BSI and a night-time water surge at KSAB).
@@ -505,7 +513,7 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 ├─ BRIEF.md
 ├─ ARCHITECTURE.md
 ├─ README.md
-├─ .env.example                 # variable names only (DATABASE_URL, DEMO_NOW); no values
+├─ .env.example                 # variable names only (DATABASE_URL, DEMO_NOW, ALLOW_DEMO_RESET); no values
 ├─ .github/workflows/
 │  ├─ ci.yml                    # ci job: install → typecheck → lint → test → build; db job: migrations + integration tests
 │  ├─ e2e.yml                   # Playwright demo test against the PR preview (GI-27)
