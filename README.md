@@ -43,9 +43,14 @@ The tables are defined in `src/db/schema.ts`; SQL migrations live in `drizzle/`.
 |---|---|
 | `npm run db:generate` | Writes a new migration in `drizzle/` from changes to `src/db/schema.ts`. Commit it with the schema change |
 | `npm run db:migrate` | Applies pending migrations to the branch in `DATABASE_URL` (locally, `dev`). Safe to run again |
-| `npm run test:db` | Database tests (constraints, foreign keys) against `DATABASE_URL`, each in a rolled-back transaction |
+| `npm run db:seed` | Validates `data/*.json` and loads the seed into `DATABASE_URL` in one transaction (GI-11). Safe to run again. `-- --if-empty` loads only into a branch with no data; on production it refuses without `--if-empty` or `--force` |
+| `npm run test:db` | Database tests against `DATABASE_URL`. The constraint tests roll back; the seed tests commit, loading the seed and running Reset demo, so the branch ends in the seeded state with only the five seeded work orders |
 
-Vercel migrates the database during each deploy: its build runs `npm run vercel-build` (`db:migrate`, then `next build`) with that deploy's `DATABASE_URL`. So a preview migrates its own preview branch, and production migrates `main`. If a migration fails, the build fails and the new version is not deployed. Production `main` is migrated only this way, never from a laptop.
+Vercel migrates and seeds the database during each deploy: its build runs `npm run vercel-build` (`db:migrate`, then `db:seed -- --if-empty`, then `next build`) with that deploy's `DATABASE_URL`. So a preview migrates its own preview branch, and production migrates `main`. If a migration fails, the build fails and the new version is not deployed. Production `main` is migrated and seeded only this way, never from a laptop.
+
+The seed step loads only into a branch that has no data yet. The first deploy seeds an empty `main`; a preview branch copied from a seeded `main` already has the data and is left alone, so later pushes keep reviewers' changes.
+
+**Reset demo** (`resetDemo()` in `src/db/reset.ts`) deletes every work order and reloads the five seeded ones, so the next new order is WO-031. It runs on previews and locally. On production it runs only when the Vercel Production environment variable `ALLOW_DEMO_RESET` is `true`: set it there if the demo is presented on the production URL.
 
 ## Run
 

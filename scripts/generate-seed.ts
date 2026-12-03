@@ -22,7 +22,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { z } from "zod";
 import type { Role, RootCause, RuleId, Severity, WorkOrderStatus } from "../src/domain/enums";
 import {
   ahuOverconsumption,
@@ -35,28 +34,24 @@ import {
 import { estimateSavings } from "../src/domain/savings";
 import { hourOfWeek, localHour, toLocalIso, toMs } from "../src/domain/time";
 import {
-  ComplexSchema,
-  MeterSchema,
-  PortfolioSchema,
-  ReadingSchema,
-  TeamSchema,
-  WorkOrderEventSchema,
-  WorkOrderNoteSchema,
-  WorkOrderResolutionSchema,
-  WorkOrderSchema,
-  WorkOrderStepSchema,
   type Complex,
   type Meter,
   type Portfolio,
   type Reading,
   type Team,
-  type WorkOrder,
   type WorkOrderEvent,
   type WorkOrderNote,
   type WorkOrderResolution,
   type WorkOrderStep,
 } from "../src/domain/types";
-import { ANOMALY_LABEL_PATTERN } from "../src/domain/displayIds";
+import {
+  AnomalyLabelSchema,
+  SEED_FILE_SCHEMAS,
+  SeedWorkOrderSchema,
+  type AnomalyLabelEntry,
+  type SeedFile,
+  type SeedWorkOrder,
+} from "../src/data/seed-schemas";
 
 // ------------------------------------------------------------------ the clock
 
@@ -376,13 +371,7 @@ const injectedId = (label: string) => {
 // ---------------------------------------------------------------- work orders
 
 /** One seeded work order with everything the loader (GI-11) inserts for it. */
-export interface SeedWorkOrder {
-  workOrder: WorkOrder;
-  steps: WorkOrderStep[];
-  notes: WorkOrderNote[];
-  events: WorkOrderEvent[];
-  resolution: WorkOrderResolution | null;
-}
+export type { SeedWorkOrder };
 
 interface StepPlan {
   doneAt: string;
@@ -646,45 +635,8 @@ function buildWorkOrder(plan: WorkOrderPlan, rng: () => number): SeedWorkOrder {
 
 // ------------------------------------------------------------ file schemas
 
-/** One entry of data/work-orders.json, with its parts tied to the order. */
-export const SeedWorkOrderSchema = z
-  .object({
-    workOrder: WorkOrderSchema,
-    steps: z.array(WorkOrderStepSchema),
-    notes: z.array(WorkOrderNoteSchema),
-    events: z.array(WorkOrderEventSchema).min(1),
-    resolution: WorkOrderResolutionSchema.nullable(),
-  })
-  .refine(
-    (e) =>
-      [...e.steps, ...e.notes, ...e.events, ...(e.resolution ? [e.resolution] : [])].every(
-        (part) => part.workOrderId === e.workOrder.id,
-      ),
-    { error: "Every step, note, event and resolution belongs to its work order" },
-  )
-  .refine((e) => (e.resolution !== null) === (e.workOrder.status === "Resolved"), {
-    error: "A work order has a resolution exactly when it is Resolved",
-    path: ["resolution"],
-  });
-
-export const AnomalyLabelSchema = z.object({
-  anomalyId: z.string().min(1),
-  label: z.string().regex(ANOMALY_LABEL_PATTERN),
-});
-
-/** Every seed file (path under data/) and the schema it must pass (GI-04). */
-export const SEED_FILE_SCHEMAS = {
-  "portfolio.json": PortfolioSchema,
-  "complexes.json": z.array(ComplexSchema),
-  "meters.json": z.array(MeterSchema),
-  "teams.json": z.array(TeamSchema),
-  "work-orders.json": z.array(SeedWorkOrderSchema),
-  "anomaly-labels.json": z.array(AnomalyLabelSchema),
-  "readings/bsi-johor.json": z.array(ReadingSchema),
-  "readings/ksab.json": z.array(ReadingSchema),
-  "readings/bkh.json": z.array(ReadingSchema),
-} as const;
-export type SeedFile = keyof typeof SEED_FILE_SCHEMAS;
+// The schemas live in src/data/seed-schemas.ts, shared with the loader (GI-11).
+export { AnomalyLabelSchema, SEED_FILE_SCHEMAS, SeedWorkOrderSchema, type SeedFile };
 
 // ------------------------------------------------------------------- the seed
 
@@ -696,7 +648,7 @@ export interface Seed {
   /** Readings per complex id, by meter then time. */
   readings: Record<string, Reading[]>;
   workOrders: SeedWorkOrder[];
-  anomalyLabels: z.infer<typeof AnomalyLabelSchema>[];
+  anomalyLabels: AnomalyLabelEntry[];
 }
 
 /** Builds the whole seed in memory. Pure and deterministic. */
