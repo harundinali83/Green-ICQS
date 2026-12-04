@@ -16,7 +16,7 @@
     "db:check": "drizzle-kit check",
     "test:db": "vitest run --config vitest.db.config.mts",
     "db:seed": "tsx scripts/load-seed.ts",
-    "vercel-build": "npm run db:migrate && npm run db:seed -- --if-empty && next build",
+    "vercel-build": "npm run db:migrate && npm run db:seed -- --if-changed && next build",
     "seed:generate": "tsx scripts/generate-seed.ts"
   },
   "dependencies": {

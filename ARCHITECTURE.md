@@ -453,17 +453,19 @@ The JSON in `data/` is the versioned source; Postgres is where the app reads it.
 
 - `npm run db:seed` (`scripts/load-seed.ts`) validates every seed file with its `zod` schema, then upserts the portfolio, complexes, meters, readings, teams and the seeded work orders in **one transaction**. A file that fails validation stops the load and writes nothing. Running it twice leaves the same rows.
 - The zod schemas of the seed files live in `src/data/seed-schemas.ts`, shared by the generator and the loader. The load itself is `loadSeed()` in `src/db/seed.ts`; it upserts on each table's key, leaves work orders created in the app alone, and moves the work-order number sequence past the seeded numbers (next order WO-031).
-- Every deploy runs `db:seed -- --if-empty` after its migrations (`npm run vercel-build`), so a new, empty branch is seeded automatically and a branch that already holds data (production `main`, or a preview copied from it) is left alone. On production, `db:seed` refuses to run without `--if-empty` or `--force`.
+- Each load also stores a SHA-256 fingerprint of the seed files in `seed_state` (GI-31). The fingerprint hashes the parsed JSON of every file in `SEED_FILES`, so formatting and line endings do not change it.
+- Every deploy runs `db:seed -- --if-changed` after its migrations (`npm run vercel-build`). A new, empty branch is seeded automatically. A branch that already holds data (production `main`, or a preview copied from it) is reloaded only when the deploy's `data/` files differ from its stored fingerprint, or it has none (a branch seeded before GI-31), and is otherwise left alone. A reload upserts the seeded rows, so a seeded work order changed during a demo returns to its seeded state on that deploy; work orders created in the app are never touched. On production, `db:seed` refuses to run without `--if-empty`, `--if-changed` or `--force`.
 - `resetDemo()` in `src/db/reset.ts` deletes all work-order data (steps, notes, events and resolutions cascade) and reloads the seeded work orders in one transaction. The reference data cannot be changed in the app, so it stays as loaded. The **Reset demo** button calls it before each presentation. On production it runs only when `ALLOW_DEMO_RESET=true`.
 
 ### 8.3 Tables (GI-03)
 
-The Drizzle schema in `src/db/schema.ts` defines ten tables. `npm run db:generate` writes SQL migrations to `drizzle/`, and `npm run db:migrate` applies them. Each Vercel deploy runs `npm run vercel-build` (`db:migrate`, then `db:seed -- --if-empty`, then `next build`), so previews migrate their own Neon branch and production migrates `main`; a failed migration fails the build and nothing is deployed.
+The Drizzle schema in `src/db/schema.ts` defines ten tables for the copilot, plus `seed_state` for the seed loader. `npm run db:generate` writes SQL migrations to `drizzle/`, and `npm run db:migrate` applies them. Each Vercel deploy runs `npm run vercel-build` (`db:migrate`, then `db:seed -- --if-changed`, then `next build`), so previews migrate their own Neon branch and production migrates `main`; a failed migration fails the build and nothing is deployed.
 
 | Group | Tables |
 |---|---|
 | Reference data | `portfolio`, `complexes`, `meters`, `readings`, `teams` |
 | Work orders | `work_orders`, `work_order_resolutions`, `work_order_steps`, `work_order_notes`, `work_order_events` |
+| Seed bookkeeping | `seed_state`: one row with the fingerprint of the seed last loaded (GI-31) |
 
 - Foreign keys are enforced (`on delete restrict` for reference data; a work order's steps, notes, events and resolution are deleted with it), and only one active (Open or InProgress) work order is allowed per `anomaly_id`, through a partial unique index.
 - `work_orders.number` is an identity column. The seed loader (GI-11) inserts the seeded numbers and moves the sequence past them.

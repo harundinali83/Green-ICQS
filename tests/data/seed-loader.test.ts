@@ -7,10 +7,14 @@ import {
   loadSeed,
   parseSeed,
   parseSeedWorkOrders,
+  planSeed,
+  runSeed,
+  seedFingerprint,
   seedRefusal,
   SeedValidationError,
   type RawSeedFiles,
 } from "@/db/seed";
+import { SEED_FILES } from "@/data/seed-schemas";
 
 // GI-11 without a database: validation, guards and flags. The writes
 // themselves run against a Neon branch in tests/integration/seed.test.ts.
@@ -85,11 +89,13 @@ describe("guards", () => {
   const prod = { VERCEL_ENV: "production" };
 
   it("refuses a plain db:seed on production", () => {
-    expect(seedRefusal(prod, { force: false, ifEmpty: false })).toMatch(/Refusing/);
-    expect(seedRefusal(prod, { force: false, ifEmpty: true })).toBeNull();
-    expect(seedRefusal(prod, { force: true, ifEmpty: false })).toBeNull();
-    expect(seedRefusal({ VERCEL_ENV: "preview" }, { force: false, ifEmpty: false })).toBeNull();
-    expect(seedRefusal({}, { force: false, ifEmpty: false })).toBeNull();
+    const plain = { force: false, ifEmpty: false, ifChanged: false };
+    expect(seedRefusal(prod, plain)).toMatch(/Refusing/);
+    expect(seedRefusal(prod, { ...plain, ifEmpty: true })).toBeNull();
+    expect(seedRefusal(prod, { ...plain, ifChanged: true })).toBeNull();
+    expect(seedRefusal(prod, { ...plain, force: true })).toBeNull();
+    expect(seedRefusal({ VERCEL_ENV: "preview" }, plain)).toBeNull();
+    expect(seedRefusal({}, plain)).toBeNull();
   });
 
   it("allows Reset demo on production only with ALLOW_DEMO_RESET=true", () => {
@@ -108,10 +114,89 @@ describe("guards", () => {
 });
 
 describe("db:seed flags", () => {
-  it("parses --if-empty and --force and rejects anything else", () => {
-    expect(parseArgs([])).toEqual({ force: false, ifEmpty: false });
-    expect(parseArgs(["--if-empty"])).toEqual({ force: false, ifEmpty: true });
-    expect(parseArgs(["--force", "--if-empty"])).toEqual({ force: true, ifEmpty: true });
+  it("parses --if-empty, --if-changed and --force and rejects anything else", () => {
+    expect(parseArgs([])).toEqual({ force: false, ifEmpty: false, ifChanged: false });
+    expect(parseArgs(["--if-empty"])).toEqual({ force: false, ifEmpty: true, ifChanged: false });
+    expect(parseArgs(["--if-changed"])).toEqual({ force: false, ifEmpty: false, ifChanged: true });
+    expect(parseArgs(["--force", "--if-empty"])).toEqual({ force: true, ifEmpty: true, ifChanged: false });
     expect(() => parseArgs(["--prod"])).toThrow(/Unknown option/);
+  });
+
+  it("rejects --if-empty and --if-changed together", () => {
+    expect(() => parseArgs(["--if-empty", "--if-changed"])).toThrow(/not both/);
+  });
+});
+
+describe("seedFingerprint (GI-31)", () => {
+  it("is the same for the same seed files", () => {
+    expect(seedFingerprint(raw())).toBe(seedFingerprint(raw()));
+    expect(seedFingerprint(raw())).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("does not depend on formatting, only on the parsed values", () => {
+    const reparsed = JSON.parse(JSON.stringify(raw(), null, 2)) as RawSeedFiles;
+    expect(seedFingerprint(reparsed)).toBe(seedFingerprint(raw()));
+  });
+
+  it("changes when any seed file changes", () => {
+    const base = seedFingerprint(raw());
+    for (const file of SEED_FILES) {
+      const files = raw();
+      const changed = structuredClone(files[file]) as unknown[] | Record<string, unknown>;
+      if (Array.isArray(changed)) changed.pop();
+      else changed.changedByTest = true;
+      expect(seedFingerprint({ ...files, [file]: changed }), file).not.toBe(base);
+    }
+  });
+
+  it("changes when a value inside a work order changes", () => {
+    const files = raw();
+    const orders = structuredClone(files["work-orders.json"]) as { resolution: { savedRM: number } | null }[];
+    const resolved = orders.find((o) => o.resolution)!;
+    resolved.resolution!.savedRM += 1;
+    expect(seedFingerprint({ ...files, "work-orders.json": orders })).not.toBe(seedFingerprint(files));
+  });
+});
+
+describe("planSeed (GI-31)", () => {
+  const none = { force: false, ifEmpty: false, ifChanged: false };
+  const ifEmpty = { ...none, ifEmpty: true };
+  const ifChanged = { ...none, ifChanged: true };
+  const empty = { seeded: false, storedFingerprint: null };
+  const current = { seeded: true, storedFingerprint: "abc" };
+  const stale = { seeded: true, storedFingerprint: "old" };
+  const beforeGi31 = { seeded: true, storedFingerprint: null };
+
+  it("always loads with no flag", () => {
+    expect(planSeed(none, current, "abc")).toEqual({ load: true, reason: "requested" });
+  });
+
+  it("--if-empty loads only into an empty branch", () => {
+    expect(planSeed(ifEmpty, empty, "abc")).toEqual({ load: true, reason: "empty" });
+    expect(planSeed(ifEmpty, stale, "abc")).toEqual({ load: false, reason: "not-empty" });
+  });
+
+  it("--if-changed loads an empty branch with the full seed", () => {
+    expect(planSeed(ifChanged, empty, "abc")).toEqual({ load: true, reason: "empty" });
+  });
+
+  it("--if-changed skips a branch whose fingerprint matches data/", () => {
+    expect(planSeed(ifChanged, current, "abc")).toEqual({ load: false, reason: "unchanged" });
+  });
+
+  it("--if-changed reloads when the fingerprint differs or was never stored", () => {
+    expect(planSeed(ifChanged, stale, "abc")).toEqual({ load: true, reason: "changed" });
+    expect(planSeed(ifChanged, beforeGi31, "abc")).toEqual({ load: true, reason: "changed" });
+  });
+});
+
+describe("runSeed (GI-31)", () => {
+  it("validates before touching the database when it would load", async () => {
+    const { db, touched } = untouchableDb();
+    const broken: RawSeedFiles = { ...raw(), "teams.json": [{}] };
+    await expect(runSeed(db, broken, { force: false, ifEmpty: false, ifChanged: false })).rejects.toBeInstanceOf(
+      SeedValidationError,
+    );
+    expect(touched()).toBe(false);
   });
 });

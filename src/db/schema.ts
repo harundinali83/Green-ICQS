@@ -26,7 +26,8 @@ import {
   WorkOrderStatusSchema,
 } from "../domain/enums"; // relative, so drizzle-kit resolves it without tsconfig paths
 
-// The ten tables of the copilot (ARCHITECTURE.md section 8.3, ticket GI-03).
+// The ten tables of the copilot (ARCHITECTURE.md section 8.3, ticket GI-03),
+// plus `seed_state`, which records the seed last loaded (GI-31).
 // Property names match the zod types in src/domain/types.ts; the column names
 // are snake_case. `npm run db:generate` turns changes here into a SQL
 // migration in drizzle/, and `npm run db:migrate` applies it.
@@ -264,4 +265,22 @@ export const workOrderEvents = pgTable(
     at: timestamptz("at").notNull().defaultNow(),
   },
   (t) => [index("work_order_events_work_order_id_idx").on(t.workOrderId)],
+);
+
+// ------------------------------------------------------------- seed bookkeeping
+
+/**
+ * The fingerprint of the seed files last loaded into this branch (GI-31). One
+ * row, written by `loadSeed()` in the same transaction as the load, so
+ * `db:seed -- --if-changed` can tell whether data/ has changed since.
+ */
+export const seedState = pgTable(
+  "seed_state",
+  {
+    // Fixed at 1 so the table can only ever hold one row.
+    id: integer("id").primaryKey().default(1),
+    fingerprint: text("fingerprint").notNull(),
+    loadedAt: timestamptz("loaded_at").notNull().defaultNow(),
+  },
+  (t) => [check("seed_state_single_row", sql`${t.id} = 1`)],
 );
