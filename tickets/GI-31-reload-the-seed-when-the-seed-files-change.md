@@ -19,12 +19,12 @@
 
 **Acceptance criteria**
 
-- [ ] On a branch seeded with the current files, `npm run db:seed -- --if-changed` loads nothing and says so.
-- [ ] After a seed file changes, `--if-changed` reloads it and stores the new fingerprint.
-- [ ] On an empty branch, `--if-changed` loads the full seed (same counts as GI-11).
-- [ ] Work orders created in the app survive an `--if-changed` reload.
-- [ ] Production still refuses `db:seed` without `--if-empty`, `--if-changed` or `--force`.
-- [ ] Vitest covers the fingerprint (stable for the same files, different when any file changes) and the `--if-changed` decision; the `db` CI job covers the reload against a Neon branch.
+- [x] On a branch seeded with the current files, `npm run db:seed -- --if-changed` loads nothing and says so.
+- [x] After a seed file changes, `--if-changed` reloads it and stores the new fingerprint.
+- [x] On an empty branch, `--if-changed` loads the full seed (same counts as GI-11).
+- [x] Work orders created in the app survive an `--if-changed` reload.
+- [x] Production still refuses `db:seed` without `--if-empty`, `--if-changed` or `--force`.
+- [x] Vitest covers the fingerprint (stable for the same files, different when any file changes) and the `--if-changed` decision; the `db` CI job covers the reload against a Neon branch.
 
 ---
 Definition of done: `tsc --noEmit`, ESLint, Vitest and `next build` pass in CI and the PR is reviewed.
