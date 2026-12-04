@@ -82,7 +82,7 @@ function workOrderFor(complexId: string, meterId: string, anomalyId = "ahu-overc
 }
 
 describe("migrations", () => {
-  it("created all ten tables", async () => {
+  it("created all ten tables and seed_state (GI-31)", async () => {
     const { rows } = await pool.query<{ table_name: string }>(
       "select table_name from information_schema.tables where table_schema = 'public' order by 1",
     );
@@ -91,6 +91,7 @@ describe("migrations", () => {
       "meters",
       "portfolio",
       "readings",
+      "seed_state",
       "teams",
       "work_order_events",
       "work_order_notes",

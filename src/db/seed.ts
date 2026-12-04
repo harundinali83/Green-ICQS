@@ -1,4 +1,5 @@
-import { getTableColumns, sql, type SQL } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import {
   SEED_FILE_SCHEMAS,
@@ -14,6 +15,7 @@ import {
   meters,
   portfolio,
   readings,
+  seedState,
   teams,
   workOrderEvents,
   workOrderNotes,
@@ -29,6 +31,9 @@ import {
 // transaction and are upserts on each table's key, so loading twice leaves the
 // same rows. Work orders created in the app are left alone; `resetDemo()`
 // (src/db/reset.ts) is what removes them.
+//
+// Each load also stores a fingerprint of the seed files in `seed_state`
+// (GI-31), so a deploy can reload the seed when data/ has changed since.
 //
 // Relative imports, so `tsx scripts/load-seed.ts` runs without tsconfig paths.
 
@@ -245,15 +250,42 @@ export interface SeedCounts {
 }
 
 /**
- * Validates every seed file, then writes the whole seed in one transaction.
- * A validation error is thrown before the database is touched.
+ * SHA-256 of every seed file, in `SEED_FILES` order (GI-31). It hashes the
+ * parsed JSON, not the bytes on disk, so line endings and formatting do not
+ * change it; any changed value, key or file does.
+ */
+export function seedFingerprint(raw: RawSeedFiles): string {
+  const hash = createHash("sha256");
+  for (const file of SEED_FILES) {
+    hash.update(file);
+    hash.update("\0");
+    hash.update(JSON.stringify(raw[file]) ?? "undefined");
+    hash.update("\n");
+  }
+  return hash.digest("hex");
+}
+
+/** Records the fingerprint of the seed just loaded (the single seed_state row). */
+async function writeSeedState(tx: DbExecutor, fingerprint: string): Promise<void> {
+  await tx
+    .insert(seedState)
+    .values({ id: 1, fingerprint })
+    .onConflictDoUpdate({ target: seedState.id, set: { fingerprint, loadedAt: sql`now()` } });
+}
+
+/**
+ * Validates every seed file, then writes the whole seed, and its fingerprint,
+ * in one transaction. A validation error is thrown before the database is
+ * touched.
  */
 export async function loadSeed(db: Db, raw: RawSeedFiles): Promise<SeedCounts> {
   const seed = parseSeed(raw);
+  const fingerprint = seedFingerprint(raw);
   await db.transaction(async (tx) => {
     await writeReferenceData(tx, seed);
     await writeWorkOrders(tx, seed.workOrders);
     await moveWorkOrderSequence(tx, lastSeededNumber(seed.workOrders));
+    await writeSeedState(tx, fingerprint);
   });
   return {
     complexes: seed.complexes.length,
@@ -270,6 +302,64 @@ export async function isSeeded(db: Db): Promise<boolean> {
   return rows.length > 0;
 }
 
+/** The fingerprint of the seed last loaded, or null if none was recorded. */
+export async function storedSeedFingerprint(db: Db): Promise<string | null> {
+  const rows = await db
+    .select({ fingerprint: seedState.fingerprint })
+    .from(seedState)
+    .where(eq(seedState.id, 1));
+  return rows[0]?.fingerprint ?? null;
+}
+
+// ------------------------------------------------------------------- planning
+
+/** What `db:seed` will do, and why. */
+export type SeedPlan =
+  | { load: true; reason: "requested" | "empty" | "changed" }
+  | { load: false; reason: "not-empty" | "unchanged" };
+
+/** The branch as `db:seed` finds it. */
+export interface SeedBranchState {
+  /** The branch already holds reference data. */
+  seeded: boolean;
+  /** The fingerprint stored by the last load; null before GI-31 or on an empty branch. */
+  storedFingerprint: string | null;
+}
+
+/**
+ * Whether `db:seed` loads. With no flag it always loads. `--if-empty` loads
+ * only into an empty branch. `--if-changed` (GI-31) also loads when the seed
+ * files differ from the last load, including a branch seeded before GI-31,
+ * which has no fingerprint yet.
+ */
+export function planSeed(options: SeedOptions, state: SeedBranchState, fingerprint: string): SeedPlan {
+  if (!options.ifEmpty && !options.ifChanged) return { load: true, reason: "requested" };
+  if (!state.seeded) return { load: true, reason: "empty" };
+  if (options.ifEmpty) return { load: false, reason: "not-empty" };
+  return state.storedFingerprint === fingerprint
+    ? { load: false, reason: "unchanged" }
+    : { load: true, reason: "changed" };
+}
+
+export interface SeedRun {
+  plan: SeedPlan;
+  /** What was loaded; null when the plan was to skip. */
+  counts: SeedCounts | null;
+}
+
+/** Plans the load from the branch's state, then loads if the plan says so. */
+export async function runSeed(db: Db, raw: RawSeedFiles, options: SeedOptions): Promise<SeedRun> {
+  const needsState = options.ifEmpty || options.ifChanged;
+  const state: SeedBranchState = needsState
+    ? {
+        seeded: await isSeeded(db),
+        storedFingerprint: options.ifChanged ? await storedSeedFingerprint(db) : null,
+      }
+    : { seeded: false, storedFingerprint: null };
+  const plan = planSeed(options, state, seedFingerprint(raw));
+  return { plan, counts: plan.load ? await loadSeed(db, raw) : null };
+}
+
 // ------------------------------------------------------------------- guards
 
 export interface SeedOptions {
@@ -277,19 +367,25 @@ export interface SeedOptions {
   force: boolean;
   /** Load only when the branch has no reference data yet. */
   ifEmpty: boolean;
+  /** Load when the branch is empty or its seed fingerprint differs from data/ (GI-31). */
+  ifChanged: boolean;
 }
 
 /**
  * Why `npm run db:seed` must not run here, or null when it may. On production
- * it runs only with `--if-empty` (the first deploy seeds an empty `main`) or
- * `--force`, so a deploy never overwrites the live demo state.
+ * it runs only with `--if-empty`, `--if-changed` (what each deploy uses: it
+ * reloads only when data/ has changed) or `--force`, so a deploy never
+ * reloads the live demo state for nothing.
  */
 export function seedRefusal(
   env: Record<string, string | undefined>,
   options: SeedOptions,
 ): string | null {
-  if (env.VERCEL_ENV === "production" && !options.force && !options.ifEmpty) {
-    return "Refusing to seed production. Use --if-empty to seed only an empty database, or --force.";
+  if (env.VERCEL_ENV === "production" && !options.force && !options.ifEmpty && !options.ifChanged) {
+    return (
+      "Refusing to seed production. Use --if-empty to seed only an empty database, " +
+      "--if-changed to reload only when data/ has changed, or --force."
+    );
   }
   return null;
 }

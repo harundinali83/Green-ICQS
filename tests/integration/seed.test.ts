@@ -6,7 +6,16 @@ import { readSeedFiles } from "../../scripts/load-seed";
 import { readDatabaseUrl } from "@/db/client";
 import { resetDemo } from "@/db/reset";
 import * as schema from "@/db/schema";
-import { isSeeded, loadSeed, parseSeed, SeedValidationError, type RawSeedFiles } from "@/db/seed";
+import {
+  isSeeded,
+  loadSeed,
+  parseSeed,
+  runSeed,
+  seedFingerprint,
+  SeedValidationError,
+  storedSeedFingerprint,
+  type RawSeedFiles,
+} from "@/db/seed";
 
 // GI-11 against a real, migrated Neon branch: a throwaway branch in CI, or the
 // `dev` branch locally (`npm run test:db`). Unlike constraints.test.ts these
@@ -107,6 +116,77 @@ describe("db:seed", () => {
     await expect(loadSeed(db, broken)).rejects.toBeInstanceOf(SeedValidationError);
     expect(await rowCounts()).toEqual(before);
   });
+});
+
+describe("db:seed --if-changed (GI-31)", () => {
+  const ifChanged = { force: false, ifEmpty: false, ifChanged: true };
+
+  /** data/ with one team renamed: a seed change a deploy should reload. */
+  function changedFiles(): RawSeedFiles {
+    const teams = structuredClone(files["teams.json"]) as { name: string }[];
+    teams[0].name = `${teams[0].name} (GI-31 test)`;
+    return { ...files, "teams.json": teams };
+  }
+
+  async function teamName(): Promise<string> {
+    const [row] = await db
+      .select({ name: schema.teams.name })
+      .from(schema.teams)
+      .where(sql`${schema.teams.id} = ${seed.teams[0].id}`);
+    return row.name;
+  }
+
+  it("stores the fingerprint of the seed it loaded", async () => {
+    expect(await storedSeedFingerprint(db)).toBe(seedFingerprint(files));
+  });
+
+  it("loads nothing when data/ has not changed", async () => {
+    const before = await rowCounts();
+    const run = await runSeed(db, files, ifChanged);
+    expect(run).toEqual({ plan: { load: false, reason: "unchanged" }, counts: null });
+    expect(await rowCounts()).toEqual(before);
+  });
+
+  it(
+    "reloads a changed seed, stores its fingerprint and keeps work orders created in the app",
+    async () => {
+      const [created] = await db
+        .insert(schema.workOrders)
+        .values({
+          anomalyId: "test:gi-31:reload",
+          anomalyLabel: "A-998",
+          complexId: "ksab",
+          meterId: "ksab-water-main",
+          title: "Created during the GI-31 test",
+          severity: "low",
+          raisedByRole: "FacilityManager",
+        })
+        .returning({ id: schema.workOrders.id });
+
+      try {
+        const changed = changedFiles();
+        const run = await runSeed(db, changed, ifChanged);
+        expect(run.plan).toEqual({ load: true, reason: "changed" });
+        expect(run.counts?.workOrders).toBe(5);
+        expect(await teamName()).toMatch(/GI-31 test/);
+        expect(await storedSeedFingerprint(db)).toBe(seedFingerprint(changed));
+
+        const kept = await db
+          .select({ id: schema.workOrders.id })
+          .from(schema.workOrders)
+          .where(sql`${schema.workOrders.id} = ${created.id}`);
+        expect(kept).toHaveLength(1);
+
+        // Back to the real seed files: changed again, so reloaded again.
+        expect((await runSeed(db, files, ifChanged)).plan).toEqual({ load: true, reason: "changed" });
+        expect(await teamName()).toBe(seed.teams[0].name);
+        expect(await storedSeedFingerprint(db)).toBe(seedFingerprint(files));
+      } finally {
+        await db.delete(schema.workOrders).where(sql`${schema.workOrders.id} = ${created.id}`);
+      }
+    },
+    SLOW,
+  );
 });
 
 describe("resetDemo", () => {
