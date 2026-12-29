@@ -49,7 +49,7 @@ while :; do
     echo "::error title=No Vercel preview::\"Vercel\" or \"${CONTEXT}\" did not report success for ${SHA:0:7} within $((TIMEOUT_SECONDS / 60)) minutes (last state: ${state})." >&2
     exit 1
   fi
-  echo "Waiting for ${CONTEXT} on ${SHA:0:7} (${state})…" >&2
+  echo "Waiting for \"Vercel\" or \"${CONTEXT}\" on ${SHA:0:7} (${state})…" >&2
   sleep "$INTERVAL_SECONDS"
 done
 

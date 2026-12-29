@@ -23,7 +23,7 @@
 - [x] The GI-29 hosting decision points to this ticket.
 - [x] `mockup/` is unchanged and ESLint still ignores it.
 - [x] The GitHub homepage link is https://green-icqs.vercel.app.
-- [ ] The `e2e` workflow finds the preview and passes with a single Vercel project.
+- [x] The `e2e` workflow finds the preview and passes with a single Vercel project.
 
 ---
 Definition of done: `tsc --noEmit`, ESLint, Vitest and `next build` pass in CI and the PR is reviewed.
