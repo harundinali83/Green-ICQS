@@ -2,9 +2,10 @@
 # Waits for a pull request's Vercel preview of the app and prints its URL
 # (GI-27, used by .github/workflows/e2e.yml).
 #
-# Vercel reports each deploy on the commit as a status named
-# "Vercel – <project>" (pending → success or failure); it does not create
-# GitHub Deployments in this repository. The preview URL is in the vercel[bot]
+# Vercel reports each deploy on the commit as a status (pending → success or
+# failure) named "Vercel" while one project deploys this repository, and
+# "Vercel – <project>" when several do (GI-32); either is accepted. It does not
+# create GitHub Deployments in this repository. The preview URL is in the vercel[bot]
 # comment on the pull request, whose first line carries base64 JSON with each
 # project's `previewUrl`.
 #
@@ -31,7 +32,7 @@ deadline=$((SECONDS + TIMEOUT_SECONDS))
 # 1. The deploy status of this commit (the newest status comes first).
 while :; do
   latest=$(gh api "repos/${REPO}/commits/${SHA}/statuses?per_page=100" \
-    --jq "[.[] | select(.context == \"${CONTEXT}\")][0] // {} | \"\(.state // \"none\") \(.target_url // \"\")\"")
+    --jq "[.[] | select(.context == \"${CONTEXT}\" or .context == \"Vercel\")][0] // {} | \"\(.state // \"none\") \(.target_url // \"\")\"")
   state=${latest%% *}
   link=${latest#* }
   case "$state" in
@@ -45,7 +46,7 @@ while :; do
       ;;
   esac
   if ((SECONDS >= deadline)); then
-    echo "::error title=No Vercel preview::\"${CONTEXT}\" did not report success for ${SHA:0:7} within $((TIMEOUT_SECONDS / 60)) minutes (last state: ${state})." >&2
+    echo "::error title=No Vercel preview::\"Vercel\" or \"${CONTEXT}\" did not report success for ${SHA:0:7} within $((TIMEOUT_SECONDS / 60)) minutes (last state: ${state})." >&2
     exit 1
   fi
   echo "Waiting for ${CONTEXT} on ${SHA:0:7} (${state})…" >&2
