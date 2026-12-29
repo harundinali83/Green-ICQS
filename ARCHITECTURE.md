@@ -523,7 +523,7 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 ├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
 ├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27)
-├─ mockup/                      # static HTML screen mockups (separate Vercel project)
+├─ mockup/                      # static HTML screen mockups: design reference, not deployed (GI-32)
 ├─ scripts/
 │  ├─ generate-seed.ts
 │  ├─ load-seed.ts

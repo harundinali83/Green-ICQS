@@ -1,6 +1,6 @@
 # Tickets
 
-The 31 MVP tickets, exported from the GitHub issues. The GitHub issue stays the place to track status.
+The 32 MVP tickets, exported from the GitHub issues. The GitHub issue stays the place to track status.
 
 | Ticket | Title | Area | Issue |
 |---|---|---|---|
@@ -35,3 +35,4 @@ The 31 MVP tickets, exported from the GitHub issues. The GitHub issue stays the 
 | [GI-29](GI-29-decisions-to-confirm-before-the-demo.md) | Decisions to confirm before the demo | decisions | [#29](https://github.com/harundinali83/Green-ICQS/issues/29) |
 | [GI-30](GI-30-refresh-architecture-md-after-gi-27.md) | Refresh ARCHITECTURE.md after GI-27 | docs | [#59](https://github.com/harundinali83/Green-ICQS/issues/59) |
 | [GI-31](GI-31-reload-the-seed-when-the-seed-files-change.md) | Reload the seed when the seed files change | database | [#62](https://github.com/harundinali83/Green-ICQS/issues/62) |
+| [GI-32](GI-32-keep-one-vercel-project.md) | Keep one Vercel project | docs | [#65](https://github.com/harundinali83/Green-ICQS/issues/65) |
