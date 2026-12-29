@@ -86,7 +86,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Static mockups deploy as their own Vercel project.
+    // Static mockups: a design reference, not part of the app.
     "mockup/**",
   ]),
 ]);

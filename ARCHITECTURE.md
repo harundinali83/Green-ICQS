@@ -523,7 +523,7 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 ├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
 ├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27)
-├─ mockup/                      # static HTML screen mockups (separate Vercel project)
+├─ mockup/                      # static HTML screen mockups: design reference, not deployed (GI-32)
 ├─ scripts/
 │  ├─ generate-seed.ts
 │  ├─ load-seed.ts
@@ -569,7 +569,7 @@ flowchart LR
   | Workflow | When | What it does |
   |---|---|---|
   | `ci.yml` | Every PR and push to `main` | `ci` job: the quality gates. `db` job: checks the migrations match the schema, applies them to a temporary Neon branch, runs the integration tests there, then deletes the branch |
-  | `e2e.yml` | Every PR from this repository, once its Vercel preview deploys | Waits for the "Vercel – green-icqs" commit status (fails at once if the deploy fails), then runs the Playwright demo test, the axe scan of every page and the phone-width check against the preview URL |
+  | `e2e.yml` | Every PR from this repository, once its Vercel preview deploys | Waits for the "Vercel" commit status (fails at once if the deploy fails), then runs the Playwright demo test, the axe scan of every page and the phone-width check against the preview URL |
   | `cleanup-preview-branches.yml` | A PR closes (merged or not), or run by hand | Deletes the `preview/…` Neon branch the Neon–Vercel integration made for that PR; run by hand, it sweeps every `preview/…` branch whose PR is no longer open. Never touches `main`, `dev` or CI's `ci/run-…` branches |
 
 - **Secrets:** connection strings live only in Vercel Environment Variables (set by the Neon–Vercel integration) and in local `.env.local`. `.env*` is git-ignored, and `.env.example` lists the variable names. GitHub Actions uses:

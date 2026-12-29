@@ -14,7 +14,7 @@
 - [x] Severity bands below critical (above RM 500/day is critical). Blocks GI-07. **Decided: high > RM 200/day, medium > RM 50/day, low otherwise.**
 - [x] Off-hours windows per complex for the lighting rule. Blocks GI-07. **Decided: 22:00–06:00 at every complex (stored per complex).**
 - [x] ORM: Drizzle (proposed) or Prisma. Blocks GI-02. **Decided: Drizzle.**
-- [x] Where the static mockups are hosted once the app takes over the Vercel project. Blocks GI-01. **Decided: own Vercel project (`mockup/` root).**
+- [x] Where the static mockups are hosted once the app takes over the Vercel project. Blocks GI-01. **Decided: own Vercel project (`mockup/` root).** Replaced by GI-32 on 29 Dec 2026: the mockups are no longer deployed.
 - [x] The `DEMO_NOW` date used for the defence. Affects GI-10 and GI-13. **Decided: 2026-12-02T23:59:59+08:00 (the seed ends there).**
 - [x] Baseline window the anomaly rules compare against. Affects GI-10 and GI-13. **Decided: 4 weeks ending 14 days before `DEMO_NOW` (18 Nov 2026, 23:59:59).**
 

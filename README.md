@@ -108,15 +108,15 @@ npm start
 | `scripts/` | Seed generator and other scripts |
 | `tests/` | Vitest tests (`tests/domain`, `tests/data`, `tests/db`); `tests/integration` needs a Neon branch (`npm run test:db`) |
 | `drizzle/` | SQL migrations generated from `src/db/schema.ts` |
-| `mockup/` | Static HTML screen mockups, deployed as a separate Vercel project |
+| `mockup/` | Static HTML screen mockups: the design reference for frontend tickets, not deployed (GI-32) |
 
 ## CI and deployment
 
 - `.github/workflows/ci.yml` runs install, type check, lint, test and build on every pull request and on `main`. Its `db` job checks that `drizzle/` matches the schema, then (once the `NEON_API_KEY` secret is set) applies the migrations twice to a throwaway Neon branch, runs `npm run test:db` there, and deletes the branch.
-- `.github/workflows/e2e.yml` (GI-27) runs on every pull request from this repository. It waits for Vercel's "Vercel – green-icqs" status on the PR's head commit (failing at once, with the Vercel link, if the deploy fails, or after 20 minutes if Vercel never reports), reads the preview URL from the vercel[bot] comment, then runs `npm run test:e2e` against it. The Playwright report is uploaded as an artifact. Only one run per pull request at a time, because the demo test resets the preview's data. It is not a required check yet.
+- `.github/workflows/e2e.yml` (GI-27) runs on every pull request from this repository. It waits for Vercel's status ("Vercel", or "Vercel – green-icqs" if the repository ever has several Vercel projects) on the PR's head commit (failing at once, with the Vercel link, if the deploy fails, or after 20 minutes if Vercel never reports), reads the preview URL from the vercel[bot] comment, then runs `npm run test:e2e` against it. The Playwright report is uploaded as an artifact. Only one run per pull request at a time, because the demo test resets the preview's data. It is not a required check yet.
   - It needs the secret `VERCEL_AUTOMATION_BYPASS_SECRET` to get past Vercel's preview protection: create it in Vercel (Project Settings → Deployment Protection → Protection Bypass for Automation), then add the same value with `gh secret set VERCEL_AUTOMATION_BYPASS_SECRET --repo harundinali83/Green-ICQS`. Without it the job fails and says so.
 - Vercel runs `npm run vercel-build` for every deploy, which applies migrations to that deploy's Neon branch before building.
 - `.github/workflows/cleanup-preview-branches.yml` deletes a pull request's Neon preview branch (`preview/<git branch>`) when the pull request is closed, so the project stays under Neon's branch limit. Run it by hand (Actions → cleanup-preview-branches → Run workflow) to delete every `preview/…` branch whose pull request is no longer open. It uses the same `NEON_API_KEY` and `NEON_PROJECT_ID` secrets and does nothing without them.
 - `main` is protected: changes go through a pull request, and `ci` must pass.
 - Vercel deploys the Next.js app from the repository root, with a preview URL for every pull request.
-- The mockups deploy from a second Vercel project whose root directory is `mockup/`. The app build does not read `mockup/vercel.json`.
+- `green-icqs` is the only Vercel project (GI-32). The mockups in `mockup/` are not deployed; open the HTML files in a browser. The app build does not read `mockup/vercel.json`.
