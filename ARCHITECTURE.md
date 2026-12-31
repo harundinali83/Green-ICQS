@@ -392,7 +392,7 @@ avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
 
 ### 6.4 Monthly electricity and carbon (`energy.ts`, GI-33)
 
-`data/monthly-electricity.json` holds 12 months of kWh for 2026: the three pilot complexes and all 19 together. It is a demo baseline built from the ICQS electricity report; `data/README.md` says how each month was set. It has no database table: nobody edits it in the app, and Reset demo leaves it alone. `src/server/energy.ts` parses it with zod, and `energy.ts` computes `kgCO2e = kWh × gridEmissionFactorKgPerKWh`.
+`data/monthly-electricity.json` holds 12 months of kWh for 2026: the pilot site, Bangunan Sultan Iskandar, and all 19 complexes together. It is a demo baseline built from the ICQS electricity report; `data/README.md` says how each month was set. It has no database table: nobody edits it in the app, and Reset demo leaves it alone. `src/server/energy.ts` parses it with zod, and `energy.ts` computes `kgCO2e = kWh × gridEmissionFactorKgPerKWh`.
 
 The figures appear on `/energy` and in two cards on the overview. Headline figures and sections carry a **Demo baseline**, **Reported** or **Synthetic** badge (`DataSourceBadges`).
 
@@ -409,7 +409,7 @@ The figures appear on `/energy` and in two cards on the overview. Headline figur
 | `/anomalies/[id]` | Facility Manager | Anomaly detail: observed vs expected, likely cause, "Create work order" button | Detect, Act |
 | `/work-orders` | Maintenance Lead | Filterable list (status, complex, severity) | Act |
 | `/work-orders/[id]` | Maintenance Lead | Recommended steps, status transitions, notes | Act |
-| `/energy` | All | Monthly kWh and tCO₂e of the pilot complexes by month, carbon calculator (section 6.4) | Monitor, Track & Report |
+| `/energy` | All | Monthly kWh and tCO₂e of Bangunan Sultan Iskandar, carbon calculator (section 6.4) | Monitor, Track & Report |
 | `/report` | Policy Reviewer | Aggregate RM / kWh / m³ / CO₂ savings, assumptions, EECA 2024 / RMK-13 / WST 2040 alignment notes | Track & Report |
 
 - Pages are **Server Components** that call services directly.

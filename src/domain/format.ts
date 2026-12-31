@@ -82,7 +82,7 @@ export function formatKwh(value: number | null | undefined): string {
   return isNumber(value) ? `${formatNumber(value)} kWh` : MISSING;
 }
 
-/** 44_911_512 → "44.91 GWh", for headline figures. */
+/** 30_627_640 → "30.63 GWh", for headline figures. */
 export function formatGwh(kWh: number | null | undefined): string {
   return isNumber(kWh) ? `${formatNumber(kWh / 1_000_000, 2)} GWh` : MISSING;
 }

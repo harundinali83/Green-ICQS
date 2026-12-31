@@ -119,20 +119,20 @@ function LatestAnomalies({ anomalies, openTotal }: { anomalies: readonly Anomaly
   );
 }
 
-/** The year's electricity and emissions; the full page is /energy (GI-33). */
+/** The pilot site's electricity and emissions for the year; the full page is /energy (GI-33). */
 function EnergyCards({ energy }: { energy: EnergyOverview }) {
   const { pilot, portfolio, year } = energy;
   return (
     <section aria-label="Electricity and carbon" className="flex flex-col gap-3">
       <KpiGrid>
         <KpiCard
-          label={`Energy consumption, ${year} (pilot)`}
+          label={`Energy consumption, ${year} (${pilot.shortName})`}
           value={formatGwh(pilot.kWh)}
           detail={`${formatShare(pilot.shareOfPortfolio)} of all ${formatNumber(portfolio.complexCount)} ICQS complexes`}
           sources={["baseline"]}
         />
         <KpiCard
-          label={`Emissions from electricity, ${year} (pilot)`}
+          label={`Emissions from electricity, ${year} (${pilot.shortName})`}
           value={`${formatNumber(pilot.tCO2e)} tCO₂e`}
           detail={<Link href="/energy">See energy and carbon by month</Link>}
           sources={["baseline"]}

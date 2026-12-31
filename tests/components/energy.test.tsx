@@ -16,30 +16,30 @@ const text = (el: Element) => el.textContent?.replace(/\s+/g, " ").trim() ?? "";
 const resultFor = (label: string) => screen.getByText(label).parentElement?.querySelector("dd")?.textContent;
 
 describe("EnergyScreen", () => {
-  it("shows each complex and both totals", () => {
+  it("compares the pilot site with all 19 complexes and names no other one", () => {
     render(<EnergyScreen energy={energy} />);
-    const table = screen.getByRole("table", { name: "Energy consumption and emissions by complex" });
+    const table = screen.getByRole("table", { name: "Energy consumption and emissions compared with all ICQS complexes" });
     const rows = within(table).getAllByRole("row").slice(1).map(text);
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(2);
     expect(rows[0]).toBe("Bangunan Sultan Iskandar30,627,64022,633.858.9%");
-    expect(rows[3]).toContain("33,189.6");
-    expect(rows[4]).toContain("52,017,089");
+    expect(rows[1]).toBe("All 19 ICQS complexes52,017,08938,440.6100.0%");
+    expect(document.body.textContent).not.toMatch(/KSAB|BKH|Abu Bakar|Kayu Hitam/);
   });
 
-  it("labels the headline figures and monthly totals as pilot figures", () => {
+  it("shows the pilot site's yearly figures", () => {
     render(<EnergyScreen energy={energy} />);
-    expect(screen.getByText("Energy consumption, 2026 (pilot)")).toBeTruthy();
-    expect(screen.getByText("Emissions, 2026 (pilot)")).toBeTruthy();
-    expect(screen.getByRole("columnheader", { name: "Pilot total" })).toBeTruthy();
+    expect(screen.getByText(/^Monthly energy consumption of Bangunan Sultan Iskandar, 2026/)).toBeTruthy();
+    expect(screen.getByText("30.63 GWh")).toBeTruthy();
+    expect(screen.getByText("22,634 tCO₂e")).toBeTruthy();
   });
 
   it("lists 12 months of consumption", () => {
     render(<EnergyScreen energy={energy} />);
-    const table = screen.getByRole("table", { name: "Monthly energy consumption and emissions by complex" });
+    const table = screen.getByRole("table", { name: "Monthly energy consumption and emissions" });
     const rows = within(table).getAllByRole("row").slice(1).map(text);
     expect(rows).toHaveLength(12);
-    expect(rows[0]).toMatch(/^Jan2,522,697 kWh/);
-    expect(rows[11]).toMatch(/^Dec2,584,515 kWh/);
+    expect(rows[0]).toMatch(/^Jan2,522,6971,864.3$/);
+    expect(rows[11]).toMatch(/^Dec2,584,5151,910.0$/);
   });
 });
 
@@ -94,8 +94,9 @@ describe("overview energy cards", () => {
     } as unknown as Overview;
     render(<PortfolioOverview overview={overview} energy={energy} />);
     const cards = within(screen.getByRole("region", { name: "Electricity and carbon" }));
-    expect(cards.getByText("44.91 GWh")).toBeTruthy();
-    expect(cards.getByText("33,190 tCO₂e")).toBeTruthy();
+    expect(cards.getByText("30.63 GWh")).toBeTruthy();
+    expect(cards.getByText("22,634 tCO₂e")).toBeTruthy();
+    expect(cards.getByText("Energy consumption, 2026 (BSI Johor)")).toBeTruthy();
     expect(cards.getAllByText("Demo baseline")).toHaveLength(2);
     expect(cards.getByRole("link").getAttribute("href")).toBe("/energy");
   });

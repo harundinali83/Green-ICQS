@@ -15,17 +15,14 @@ const YearSchema = z.array(z.number().nonnegative()).length(MONTHS_PER_YEAR);
 export const MonthlyElectricitySchema = z
   .object({
     year: z.int(),
-    complexes: z.array(z.object({ complexId: z.string().min(1), monthlyKWh: YearSchema })).min(1),
-    /** Every ICQS complex together, the pilot ones included. */
+    /** The pilot site. */
+    pilot: z.object({ complexId: z.string().min(1), monthlyKWh: YearSchema }),
+    /** Every ICQS complex together, the pilot site included. */
     portfolio: z.object({ complexCount: z.int().positive(), monthlyKWh: YearSchema }),
   })
-  .refine((e) => new Set(e.complexes.map((c) => c.complexId)).size === e.complexes.length, {
-    error: "Each complex is listed once",
-  })
-  .refine(
-    (e) => e.portfolio.monthlyKWh.every((total, i) => e.complexes.reduce((s, c) => s + c.monthlyKWh[i], 0) <= total),
-    { error: "The complexes cannot use more than the portfolio in any month" },
-  );
+  .refine((e) => e.portfolio.monthlyKWh.every((total, i) => e.pilot.monthlyKWh[i] <= total), {
+    error: "The pilot site cannot use more than the portfolio in any month",
+  });
 export type MonthlyElectricity = z.infer<typeof MonthlyElectricitySchema>;
 
 /** An amount of electricity and the emissions it causes. */
@@ -34,27 +31,24 @@ export interface EnergyCarbon {
   tCO2e: number;
 }
 
-export interface ComplexEnergy extends EnergyCarbon {
+export interface PilotEnergy extends EnergyCarbon {
   id: string;
   name: string;
   shortName: string;
-  /** The complex's year ÷ the portfolio's year, 0–1. */
+  /** The pilot site's year ÷ the portfolio's year, 0–1. */
   shareOfPortfolio: number;
 }
 
-export interface EnergyMonth {
+export interface EnergyMonth extends EnergyCarbon {
   /** 0 = January. */
   month: number;
-  /** In the order of `EnergyOverview.complexes`. */
-  complexes: (EnergyCarbon & { id: string })[];
-  total: EnergyCarbon;
 }
 
 export interface EnergyOverview {
   year: number;
-  complexes: ComplexEnergy[];
-  pilot: EnergyCarbon & { shareOfPortfolio: number };
+  pilot: PilotEnergy;
   portfolio: EnergyCarbon & { complexCount: number };
+  /** The pilot site, month by month. */
   months: EnergyMonth[];
 }
 
@@ -69,34 +63,23 @@ export function buildEnergyOverview(
   names: readonly { id: string; name: string; shortName: string }[],
   factors: SavingsFactors = DEMO_FACTORS,
 ): EnergyOverview {
-  const portfolioKWh = sum(electricity.portfolio.monthlyKWh);
+  const { pilot, portfolio, year } = electricity;
+  const named = names.find((n) => n.id === pilot.complexId);
+  if (!named) throw new Error(`The electricity data names an unknown complex: ${pilot.complexId}`);
 
-  const complexes = electricity.complexes.map((c): ComplexEnergy => {
-    const named = names.find((n) => n.id === c.complexId);
-    if (!named) throw new Error(`The electricity data names an unknown complex: ${c.complexId}`);
-    const kWh = sum(c.monthlyKWh);
-    return {
+  const pilotKWh = sum(pilot.monthlyKWh);
+  const portfolioKWh = sum(portfolio.monthlyKWh);
+  return {
+    year,
+    pilot: {
       id: named.id,
       name: named.name,
       shortName: named.shortName,
-      ...toEnergyCarbon(kWh, factors),
-      shareOfPortfolio: kWh / portfolioKWh,
-    };
-  });
-
-  const months = Array.from({ length: MONTHS_PER_YEAR }, (_, month): EnergyMonth => ({
-    month,
-    complexes: electricity.complexes.map((c) => ({ id: c.complexId, ...toEnergyCarbon(c.monthlyKWh[month], factors) })),
-    total: toEnergyCarbon(sum(electricity.complexes.map((c) => c.monthlyKWh[month])), factors),
-  }));
-
-  const pilotKWh = sum(complexes.map((c) => c.kWh));
-  return {
-    year: electricity.year,
-    complexes,
-    pilot: { ...toEnergyCarbon(pilotKWh, factors), shareOfPortfolio: pilotKWh / portfolioKWh },
-    portfolio: { ...toEnergyCarbon(portfolioKWh, factors), complexCount: electricity.portfolio.complexCount },
-    months,
+      ...toEnergyCarbon(pilotKWh, factors),
+      shareOfPortfolio: pilotKWh / portfolioKWh,
+    },
+    portfolio: { ...toEnergyCarbon(portfolioKWh, factors), complexCount: portfolio.complexCount },
+    months: pilot.monthlyKWh.map((kWh, month) => ({ month, ...toEnergyCarbon(kWh, factors) })),
   };
 }
 
