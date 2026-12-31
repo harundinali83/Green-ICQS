@@ -88,7 +88,7 @@ describe("AnomalyDetail helpers", () => {
   });
 
   it("states the grid emission factor", () => {
-    expect(emissionFactorText()).toBe("at 0.74 kgCO₂e/kWh");
+    expect(emissionFactorText()).toBe("at 0.739 kgCO₂e/kWh");
   });
 });
 
@@ -120,7 +120,7 @@ describe("AnomalyDetail screen", () => {
     expect(tiles.getByText(/^RM 8[34]\d\/day$/)).toBeTruthy();
     expect(tiles.getByText("at RM 0.454/kWh")).toBeTruthy();
     expect(tiles.getByText("1.36 tCO₂e/day")).toBeTruthy();
-    expect(tiles.getByText("at 0.74 kgCO₂e/kWh")).toBeTruthy();
+    expect(tiles.getByText("at 0.739 kgCO₂e/kWh")).toBeTruthy();
 
     expect(screen.getByText("ahu-overconsumption")).toBeTruthy();
     expect(screen.getByText("Consumption > baseline × 1.25 for ≥ 6 consecutive hours")).toBeTruthy();

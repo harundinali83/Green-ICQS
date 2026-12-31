@@ -150,12 +150,12 @@ describe("reportQuery", () => {
 // ------------------------------------------------------------- the figures
 
 describe("ReportScreen on the seed with WO-031 resolved", () => {
-  it("shows the mockup's KPIs: RM 39,455, 79,200 kWh ≈ 285 GJ, 660 m³, 58.6 tCO₂e", async () => {
+  it("shows the mockup's KPIs: RM 39,455, 79,200 kWh ≈ 285 GJ, 660 m³, 58.5 tCO₂e", async () => {
     await renderScreen();
     expect(kpi("Cost avoided (est.)")).toMatch(/^Cost avoided \(est\.\)RM 39,455\+RM 25,061 from WO-031 today ?Basis:/);
     expect(kpi("Electricity avoided")).toMatch(/^Electricity avoided79,200 kWh≈ 285 GJ ?Basis:/);
     expect(kpi("Water avoided")).toMatch(/^Water avoided660 m³1 leak repair ?Basis:/);
-    expect(kpi("Emissions avoided")).toMatch(/^Emissions avoided58\.6 tCO₂eelectricity only ?Basis:/);
+    expect(kpi("Emissions avoided")).toMatch(/^Emissions avoided58\.5 tCO₂eelectricity only ?Basis:/);
   });
 
   it("lists the resolved actions newest first, with New on WO-031 and — for water tCO₂e", async () => {
@@ -177,11 +177,13 @@ describe("ReportScreen on the seed with WO-031 resolved", () => {
     const total = rows[rows.length - 1];
     const cells = (row: Element) => within(row as HTMLElement).getAllByRole("cell");
 
-    expect(rowText(total)).toBe("Total 79,200 kWh · 660 m³ RM 39,455 58.6");
+    expect(rowText(total)).toBe("Total 79,200 kWh · 660 m³ RM 39,455 58.5");
     const sumOf = (col: number) => body.reduce((s, r) => s + (cells(r)[col].textContent === "—" ? 0 : num(cells(r)[col].textContent ?? "")), 0);
     // Columns after the row header: complex, resolved, avoided, RM, tCO₂e.
     expect(num(cells(total)[1].textContent ?? "")).toBe(sumOf(3));
-    expect(Number(cells(total)[2].textContent)).toBeCloseTo(sumOf(4), 6);
+    // Each row is rounded to 0.1 t, so the printed rows may differ from the total by up to 0.05 t each.
+    expect(Math.abs(Number(cells(total)[2].textContent) - sumOf(4))).toBeLessThanOrEqual(0.05 * report.actions.length + 1e-9);
+    expect(report.totals.avoidedTCO2e).toBeCloseTo(report.actions.reduce((s, a) => s + a.avoidedTCO2e, 0), 9);
     // And the unrounded data agree too, so rounding never breaks the sum.
     const sum = report.actions.reduce((s, a) => s + a.savedRM, 0);
     expect(report.totals.savedRM).toBeCloseTo(sum, 9);
@@ -212,7 +214,7 @@ describe("ReportScreen on the seed with WO-031 resolved", () => {
     const text = textOf(section);
     expect(text).toContain("EECA 2024 · ISO 50001");
     expect(text).toContain("21,600 GJ/yr threshold");
-    expect(text).toContain("58.6 tCO₂e avoided in this period");
+    expect(text).toContain("58.5 tCO₂e avoided in this period");
     expect(text).toMatch(/WST 2040.*\(WO-022, WO-030\)/);
   });
 });
@@ -236,7 +238,7 @@ describe("GI-26 acceptance criteria", () => {
     // Each KPI card names its factors.
     expect(page).toContain("Basis: RM 0.454/kWh, RM 5.30/m³, 30 days of excess avoided per action");
     expect(page).toContain("Basis: 30 days of excess avoided per action; 1 kWh = 0.0036 GJ");
-    expect(page).toContain("Basis: 0.74 kgCO₂e/kWh grid factor");
+    expect(page).toContain("Basis: 0.739 kgCO₂e/kWh grid factor");
     // Every assumption from the service is listed, with its source.
     const section = screen.getByRole("heading", { name: "Assumptions behind these numbers" }).closest("section")!;
     for (const line of report.assumptions) {

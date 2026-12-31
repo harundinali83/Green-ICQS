@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { DataSourceBadges } from "./Badge";
+import type { DataSource } from "./labels";
 
 // Cards (GI-17): white on the page, 1 px border, 12 px radius.
 
@@ -14,6 +16,7 @@ export function CardSection({
   title,
   description,
   aside,
+  sources,
   children,
   className = "",
   headingLevel = 2,
@@ -21,6 +24,8 @@ export function CardSection({
   title: ReactNode;
   description?: ReactNode;
   aside?: ReactNode;
+  /** Where the section's figures come from (GI-33). */
+  sources?: readonly DataSource[];
   children: ReactNode;
   className?: string;
   headingLevel?: 2 | 3;
@@ -32,6 +37,7 @@ export function CardSection({
         <div className="flex flex-col gap-1">
           <Heading className="m-0 text-xl">{title}</Heading>
           {description ? <p className="m-0 text-sm text-muted">{description}</p> : null}
+          {sources ? <DataSourceBadges sources={sources} /> : null}
         </div>
         {aside ? <div className="text-[13px] text-muted">{aside}</div> : null}
       </div>
@@ -45,11 +51,14 @@ export function KpiCard({
   label,
   value,
   detail,
+  sources,
   emphasis = false,
 }: {
   label: ReactNode;
   value: ReactNode;
   detail?: ReactNode;
+  /** Where the figure comes from (GI-33). */
+  sources?: readonly DataSource[];
   /** Shows the value in the primary green, as "Estimated savings to date". */
   emphasis?: boolean;
 }) {
@@ -60,6 +69,7 @@ export function KpiCard({
         {value}
       </span>
       {detail ? <span className="text-[13px] text-muted">{detail}</span> : null}
+      {sources ? <DataSourceBadges sources={sources} /> : null}
     </div>
   );
 }

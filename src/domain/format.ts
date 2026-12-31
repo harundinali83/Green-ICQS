@@ -82,6 +82,11 @@ export function formatKwh(value: number | null | undefined): string {
   return isNumber(value) ? `${formatNumber(value)} kWh` : MISSING;
 }
 
+/** 30_627_640 → "30.63 GWh", for headline figures. */
+export function formatGwh(kWh: number | null | undefined): string {
+  return isNumber(kWh) ? `${formatNumber(kWh / 1_000_000, 2)} GWh` : MISSING;
+}
+
 /** 660 → "660 m³". */
 export function formatM3(value: number | null | undefined): string {
   return isNumber(value) ? `${formatNumber(value)} m³` : MISSING;
@@ -151,6 +156,11 @@ function localParts(value: Instant): LocalParts {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** A calendar month, 0 = January: 7 → "Aug". */
+export function formatMonth(month: number): string {
+  return MONTHS[month] ?? MISSING;
+}
 
 /** "2 Dec 2026". */
 export function formatDate(value: Instant): string {

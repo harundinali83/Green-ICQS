@@ -221,6 +221,7 @@ export function ComplexDetail({ detail }: { detail: Detail }) {
         description={`${complex.state} · ${formatRM(complex.annualUtilitySpendRM, { compact: true })} annual utility spend · ${formatShare(
           complex.shareOfPortfolio,
         )} of the ICQS total`}
+        sources={["reported", "synthetic"]}
         actions={<ComplexSwitcher complexes={detail.complexes} current={complex.id} utility={utility} />}
       />
 

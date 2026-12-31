@@ -25,7 +25,7 @@ export function AppHeader() {
           </svg>
           <span className="flex flex-col leading-tight">
             <span className="font-display text-[17px] font-semibold">{PRODUCT_NAME}</span>
-            <span className="text-xs text-header-muted">MOHA · Synthetic demo data</span>
+            <span className="text-xs text-header-muted">MOHA · Demo with synthetic meter data</span>
           </span>
         </Link>
         <Suspense fallback={<NavLinks current={null} />}>

@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 
 export const NAV_ITEMS = [
   { href: "/", label: "Overview" },
+  { href: "/energy", label: "Energy & carbon" },
   { href: "/work-orders", label: "Work orders" },
   { href: "/report", label: "Report" },
 ] as const;
@@ -19,6 +20,7 @@ export const NAV_ITEMS = [
 export function currentNavHref(pathname: string | null): (typeof NAV_ITEMS)[number]["href"] | null {
   if (!pathname) return null;
   if (pathname === "/work-orders" || pathname.startsWith("/work-orders/")) return "/work-orders";
+  if (pathname === "/energy" || pathname.startsWith("/energy/")) return "/energy";
   if (pathname === "/report" || pathname.startsWith("/report/")) return "/report";
   if (pathname === "/" || pathname.startsWith("/complexes/") || pathname.startsWith("/anomalies/")) return "/";
   return null;

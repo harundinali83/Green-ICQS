@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Severity, WorkOrderStatus } from "@/domain/enums";
-import { SEVERITY_LABELS, STATUS_LABELS } from "./labels";
+import { DATA_SOURCE_LABELS, SEVERITY_LABELS, STATUS_LABELS, type DataSource } from "./labels";
 
 // Pills from the mockups (GI-17). The label is always written out, so
 // severity and status never rely on colour alone. Every pair is ≥ 5.5:1.
@@ -19,6 +19,29 @@ const STATUS_CLASSES = {
   InProgress: "bg-medium-tint text-medium",
   Resolved: "bg-success-tint text-success",
 } as const satisfies Record<WorkOrderStatus, string>;
+
+const DATA_SOURCE_CLASSES = {
+  baseline: "bg-open-tint text-open",
+  reported: "bg-low-tint text-low",
+  synthetic: "bg-medium-tint text-medium",
+} as const satisfies Record<DataSource, string>;
+
+/** "Demo baseline", "Reported", "Synthetic": where a figure comes from (GI-33). */
+export function DataSourceBadge({ source }: { source: DataSource }) {
+  return <span className={`${BASE} ${DATA_SOURCE_CLASSES[source]}`}>{DATA_SOURCE_LABELS[source]}</span>;
+}
+
+/** One badge per source, for a card or section that mixes them. */
+export function DataSourceBadges({ sources }: { sources: readonly DataSource[] }) {
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      <span className="sr-only">Data: </span>
+      {sources.map((s) => (
+        <DataSourceBadge key={s} source={s} />
+      ))}
+    </span>
+  );
+}
 
 /** "Critical", "High", …; `children` replaces the text, e.g. "1 Critical". */
 export function SeverityBadge({ severity, children }: { severity: Severity; children?: ReactNode }) {

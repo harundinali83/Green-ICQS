@@ -86,7 +86,7 @@ describe("anomalyImpact", () => {
     const i = anomalyImpact(a101, "kWh", 24, NOW);
     expect(i.unitsPerDay).toBe(1_824);
     expect(i.rmPerDay).toBeCloseTo(1_824 * 0.454, 9);
-    expect(i.tCO2ePerDay).toBeCloseTo((1_824 * 0.74) / 1000, 9);
+    expect(i.tCO2ePerDay).toBeCloseTo((1_824 * 0.739) / 1000, 9);
     expect(i.daysOngoing).toBe(5);
     expect(i.unitsSoFar).toBe(1_824 * 5);
     expect(i.ratio).toBeCloseTo(278 / 202, 9);

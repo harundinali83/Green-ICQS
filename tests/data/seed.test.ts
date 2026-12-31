@@ -189,13 +189,13 @@ describe("anomalies on the seed", () => {
 describe("seeded savings", () => {
   const resolved = () => workOrders.filter((w) => w.resolution !== null);
 
-  it("total RM 14,394 and 17.8 tCO₂e over 3 resolved actions", () => {
+  it("total RM 14,394 and 17.7 tCO₂e over 3 resolved actions", () => {
     const list = resolved();
     expect(list).toHaveLength(3);
     const rm = list.reduce((sum, w) => sum + (w.resolution?.savedRM ?? 0), 0);
     const kg = list.reduce((sum, w) => sum + (w.resolution?.avoidedKgCO2e ?? 0), 0);
     expect(rm).toBeCloseTo(14_394, 6);
-    expect(kgToTonnes(kg).toFixed(1)).toBe("17.8");
+    expect(kgToTonnes(kg).toFixed(1)).toBe("17.7");
   });
 
   it("match the work-orders screen and the GI-05 formula for each order", () => {

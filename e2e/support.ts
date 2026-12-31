@@ -16,6 +16,7 @@ export const PAGES = [
   { name: "Complex: BKH", path: "/complexes/bkh" },
   { name: "Anomaly A-101 (electricity)", path: "/anomalies/A-101" },
   { name: "Anomaly A-103 (water)", path: "/anomalies/A-103" },
+  { name: "Energy & carbon", path: "/energy" },
   { name: "Work orders", path: "/work-orders" },
   { name: "Work order WO-030 (Open)", path: "/work-orders/WO-030" },
   { name: "Work order WO-029 (In progress)", path: "/work-orders/WO-029" },

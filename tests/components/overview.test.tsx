@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { anomalyHref, complexHref, PortfolioOverview, SAVINGS_CAVEAT, sinceText } from "@/components/overview/PortfolioOverview";
 import { Delta, DELTA_WARNING_PERCENT, deltaTone } from "@/components/ui/Delta";
+import { getEnergyOverview } from "@/server/energy";
 import { getPortfolioOverview, type PortfolioOverview as Overview } from "@/server/monitoring";
 import { analyseComplex } from "@/server/monitoring/analysis";
 import { seededAnomalyLabels } from "@/server/monitoring/labels";
@@ -76,7 +77,7 @@ describe("sinceText", () => {
 
 describe("PortfolioOverview on the seed", () => {
   it("shows the heading and the four KPI cards from the mockup", () => {
-    render(<PortfolioOverview overview={overview} />);
+    render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
     expect(screen.getByRole("heading", { level: 1, name: "Portfolio overview" })).toBeTruthy();
     expect(
       screen.getByText(
@@ -88,11 +89,11 @@ describe("PortfolioOverview on the seed", () => {
     expect(screen.getByText("2 critical · 0 high · 2 medium · 1 low")).toBeTruthy();
     expect(screen.getByText("1 open · 1 in progress")).toBeTruthy();
     expect(screen.getByText("RM 14,394")).toBeTruthy();
-    expect(screen.getByText(/17\.8 tCO₂e avoided · 3 resolved actions/)).toBeTruthy();
+    expect(screen.getByText(/17\.7 tCO₂e avoided · 3 resolved actions/)).toBeTruthy();
   });
 
   it("labels the savings card as an MVP estimate on synthetic data", () => {
-    render(<PortfolioOverview overview={overview} />);
+    render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
     const value = screen.getByText("RM 14,394");
     const card = value.parentElement as HTMLElement;
     expect(within(card).getByText("Estimated savings to date")).toBeTruthy();
@@ -101,7 +102,7 @@ describe("PortfolioOverview on the seed", () => {
   });
 
   it("ranks complexes by spend, with deltas, badges and a link to each", () => {
-    render(<PortfolioOverview overview={overview} />);
+    render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
     const table = screen.getByRole("table", { name: /Pilot complexes by annual utility spend/ });
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows.map((r) => [...r.querySelectorAll("th, td")].map((c) => c.textContent))).toEqual([
@@ -121,14 +122,14 @@ describe("PortfolioOverview on the seed", () => {
   });
 
   it("shows the share bar with the other 16 complexes last", () => {
-    render(<PortfolioOverview overview={overview} />);
+    render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
     expect(
       screen.getByRole("img", { name: /BSI Johor 56\.6%.*KSAB 18\.7%.*BKH 7\.4%.*Other 16 complexes 17\.4%/ }),
     ).toBeTruthy();
   });
 
   it("lists the latest anomalies with a link to each", () => {
-    render(<PortfolioOverview overview={overview} />);
+    render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
     const section = screen.getByRole("heading", { name: "Latest anomalies" }).closest("section") as HTMLElement;
     expect(within(section).getByText("5 open")).toBeTruthy();
     const items = within(section).getAllByRole("listitem");
@@ -168,7 +169,7 @@ describe("PortfolioOverview edge cases", () => {
       })),
       latestAnomalies: [],
     };
-    render(<PortfolioOverview overview={quiet} />);
+    render(<PortfolioOverview energy={getEnergyOverview()} overview={quiet} />);
     expect(screen.getByText("No open anomalies.")).toBeTruthy();
     expect(screen.getAllByText("None")).toHaveLength(3);
     expect(screen.getByText("RM 0")).toBeTruthy();
@@ -178,7 +179,7 @@ describe("PortfolioOverview edge cases", () => {
 
   it("says how many are shown when more anomalies are open than listed", () => {
     render(
-      <PortfolioOverview overview={{ ...overview, openAnomalies: { ...overview.openAnomalies, total: 8 } }} />,
+      <PortfolioOverview energy={getEnergyOverview()} overview={{ ...overview, openAnomalies: { ...overview.openAnomalies, total: 8 } }} />,
     );
     expect(screen.getByText("Showing 5 of 8 open")).toBeTruthy();
   });

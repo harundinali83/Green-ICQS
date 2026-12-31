@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PortfolioOverview } from "@/components/overview/PortfolioOverview";
+import { getEnergyOverview } from "@/server/energy";
 import { getPortfolioOverview } from "@/server/monitoring";
 import Loading from "./loading";
 
@@ -14,7 +15,7 @@ import Loading from "./loading";
 async function Overview() {
   await connection();
   const overview = await getPortfolioOverview();
-  return <PortfolioOverview overview={overview} />;
+  return <PortfolioOverview overview={overview} energy={getEnergyOverview()} />;
 }
 
 export default function Home() {
