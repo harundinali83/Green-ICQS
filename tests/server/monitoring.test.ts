@@ -37,10 +37,10 @@ describe("getPortfolioOverview on the seed", () => {
     expect(o.openAnomalies).toEqual({ critical: 2, high: 0, medium: 2, low: 1, total: 5 });
   });
 
-  it("has RM 14,394 saved and 17.8 tCO₂e avoided over 3 resolved actions", async () => {
+  it("has RM 14,394 saved and 17.7 tCO₂e avoided over 3 resolved actions", async () => {
     const { savings } = await getPortfolioOverview(undefined, deps());
     expect(savings.savedRM).toBeCloseTo(14_394, 6);
-    expect(savings.avoidedTCO2e.toFixed(1)).toBe("17.8");
+    expect(savings.avoidedTCO2e.toFixed(1)).toBe("17.7");
     expect(savings.resolvedCount).toBe(3);
   });
 

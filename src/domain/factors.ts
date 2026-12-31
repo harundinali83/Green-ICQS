@@ -2,10 +2,11 @@ import { z } from "zod";
 
 // Tariffs, the grid emission factor and the other named assumptions behind
 // every RM, kWh, m³ and tCO₂e figure (ARCHITECTURE.md section 6.3, GI-05).
-// The tariffs and the emission factor are published values, and the duration
-// avoided is a stated assumption, all confirmed on GI-29 (4 Dec 2026). Pass a
-// different `SavingsFactors` to any function in savings.ts to change both the
-// figures and their assumption text.
+// The tariffs are published values and the duration avoided is a stated
+// assumption, both confirmed on GI-29 (4 Dec 2026). The emission factor is
+// derived from a published figure and was set on GI-33. Pass a different
+// `SavingsFactors` to any function in savings.ts to change both the figures and
+// their assumption text.
 
 export const FactorSchema = z.object({
   value: z.number().positive(),
@@ -50,13 +51,15 @@ export const DEMO_FACTORS: SavingsFactors = {
     source: "Ranhill SAJ non-domestic tariff above 35 m³, from Aug 2025",
     demo: false,
   },
-  // Energy Commission, "Grid Emission Factor (GEF) in Malaysia, 2022-2024
-  // (Provisional)", published 23 Feb 2026: Peninsular 2024 = 0.740 Gg CO₂e/GWh
-  // (= kgCO₂e/kWh). Provisional until endorsed by the Government of Malaysia.
+  // The JKR solar benchmark (GI-33, replaces 0.74 from GI-29), so the app and
+  // the owner's Carbon Literacy commitment use one factor. It is derived from
+  // the Ministry of Works (KKR) press release on JKR's 2026 government-building
+  // solar projects: 791 tCO₂e avoided ÷ 1,070 MWh = 0.739. The Energy
+  // Commission's provisional Peninsular 2024 grid factor, 0.740, is within 0.2%.
   gridEmissionFactor: {
-    value: 0.74,
+    value: 0.739,
     unit: "kgCO₂e/kWh",
-    source: "Energy Commission grid emission factor, Peninsular Malaysia 2024, provisional",
+    source: "JKR solar benchmark, derived from 791 tCO₂e per 1,070 MWh in the KKR press release, 2026",
     demo: false,
   },
   // A stated modelling assumption, not a published figure: without the alert,

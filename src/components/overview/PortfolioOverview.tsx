@@ -7,12 +7,15 @@ import { Delta } from "@/components/ui/Delta";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { SEVERITY_LABELS } from "@/components/ui/labels";
 import { DEFAULT_WINDOW_WEEKS } from "@/domain/baseline";
+import type { EnergyOverview } from "@/domain/energy";
 import type { Severity } from "@/domain/enums";
 import {
   formatDateRange,
   formatDayMonth,
+  formatGwh,
   formatNumber,
   formatRM,
+  formatShare,
   formatShortDateTime,
   formatTco2e,
   formatTime,
@@ -92,7 +95,7 @@ const COMPLEX_COLUMNS: Column<ComplexOverview>[] = [
 function LatestAnomalies({ anomalies, openTotal }: { anomalies: readonly AnomalySummary[]; openTotal: number }) {
   const aside = openTotal > anomalies.length ? `Showing ${anomalies.length} of ${openTotal} open` : `${openTotal} open`;
   return (
-    <CardSection title="Latest anomalies" aside={aside} className="flex-[1_1_340px] gap-4">
+    <CardSection title="Latest anomalies" aside={aside} sources={["synthetic"]} className="flex-[1_1_340px] gap-4">
       {anomalies.length === 0 ? (
         <p className="m-0 text-muted">No open anomalies.</p>
       ) : (
@@ -116,7 +119,30 @@ function LatestAnomalies({ anomalies, openTotal }: { anomalies: readonly Anomaly
   );
 }
 
-export function PortfolioOverview({ overview }: { overview: Overview }) {
+/** The year's electricity and emissions; the full page is /energy (GI-33). */
+function EnergyCards({ energy }: { energy: EnergyOverview }) {
+  const { pilot, portfolio, year } = energy;
+  return (
+    <section aria-label="Electricity and carbon" className="flex flex-col gap-3">
+      <KpiGrid>
+        <KpiCard
+          label={`Energy consumption, ${year} (pilot)`}
+          value={formatGwh(pilot.kWh)}
+          detail={`${formatShare(pilot.shareOfPortfolio)} of all ${formatNumber(portfolio.complexCount)} ICQS complexes`}
+          sources={["baseline"]}
+        />
+        <KpiCard
+          label={`Emissions from electricity, ${year} (pilot)`}
+          value={`${formatNumber(pilot.tCO2e)} tCO₂e`}
+          detail={<Link href="/energy">See energy and carbon by month</Link>}
+          sources={["baseline"]}
+        />
+      </KpiGrid>
+    </section>
+  );
+}
+
+export function PortfolioOverview({ overview, energy }: { overview: Overview; energy: EnergyOverview }) {
   const { spend, openAnomalies, activeWorkOrders, savings, period } = overview;
   // Ranked by utility burden: the service keeps repository order.
   const complexes = [...overview.complexes].sort((a, b) => b.annualSpendRM - a.annualSpendRM);
@@ -151,17 +177,25 @@ export function PortfolioOverview({ overview }: { overview: Overview }) {
           label="Annual utility spend (pilot)"
           value={formatRM(spend.pilotAnnualRM, { compact: true })}
           detail={`of ${portfolioRM} across all ${formatNumber(spend.portfolioComplexCount)} ICQS complexes`}
+          sources={["reported"]}
         />
-        <KpiCard label="Open anomalies" value={formatNumber(openAnomalies.total)} detail={severityLine(openAnomalies)} />
+        <KpiCard
+          label="Open anomalies"
+          value={formatNumber(openAnomalies.total)}
+          detail={severityLine(openAnomalies)}
+          sources={["synthetic"]}
+        />
         <KpiCard
           label="Active work orders"
           value={formatNumber(activeWorkOrders.total)}
           detail={`${formatNumber(activeWorkOrders.open)} open · ${formatNumber(activeWorkOrders.inProgress)} in progress`}
+          sources={["synthetic"]}
         />
         <KpiCard
           label="Estimated savings to date"
           value={formatRM(savings.savedRM)}
           emphasis
+          sources={["synthetic"]}
           detail={
             <>
               {formatTco2e(savings.avoidedTCO2e)} avoided · {plural(savings.resolvedCount, "resolved action", "resolved actions")}
@@ -171,10 +205,13 @@ export function PortfolioOverview({ overview }: { overview: Overview }) {
         />
       </KpiGrid>
 
+      <EnergyCards energy={energy} />
+
       <div className="flex flex-wrap items-start gap-6">
         <CardSection
           title="Complexes by utility burden"
           description={`Share of the ${portfolioRM} annual ICQS utility spend`}
+          sources={["reported", "synthetic"]}
           className="flex-[999_1_640px]"
         >
           <ShareBar title="Annual ICQS utility spend" segments={segments} />

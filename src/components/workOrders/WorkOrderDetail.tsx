@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { workOrderHref } from "@/components/complex/complexQuery";
 import { anomalyHref } from "@/components/overview/PortfolioOverview";
-import { SeverityBadge, StatusBadge } from "@/components/ui/Badge";
+import { DataSourceBadges, SeverityBadge, StatusBadge } from "@/components/ui/Badge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ROOT_CAUSE_LABELS } from "@/domain/enums";
 import { DEMO_FACTORS } from "@/domain/factors";
@@ -199,6 +199,7 @@ export function WorkOrderDetail({ detail, canEdit }: { detail: Detail; canEdit: 
           </div>
           <h1 className="m-0 text-[32px] leading-tight tracking-[-0.01em]">{order.title}</h1>
           <p className="m-0 text-muted">{headerLine(detail)}</p>
+          <DataSourceBadges sources={["synthetic"]} />
         </div>
         <div className="flex flex-wrap gap-2.5">
           <WorkOrderStatusActions

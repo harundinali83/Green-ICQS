@@ -63,12 +63,12 @@ async function withWo031Resolved(): Promise<Repositories> {
 }
 
 describe("getSavingsReport on the seed with WO-031 resolved", () => {
-  it("totals RM 39,455, 79,200 kWh, 660 m³ and 58.6 tCO₂e over 4 actions", async () => {
+  it("totals RM 39,455, 79,200 kWh, 660 m³ and 58.5 tCO₂e over 4 actions", async () => {
     const { totals } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
     expect(totals.savedRM).toBeCloseTo(39_454.8, 6);
     expect(totals.avoidedKWh).toBeCloseTo(79_200, 6);
     expect(totals.avoidedM3).toBeCloseTo(660, 6);
-    expect(totals.avoidedTCO2e.toFixed(1)).toBe("58.6");
+    expect(totals.avoidedTCO2e.toFixed(1)).toBe("58.5");
     expect(totals.resolvedCount).toBe(4);
     expect(totals.waterActions).toBe(1);
   });
@@ -133,7 +133,7 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
     const { assumptions } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
     expect(assumptions.some((a) => a.startsWith("Electricity tariff: RM 0.454/kWh"))).toBe(true);
     expect(assumptions.some((a) => a.startsWith("Water tariff: RM 5.30/m³"))).toBe(true);
-    expect(assumptions.some((a) => a.startsWith("Grid emission factor: 0.74 kgCO₂e/kWh"))).toBe(true);
+    expect(assumptions.some((a) => a.startsWith("Grid emission factor: 0.739 kgCO₂e/kWh"))).toBe(true);
     expect(assumptions.some((a) => a.startsWith("Duration avoided: 30 days"))).toBe(true);
     expect(assumptions.some((a) => a.startsWith("Annualising: daily excess avoided × 365"))).toBe(true);
     expect(assumptions).toContain("Baseline: Hour-of-week median, trailing 4 weeks, per meter");
@@ -144,7 +144,7 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
     const { policyNotes, disclaimer } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
     expect(policyNotes.map((n) => n.title)).toEqual(["EECA 2024 · ISO 50001", "RMK-13", "WST 2040"]);
     expect(policyNotes[0].text).toContain("21,600 GJ/yr");
-    expect(policyNotes[1].text).toContain("58.6 tCO₂e avoided in this period");
+    expect(policyNotes[1].text).toContain("58.5 tCO₂e avoided in this period");
     expect(policyNotes[2].text).toContain("(WO-022, WO-030)");
     expect(disclaimer).toBe("MVP estimates on synthetic data");
   });
@@ -170,7 +170,7 @@ describe("getSavingsReport date range", () => {
     expect(november.totals.avoidedKWh).toBeCloseTo(24_000, 6);
     expect(november.totals.avoidedM3).toBe(0);
     expect(november.resolvedOnLastDay).toEqual({ savedRM: 0, labels: [] });
-    expect(november.policyNotes[1].text).toContain("17.8 tCO₂e");
+    expect(november.policyNotes[1].text).toContain("17.7 tCO₂e");
 
     const october = await getSavingsReport({ from: "2026-10-01", to: "2026-10-31" }, deps(repos));
     expect(october.actions.map((a) => a.label)).toEqual(["WO-022"]);

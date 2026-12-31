@@ -18,6 +18,7 @@ import {
   formatShortDateTime,
   unitLabel,
 } from "@/domain/format";
+import { formatFactorValue } from "@/domain/savings";
 import type { AnomalyDetail as Detail } from "@/server/monitoring";
 
 // The anomaly detail screen (GI-21), as mockup/anomaly.html. Presentational:
@@ -42,10 +43,10 @@ function roughly(value: number): string {
   return formatNumber(Math.round(value / 10) * 10);
 }
 
-/** "at 0.74 kgCO₂e/kWh"; a demo value adds " (demo factor)". */
+/** "at 0.739 kgCO₂e/kWh"; a demo value adds " (demo factor)". */
 export function emissionFactorText(): string {
   const f = DEMO_FACTORS.gridEmissionFactor;
-  return `at ${formatNumber(f.value, 2)} ${f.unit}${f.demo ? " (demo factor)" : ""}`;
+  return `at ${formatFactorValue(f.value)} ${f.unit}${f.demo ? " (demo factor)" : ""}`;
 }
 
 // --------------------------------------------------------------------- parts
@@ -149,6 +150,7 @@ export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate
           description={`${complex.shortName} · ${meter.name}, ${meter.location} · detected ${formatDateTime(
             detail.onset,
           )} · ${periodText(anomaly.end, impact.daysOngoing)}`}
+          sources={["synthetic"]}
           actions={<WorkOrderAction detail={detail} canCreate={canCreate} />}
         />
       </div>

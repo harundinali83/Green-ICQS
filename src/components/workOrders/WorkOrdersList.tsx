@@ -172,7 +172,7 @@ const RESOLVED_COLUMNS: Column<RecentlyResolvedItem>[] = [
 export function WorkOrdersList({ list, view }: { list: WorkOrderList; view: WorkOrdersView }) {
   return (
     <>
-      <PageHeading title="Work orders" description="Corrective actions raised from utility anomalies across the pilot complexes" />
+      <PageHeading title="Work orders" description="Corrective actions raised from utility anomalies across the pilot complexes" sources={["synthetic"]} />
 
       <section aria-label="Work orders" className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface px-6 pb-6 pt-5">
         <div className="flex flex-wrap items-end justify-between gap-3">

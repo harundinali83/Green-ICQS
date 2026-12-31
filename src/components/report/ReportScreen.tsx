@@ -183,6 +183,7 @@ function TargetPanel({ report }: { report: SavingsReport }) {
   return (
     <CardSection
       title="Progress toward the annual target"
+      sources={["reported", "synthetic"]}
       className="flex-[3_1_520px] print:break-inside-avoid"
       description={
         <>
@@ -368,7 +369,7 @@ export function ReportScreen({
   return (
     <div data-print-report="" className="flex flex-col gap-6">
       {role === "Reviewer" ? <ReadOnlyBanner /> : null}
-      <PageHeading title="Savings & policy report" description={reportSubtitle(report)} actions={<PrintButton />} />
+      <PageHeading title="Savings & policy report" description={reportSubtitle(report)} sources={["synthetic"]} actions={<PrintButton />} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PeriodSelector period={period} />
         <p className="m-0 hidden text-sm text-muted print:block">Generated {formatDate(today)} · {PERIOD_LABELS[period]}</p>

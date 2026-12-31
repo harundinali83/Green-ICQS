@@ -25,11 +25,11 @@ function withFactor(patch: Partial<SavingsFactors>): SavingsFactors {
 }
 
 describe("factors", () => {
-  it("are the published values confirmed on GI-29, each with a source", () => {
+  it("are the values set on GI-29 and GI-33, each with a source", () => {
     expect(SavingsFactorsSchema.parse(DEMO_FACTORS)).toEqual(DEMO_FACTORS);
     expect(DEMO_FACTORS.electricityTariff.value).toBe(0.454);
     expect(DEMO_FACTORS.waterTariff.value).toBe(5.3);
-    expect(DEMO_FACTORS.gridEmissionFactor.value).toBe(0.74);
+    expect(DEMO_FACTORS.gridEmissionFactor.value).toBe(0.739);
     expect(DEMO_FACTORS.durationAvoided.value).toBe(30);
     for (const f of Object.values(DEMO_FACTORS)) {
       expect(f.demo).toBe(false);
@@ -50,7 +50,7 @@ describe("WO-031: 1,840 kWh/day × 30 days", () => {
     expect(s.avoidedKWh).toBe(55_200);
     expect(s.avoidedM3).toBe(0);
     expect(s.savedRM).toBeCloseTo(25_060.8, 6);
-    expect(s.avoidedKgCO2e).toBeCloseTo(40_848, 6);
+    expect(s.avoidedKgCO2e).toBeCloseTo(40_792.8, 6);
     expect(kgToTonnes(s.avoidedKgCO2e).toFixed(1)).toBe("40.8");
   });
 
@@ -58,7 +58,7 @@ describe("WO-031: 1,840 kWh/day × 30 days", () => {
     expect(SavingsEstimateSchema.parse(s)).toEqual(s);
     expect(s.assumptions).toEqual([
       "Electricity tariff: RM 0.454/kWh (Energy Commission RP4 base tariff, Peninsular Malaysia, Jul 2025–Dec 2027)",
-      "Grid emission factor: 0.74 kgCO₂e/kWh (Energy Commission grid emission factor, Peninsular Malaysia 2024, provisional)",
+      "Grid emission factor: 0.739 kgCO₂e/kWh (JKR solar benchmark, derived from 791 tCO₂e per 1,070 MWh in the KKR press release, 2026)",
       "Duration avoided: 30 days of excess per resolved anomaly (modelling assumption, configurable)",
       "Excess avoided: 1840 kWh/day × 30 days",
     ]);
@@ -105,7 +105,7 @@ describe("changing a factor", () => {
     const f = withFactor({ electricityTariff: { ...DEMO_FACTORS.electricityTariff, value: 0.6 } });
     const s = estimateSavings(input, f);
     expect(s.savedRM).toBeCloseTo(33_120, 6);
-    expect(s.avoidedKgCO2e).toBeCloseTo(40_848, 6);
+    expect(s.avoidedKgCO2e).toBeCloseTo(40_792.8, 6);
     expect(s.assumptions[0]).toBe(
       "Electricity tariff: RM 0.60/kWh (Energy Commission RP4 base tariff, Peninsular Malaysia, Jul 2025–Dec 2027)",
     );
@@ -133,7 +133,7 @@ describe("changing a factor", () => {
     const s = estimateSavings(input, f);
     expect(s.avoidedKWh).toBe(110_400);
     expect(s.savedRM).toBeCloseTo(50_121.6, 6);
-    expect(s.avoidedKgCO2e).toBeCloseTo(81_696, 6);
+    expect(s.avoidedKgCO2e).toBeCloseTo(81_585.6, 6);
     expect(s.assumptions).toContain("Duration avoided: 60 days of excess per resolved anomaly (modelling assumption, configurable)");
     // Daily value is unchanged: 60 days of savings ÷ 60 days.
     expect(annualisedRunRate([s], f).rmPerDay).toBeCloseTo(835.36, 6);
@@ -163,7 +163,7 @@ describe("report: run-rate and progress to target", () => {
     expect(sum("avoidedKWh")).toBe(79_200);
     expect(sum("avoidedM3")).toBe(660);
     expect(sum("savedRM")).toBeCloseTo(39_454.8, 6);
-    expect(kgToTonnes(sum("avoidedKgCO2e")).toFixed(1)).toBe("58.6");
+    expect(kgToTonnes(sum("avoidedKgCO2e")).toFixed(1)).toBe("58.5");
     expect(resolved.map((s) => Math.round(s.savedRM))).toEqual([25_061, 3_541, 7_355, 3_498]);
   });
 
@@ -193,7 +193,7 @@ describe("report: run-rate and progress to target", () => {
     expect(allAssumptions()).toEqual([
       "Electricity tariff: RM 0.454/kWh (Energy Commission RP4 base tariff, Peninsular Malaysia, Jul 2025–Dec 2027)",
       "Water tariff: RM 5.30/m³ (Ranhill SAJ non-domestic tariff above 35 m³, from Aug 2025)",
-      "Grid emission factor: 0.74 kgCO₂e/kWh (Energy Commission grid emission factor, Peninsular Malaysia 2024, provisional)",
+      "Grid emission factor: 0.739 kgCO₂e/kWh (JKR solar benchmark, derived from 791 tCO₂e per 1,070 MWh in the KKR press release, 2026)",
       "Duration avoided: 30 days of excess per resolved anomaly (modelling assumption, configurable)",
       "Annualising: daily excess avoided × 365",
     ]);

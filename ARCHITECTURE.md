@@ -3,7 +3,7 @@
 > This document describes how the MVP defined in [`BRIEF.md`](BRIEF.md) is built.
 > Scope, users and success criteria come from the brief. Anything marked **(proposed)** is a design decision this document makes and the team can change.
 >
-> **Build status (4 Dec 2026):** the MVP design below is built, GI-01 to GI-29:
+> **Build status (1 Jan 2027):** the MVP design below is built, GI-01 to GI-29, plus the energy page (GI-33):
 > - the scaffold and CI (GI-01) and the Neon connection, `src/db/client.ts` and `/api/health` (GI-02);
 > - the schema and migrations, applied by Vercel's build (GI-03);
 > - the domain: types, savings, baseline, rules, the work-order state machine and the seed generator (GI-04 to GI-10);
@@ -12,7 +12,8 @@
 > - the screens and charts in `src/app` and `src/components` (GI-17 to GI-26);
 > - the Playwright demo test, accessibility scan and phone-width check in `e2e/` with `e2e.yml` (GI-27);
 > - this document's Neon database decision (GI-28);
-> - the published tariffs and grid emission factor in `src/domain/factors.ts`, with the demo decisions confirmed (GI-29).
+> - the published tariffs in `src/domain/factors.ts`, with the demo decisions confirmed (GI-29);
+> - monthly electricity and carbon on `/energy`, and the 0.739 kgCO₂e/kWh emission factor (GI-33).
 >
 > The decisions confirmed on GI-29 are listed in section 13.
 
@@ -25,12 +26,12 @@ The architecture has one job: deliver a reliable, explainable **Monitor → Dete
 | Driver | Architectural consequence |
 |---|---|
 | A live web demo for capstone reviewers | Next.js App Router on Vercel, with no infrastructure to manage |
-| Seeded or synthetic data only | Seed data is versioned JSON in the repo, loaded into Neon Postgres; no live meter, BMS or SCADA connections |
+| Seeded or synthetic data only, except monthly kWh (section 6.4) | Seed data is versioned JSON in the repo, loaded into Neon Postgres; no live meter, BMS or SCADA connections |
 | Reviewers share one demo state | Data lives in **Neon Postgres** (`aws-ap-southeast-1`, Singapore), so every viewer and deployment sees the same work orders |
 | Rules must be explainable at the defence | Anomaly rules and savings formulas are **pure, deterministic TypeScript functions** |
 | `strict` TypeScript, runtime validation | Shared domain types; `zod` schemas validate seed data and all API and form inputs |
 | Zero-error quality gates | `tsc --noEmit`, lint, unit tests and `next build` must pass in CI before merging |
-| No sensitive data | Only synthetic or publicly presented figures are committed; no secrets in the repo |
+| No sensitive data | Only synthetic or publicly presented figures are committed, except the monthly kWh of section 6.4, which the owner confirmed may be public (1 Jan 2027); no secrets in the repo |
 
 **Out of scope for v1, as the brief defines it:**
 - live hardware integration
@@ -63,7 +64,7 @@ flowchart LR
         DEV[("dev branch<br/>local work")]
     end
 
-    SEED[("Seed data<br/>/data/*.json<br/>(synthetic)")]
+    SEED[("Seed data<br/>/data/*.json<br/>(synthetic, except monthly kWh)")]
     GH["GitHub repo<br/>PRs + Actions CI"]
 
     FM --> APP
@@ -385,9 +386,15 @@ avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
 ```
 
 - The **"assumed duration avoided"** is the period the waste would have continued without intervention. It is a named, configurable assumption (30 days, confirmed on GI-29), not a hidden constant.
-- **Tariffs and the grid emission factor** live in `factors.ts`, with published values confirmed on GI-29: RM 0.454/kWh (Energy Commission RP4 base tariff, Peninsular Malaysia), RM 5.30/m³ (Ranhill SAJ non-domestic, above 35 m³) and 0.74 kgCO₂e/kWh (Energy Commission grid emission factor, Peninsular 2024, provisional). Each value comes with a source note, and every `SavingsEstimate` carries its `assumptions[]` so the UI can show them. This meets the brief's requirement for "savings formula transparency".
+- **Tariffs and the grid emission factor** live in `factors.ts`. The tariffs were confirmed on GI-29 and the emission factor was set on GI-33: RM 0.454/kWh (Energy Commission RP4 base tariff, Peninsular Malaysia), RM 5.30/m³ (Ranhill SAJ non-domestic, above 35 m³) and 0.739 kgCO₂e/kWh (JKR solar benchmark, 791 tCO₂e per 1,070 MWh; GI-33 replaced the Energy Commission's provisional 0.740). Each value comes with a source note, and every `SavingsEstimate` carries its `assumptions[]` so the UI can show them. This meets the brief's requirement for "savings formula transparency".
 - **Stored savings use the daily excess rounded to the nearest 10 units** (kWh or m³; `roundDailyExcess`, GI-14). The excess is a measured average, so 1,839.51 kWh/day for A-101 is stored as 1,840 kWh/day, which gives RM 25,061, 55,200 kWh and 40.8 tCO₂e over 30 days. The rounding is listed in the resolution's assumptions. The anomaly screens still show the unrounded RM/day.
 - Portfolio totals are shown against the **15%–20% / RM4.0M–RM5.3M per year** target. They are labelled as MVP estimates on synthetic data.
+
+### 6.4 Monthly electricity and carbon (`energy.ts`, GI-33)
+
+`data/monthly-electricity.json` holds 12 months of kWh for 2026: the three pilot complexes and all 19 together. It is a demo baseline built from the ICQS electricity report; `data/README.md` says how each month was set. It has no database table: nobody edits it in the app, and Reset demo leaves it alone. `src/server/energy.ts` parses it with zod, and `energy.ts` computes `kgCO2e = kWh × gridEmissionFactorKgPerKWh`.
+
+The figures appear on `/energy` and in two cards on the overview. Headline figures and sections carry a **Demo baseline**, **Reported** or **Synthetic** badge (`DataSourceBadges`).
 
 ---
 
@@ -402,6 +409,7 @@ avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
 | `/anomalies/[id]` | Facility Manager | Anomaly detail: observed vs expected, likely cause, "Create work order" button | Detect, Act |
 | `/work-orders` | Maintenance Lead | Filterable list (status, complex, severity) | Act |
 | `/work-orders/[id]` | Maintenance Lead | Recommended steps, status transitions, notes | Act |
+| `/energy` | All | Monthly kWh and tCO₂e of the pilot complexes by month, carbon calculator (section 6.4) | Monitor, Track & Report |
 | `/report` | Policy Reviewer | Aggregate RM / kWh / m³ / CO₂ savings, assumptions, EECA 2024 / RMK-13 / WST 2040 alignment notes | Track & Report |
 
 - Pages are **Server Components** that call services directly.
@@ -424,7 +432,7 @@ The role switcher is for demonstration only. It is **not** a security boundary, 
 
 ```
 data/
-  README.md             # says the data is synthetic and where its figures come from
+  README.md             # says which data is synthetic and where its figures come from
   portfolio.json        # portfolio totals: complex count and annual spend
   complexes.json        # 3 pilot complexes: BSI Johor, KSAB, BKH (public figures only)
   meters.json
@@ -520,7 +528,7 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 │  ├─ ci.yml                    # ci job: install → typecheck → lint → test → build; db job: migrations + integration tests
 │  ├─ e2e.yml                   # Playwright demo test against the PR preview (GI-27)
 │  └─ cleanup-preview-branches.yml # deletes a closed PR's Neon preview branch
-├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json
+├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json; monthly kWh (section 6.4)
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
 ├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27)
 ├─ mockup/                      # static HTML screen mockups: design reference, not deployed (GI-32)
@@ -593,7 +601,7 @@ flowchart LR
 - **Neon cold starts:** Neon suspends an idle compute, and the first query afterwards takes a few seconds. Before a presentation, open `/api/health` (or any page) a minute early to wake the database, then press **Reset demo**.
 - **Explainability:** every anomaly shows observed vs expected and the rule that fired. Every savings figure shows its assumptions.
 - **Accessibility:** charts have a data-table fallback; severity is not shown by colour alone.
-- **Data protection:** synthetic or public figures only, as the brief requires, in a public repository. Meters use **generic zone labels** (Zone A, Zone B) instead of real locations. Nothing operational or security-sensitive about border complexes is modelled, such as layouts or equipment locations.
+- **Data protection:** synthetic or public figures only, as the brief requires, in a public repository. The one exception is the monthly kWh of section 6.4, which the owner confirmed may be public (1 Jan 2027). Meters use **generic zone labels** (Zone A, Zone B) instead of real locations. Nothing operational or security-sensitive about border complexes is modelled, such as layouts or equipment locations.
 
 ---
 
@@ -606,7 +614,7 @@ flowchart LR
 | 3 | Demo complexes and scenarios | **BSI Johor:** AHU overconsumption (largest burden, RM15.20M/yr). **KSAB:** night-time water surge, to show the water/WST 2040 angle |
 
 **Confirmed on GI-29** (each decision is recorded on the issue):
-- the tariffs and grid emission factor, with their citations in `factors.ts` (section 6.3);
+- the tariffs, with their citations in `factors.ts` (section 6.3); GI-33 later replaced the emission factor confirmed here;
 - 30 days as the "assumed duration avoided" in savings estimates;
 - severity bands: critical above RM 500/day, high above RM 200, medium above RM 50; off-hours 22:00–06:00 at every complex;
 - `DEMO_NOW` for the defence: 2026-12-02T23:59:59+08:00.

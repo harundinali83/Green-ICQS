@@ -12,7 +12,7 @@
 // a weekday/weekend difference where it applies, and noise), with the five
 // demo anomalies injected on top. The magnitudes are tuned so the rules and
 // the screens give the numbers on the mockups (tests/data/seed.test.ts). The
-// RM and tCO₂e figures follow the published factors confirmed on GI-29, so
+// RM and tCO₂e figures follow the factors set on GI-29 and GI-33, so
 // they differ from the mockups, which were drawn with the earlier demo values.
 //
 // The rules see these anomalies against a baseline whose 4-week window ends

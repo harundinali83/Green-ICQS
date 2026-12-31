@@ -37,7 +37,11 @@ export function toPlotPoints(points: readonly SeriesPoint[]): PlotPoint[] {
  * a peak of 340 gives 0, 100, 200, 300, 400, as in the mockups.
  */
 export function valueTicks(points: readonly SeriesPoint[], count = 4): number[] {
-  const max = Math.max(0, ...points.flatMap((p) => (p.expected === null ? [p.actual] : [p.actual, p.expected])));
+  return valueAxis(Math.max(0, ...points.flatMap((p) => (p.expected === null ? [p.actual] : [p.actual, p.expected]))), count);
+}
+
+/** The same ticks for a known maximum. */
+export function valueAxis(max: number, count = 4): number[] {
   if (max === 0) return [0, 1];
   const raw = max / count;
   const magnitude = 10 ** Math.floor(Math.log10(raw));

@@ -1,8 +1,9 @@
 # Seed data
 
-**All data in this folder is synthetic.** It was made by `scripts/generate-seed.ts` for the capstone demo. None of it was read from a real meter, BMS or work-order system. This repository is public.
+**All data in this folder is synthetic, except `monthly-electricity.json`.** The rest was made by `scripts/generate-seed.ts` for the capstone demo. None of that was read from a real meter, BMS or work-order system. This repository is public.
 
 - **Figures.** The complex names and states, the annual utility spend of each pilot complex (BSI Johor RM 15.20M, KSAB RM 5.02M, BKH RM 1.98M) and the portfolio total (19 complexes, RM 26.87M a year) are public capstone figures. Floor areas are illustrative.
+- **Monthly electricity.** `monthly-electricity.json` holds 12 months of kWh for 2026: the 3 pilot complexes and the total of all 19 (GI-33). January to August come from the ICQS electricity consumption report; September to December are each the June–August average (rounded so the year matches), the method that report uses for its yearly total. The generator does not write the file and the database does not load it.
 - **Zones and equipment are made up.** Meters carry generic labels such as "AHU-3" and generic zones such as "Zone A". They do not describe the real layout, rooms, floors or equipment locations of any complex.
 - **Readings** are hourly consumption from 8 Oct to 2 Dec 2026 (8 weeks), shaped like a 24/7 border complex: a cooling-driven daily curve, a weekday/weekend difference and noise. Each complex's electricity meters are separate loads that add up to the complex total; "Other building loads" is everything not sub-metered.
 - **Work orders and teams** are invented demo records.
@@ -17,6 +18,7 @@
 | `readings/<complex>.json` | Hourly readings, one per line, by meter then time |
 | `teams.json` | The 4 teams work orders are assigned to |
 | `work-orders.json` | WO-022, WO-025 and WO-027 (resolved, with savings), WO-029 (In progress) and WO-030 (Open), each with its steps, notes, events and resolution |
+| `monthly-electricity.json` | Monthly kWh for 2026, January first |
 | `anomaly-labels.json` | The fixed display labels A-101 to A-105 of the injected anomalies |
 
 ## Injected anomalies

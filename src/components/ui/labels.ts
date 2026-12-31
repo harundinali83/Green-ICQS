@@ -16,6 +16,18 @@ export const STATUS_LABELS = {
   Resolved: "Resolved",
 } as const satisfies Record<WorkOrderStatus, string>;
 
+/**
+ * Where a figure comes from (GI-33). The app mixes real and made-up numbers, so
+ * each headline figure or section says which it is.
+ */
+export type DataSource = "baseline" | "reported" | "synthetic";
+
+export const DATA_SOURCE_LABELS = {
+  baseline: "Demo baseline",
+  reported: "Reported",
+  synthetic: "Synthetic",
+} as const satisfies Record<DataSource, string>;
+
 /** The "Viewing as" options, as in the mockups. */
 export const ROLE_OPTION_LABELS = {
   FacilityManager: "Facility Manager",

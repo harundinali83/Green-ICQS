@@ -218,7 +218,7 @@ function unitLabel(unit: MeterUnit): string {
   return unit === "m3" ? "m³" : unit;
 }
 
-/** A factor value with at least two decimals, more if it has them: 0.454, 5.30, 0.74. */
+/** A factor value with at least two decimals, more if it has them: 0.454, 5.30, 0.739. */
 export function formatFactorValue(n: number): string {
   const decimals = (String(n).split(".")[1] ?? "").length;
   return Number.isInteger(n) ? String(n) : n.toFixed(Math.max(2, decimals));
