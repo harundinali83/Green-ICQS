@@ -1,6 +1,6 @@
 # Tickets
 
-The 33 MVP tickets, exported from the GitHub issues. The GitHub issue stays the place to track status.
+The 34 MVP tickets, exported from the GitHub issues. The GitHub issue stays the place to track status.
 
 | Ticket | Title | Area | Issue |
 |---|---|---|---|
@@ -37,3 +37,4 @@ The 33 MVP tickets, exported from the GitHub issues. The GitHub issue stays the 
 | [GI-31](GI-31-reload-the-seed-when-the-seed-files-change.md) | Reload the seed when the seed files change | database | [#62](https://github.com/harundinali83/Green-ICQS/issues/62) |
 | [GI-32](GI-32-keep-one-vercel-project.md) | Keep one Vercel project | docs | [#65](https://github.com/harundinali83/Green-ICQS/issues/65) |
 | [GI-33](GI-33-monthly-energy-and-carbon.md) | Monthly energy and carbon | full stack | [#67](https://github.com/harundinali83/Green-ICQS/issues/67) |
+| [GI-34](GI-34-show-only-bsi.md) | Show only Bangunan Sultan Iskandar | full stack | [#69](https://github.com/harundinali83/Green-ICQS/issues/69) |

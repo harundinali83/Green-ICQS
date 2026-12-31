@@ -434,7 +434,7 @@ export interface WorkOrderList {
   counts: Record<WorkOrderTab, number>;
   /** The newest resolutions (by resolved date) among the filtered orders. */
   recentlyResolved: RecentlyResolvedItem[];
-  /** The pilot complexes by annual utility spend (as the complex switcher), for the complex filter. */
+  /** The complexes in the data by annual utility spend (as the complex switcher), for the complex filter. */
   complexes: ComplexOption[];
   /** The demo clock's "now" as a local ISO string: "today" on the screen. */
   now: string;

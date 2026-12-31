@@ -1,7 +1,7 @@
 // `npm run db:seed`: validates every file in data/ and loads it into the Neon
 // branch that DATABASE_URL points at (ticket GI-11, ARCHITECTURE.md 8.2).
 //
-//   npm run db:seed                  load (upsert) the seed
+//   npm run db:seed                  load the seed
 //   npm run db:seed -- --if-empty    load only if the branch has no reference data
 //   npm run db:seed -- --if-changed  load if the branch is empty or data/ has
 //                                    changed since its last load (GI-31)
@@ -12,7 +12,8 @@
 // A new, empty branch is seeded on its first deploy; a branch that already
 // holds data (production `main`, or a preview that inherited it) is reloaded
 // only when the deploy's data/ files differ from the fingerprint stored by the
-// last load. Work orders created in the app are never touched by a load.
+// last load. A load keeps the work orders created in the app, except those at
+// a complex or meter that is no longer in the seed (GI-34, src/db/seed.ts).
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";

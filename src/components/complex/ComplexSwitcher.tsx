@@ -8,7 +8,8 @@ import { switchComplexHref } from "./complexQuery";
 
 // The "Complex" select on the complex detail screen (GI-20). Choosing another
 // complex moves to its page with the same utility; the meter belongs to the
-// complex being left, so it is dropped (complexQuery.ts).
+// complex being left, so it is dropped (complexQuery.ts). With one complex
+// there is nothing to choose, so it shows nothing (GI-34).
 
 export function ComplexSwitcher({
   complexes,
@@ -21,6 +22,8 @@ export function ComplexSwitcher({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+
+  if (complexes.length < 2) return null;
 
   function onChange(id: string) {
     if (id === current || !complexes.some((c) => c.id === id)) return;

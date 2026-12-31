@@ -8,15 +8,15 @@
     "label": "A-102"
   },
   {
-    "anomalyId": "water-surge:ksab-water-main:2026-11-29T01:00:00+08:00",
+    "anomalyId": "water-surge:bsi-water-main:2026-11-29T01:00:00+08:00",
     "label": "A-103"
   },
   {
-    "anomalyId": "continuous-baseload-creep:ksab-chiller-1:2026-11-24T00:00:00+08:00",
+    "anomalyId": "continuous-baseload-creep:bsi-chiller-plant:2026-11-24T00:00:00+08:00",
     "label": "A-104"
   },
   {
-    "anomalyId": "continuous-baseload-creep:bkh-cold-chain:2026-11-21T00:00:00+08:00",
+    "anomalyId": "continuous-baseload-creep:bsi-cold-chain:2026-11-21T00:00:00+08:00",
     "label": "A-105"
   }
 ]

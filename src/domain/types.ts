@@ -30,7 +30,7 @@ export const NonEmptyTextSchema = z.string().trim().min(1, { error: "Required" }
 
 export const IdSchema = z.string().min(1);
 
-/** e.g. "bsi-johor", "ksab", "bkh". */
+/** e.g. "bsi-johor". */
 export const ComplexIdSchema = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { error: "Use a lowercase slug" });

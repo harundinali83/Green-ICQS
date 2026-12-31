@@ -88,8 +88,8 @@ describe("complex view URLs", () => {
   });
 
   it("keeps the utility and drops the meter when the complex changes", () => {
-    expect(switchComplexHref("ksab", "water")).toBe("/complexes/ksab?utility=water");
-    expect(switchComplexHref("ksab", "electricity")).toBe("/complexes/ksab");
+    expect(switchComplexHref("other-site", "water")).toBe("/complexes/other-site?utility=water");
+    expect(switchComplexHref("other-site", "electricity")).toBe("/complexes/other-site");
   });
 
   it("links a work order by its label", () => {
@@ -112,9 +112,11 @@ describe("ComplexDetail helpers", () => {
 });
 
 describe("ComplexDetail screen", () => {
-  it("lists every pilot complex for the switcher", async () => {
+  it("shows no complex switcher with the pilot site alone (GI-34)", async () => {
     const detail = await detailOf("bsi-johor");
-    expect(detail.complexes.map((c) => c.id)).toEqual(["bsi-johor", "ksab", "bkh"]);
+    expect(detail.complexes.map((c) => c.id)).toEqual(["bsi-johor"]);
+    render(<ComplexDetail detail={detail} />);
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 
   it("renders the default BSI electricity view as the mockup", async () => {
@@ -133,7 +135,7 @@ describe("ComplexDetail screen", () => {
     const ahu = chips.getByRole("link", { name: /AHU-3/ });
     expect(ahu.getAttribute("aria-current")).toBe("true");
     expect(ahu.textContent).toContain("1 alert");
-    expect(chips.getByRole("link", { name: "Chiller plant" }).getAttribute("href")).toBe(
+    expect(chips.getByRole("link", { name: /Chiller plant/ }).getAttribute("href")).toBe(
       "/complexes/bsi-johor?meter=bsi-chiller-plant",
     );
     expect(chips.getAllByRole("link")).toHaveLength(detail.meters.length);
@@ -166,24 +168,24 @@ describe("ComplexDetail screen", () => {
   });
 
   it("draws no shaded band for a meter with no anomalies", async () => {
-    const detail = await detailOf("bsi-johor", "electricity", "bsi-chiller-plant");
+    const detail = await detailOf("bsi-johor", "electricity", "bsi-ahu-1");
     expect(detail.meter?.alertCount).toBe(0);
     expect(detail.chart.anomalyBands).toEqual([]);
     expect(detail.chart.points.length).toBeGreaterThan(0);
 
     render(<ComplexDetail detail={detail} />);
-    expect(screen.getByRole("img", { name: /Chiller plant hourly consumption/ })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /AHU-1 hourly consumption/ })).toBeTruthy();
     expect(screen.queryByText(/Anomaly period/, { selector: "li" })).toBeNull();
     expect(screen.getByText("No ongoing anomaly on this meter")).toBeTruthy();
   });
 
   it("shows a water view in m³ at the water tariff", async () => {
-    const detail = await detailOf("ksab", "water");
+    const detail = await detailOf("bsi-johor", "water");
     render(<ComplexDetail detail={detail} />);
     const toggle = within(screen.getByRole("group", { name: "Utility" }));
     expect(toggle.getByRole("link", { name: "Water" }).getAttribute("aria-current")).toBe("true");
     expect(within(screen.getByRole("group", { name: "Meter" })).getByRole("link", { name: /Water main/ }).getAttribute("href")).toBe(
-      "/complexes/ksab?utility=water&meter=ksab-water-main",
+      "/complexes/bsi-johor?utility=water&meter=bsi-water-main",
     );
     expect(screen.getAllByText(/m³/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/kWh/)).toBeNull();
@@ -192,9 +194,10 @@ describe("ComplexDetail screen", () => {
 
   it("keeps the utility when switching complex", async () => {
     const detail = await detailOf("bsi-johor", "water");
-    render(<ComplexDetail detail={detail} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Complex" }), { target: { value: "ksab" } });
-    expect(push).toHaveBeenCalledWith("/complexes/ksab?utility=water");
+    const other = { ...detail.complexes[0], id: "other-site", shortName: "Other site" };
+    render(<ComplexDetail detail={{ ...detail, complexes: [...detail.complexes, other] }} />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Complex" }), { target: { value: "other-site" } });
+    expect(push).toHaveBeenCalledWith("/complexes/other-site?utility=water");
   });
 
   it("says so when the complex has no meter for the utility", async () => {
@@ -208,7 +211,7 @@ describe("ComplexDetail screen", () => {
     const detail = await detailOf("bsi-johor");
     const ahu = detail.anomalies.find((a) => a.open && a.meterId === "bsi-ahu-3");
     expect(worstOpenSeverity(detail.anomalies, "bsi-ahu-3")).toBe(ahu?.severity);
-    expect(worstOpenSeverity(detail.anomalies, "bsi-chiller-plant")).toBeNull();
+    expect(worstOpenSeverity(detail.anomalies, "bsi-ahu-1")).toBeNull();
   });
 });
 

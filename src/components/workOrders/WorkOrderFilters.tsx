@@ -13,6 +13,7 @@ import { workOrdersHref, type WorkOrdersView } from "./workOrdersQuery";
 // Every change goes to the URL (workOrdersQuery.ts), and the page re-renders
 // from it: the selects push a new URL, typing replaces it after a short pause
 // (Enter applies it at once), so the back button is not filled with keystrokes.
+// The complex filter shows only when there is more than one complex (GI-34).
 
 /** Most severe first, as the mockup. */
 const SEVERITIES: readonly Severity[] = ["critical", "high", "medium", "low"];
@@ -75,17 +76,19 @@ export function WorkOrderFilters({ view, complexes }: { view: WorkOrdersView; co
         applySearch(search);
       }}
     >
-      <label className={LABEL}>
-        Complex
-        <select value={view.complex ?? ""} onChange={(e) => onComplex(e.target.value)} className={`${CONTROL} min-w-[150px]`}>
-          <option value="">All complexes</option>
-          {complexes.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.shortName}
-            </option>
-          ))}
-        </select>
-      </label>
+      {complexes.length > 1 ? (
+        <label className={LABEL}>
+          Complex
+          <select value={view.complex ?? ""} onChange={(e) => onComplex(e.target.value)} className={`${CONTROL} min-w-[150px]`}>
+            <option value="">All complexes</option>
+            {complexes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.shortName}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <label className={LABEL}>
         Severity
         <select value={view.severity ?? ""} onChange={(e) => onSeverity(e.target.value)} className={`${CONTROL} min-w-[140px]`}>

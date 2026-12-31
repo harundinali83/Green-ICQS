@@ -3,7 +3,7 @@
 ## 1. Purpose
 
 ### Who It Is For
-- **Primary MVP User — ICQS Facility / Energy Manager:** Oversees daily utility performance, maintenance follow-through, and energy/water efficiency at an ICQS border complex (such as Bangunan Sultan Iskandar, Sultan Abu Bakar, or Bukit Kayu Hitam).
+- **Primary MVP User — ICQS Facility / Energy Manager:** Oversees daily utility performance, maintenance follow-through, and energy/water efficiency at the pilot ICQS border complex, Bangunan Sultan Iskandar (BSI).
 - **Secondary MVP User — Facility Engineering / Maintenance Lead:** Reviews flagged equipment/utility anomalies and executes corrective work orders.
 - **Stakeholder Context — Ministry of Home Affairs (MOHA / KDN):** Sole asset owner, utility budget custodian, and policy enforcer across 19 ICQS border complexes (representing RM26.87M in annual utility spend out of RM52.83M across 30 MOHA installations), aligned with **EECA 2024** (≥21,600 GJ/yr compliance threshold, ISO 50001 / Registered Energy Managers), **RMK-13**, and **WST 2040**.
 
@@ -20,7 +20,7 @@ Demonstrate a working, end-to-end **Monitor → Detect → Act → Track & Repor
 Rule of thumb: If a feature does not support the core **Monitor → Detect → Act → Track & Report** demo loop or pass a clear *"so that..."* user value check, it is out of scope for v1.
 
 ### In Scope (MVP v1)
-- **Monitor:** View baseline vs. recent electricity and water consumption metrics for sample/pilot ICQS complexes (e.g., Bangunan Sultan Iskandar, Sultan Abu Bakar, Bukit Kayu Hitam).
+- **Monitor:** View baseline vs. recent electricity and water consumption metrics for the pilot site, Bangunan Sultan Iskandar. The other 18 ICQS complexes count only in the portfolio totals (GI-34).
 - **Detect:** Surface rule-based / threshold-driven utility anomalies (such as abnormal AHU draw, off-peak/continuous load spikes, or water usage surges) with severity and likely cause.
 - **Act:** Convert a detected anomaly into a structured maintenance work order/action item with recommended intervention steps and status tracking (`Open` → `In Progress` → `Resolved`).
 - **Track & Report:** Calculate and display estimated cost savings (RM) and CO₂ reduction once an intervention is logged/resolved, plus a high-level summary tying savings to EECA 2024 / RMK-13 / WST 2040 targets.
@@ -80,4 +80,4 @@ Rule of thumb: If a feature does not support the core **Monitor → Detect → A
   2. Will the MVP persist work-order state changes in memory/client state, a lightweight database, or local/API routes?
      **Answer:** a lightweight hosted database, Neon Postgres, so every reviewer sees one shared demo state. Each environment uses its own Neon branch.
   3. Which 1–2 ICQS complexes and anomaly scenarios will serve as the primary walkthrough in the capstone demo?
-     **Answer:** BSI Johor (AHU overconsumption) and KSAB (night-time water surge).
+     **Answer:** BSI Johor only (GI-34): AHU overconsumption and a night-time water surge.

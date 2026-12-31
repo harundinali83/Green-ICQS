@@ -2,7 +2,7 @@
 //
 //   npm run seed:generate
 //
-// Writes the synthetic demo data in `data/`: 3 pilot complexes, their meters,
+// Writes the synthetic demo data in `data/`: the pilot site, its meters,
 // 8 weeks of hourly readings up to 2 Dec 2026, the teams, the 5 seeded work
 // orders and the labels of the 5 injected anomalies (A-101 to A-105). Every
 // random number comes from a seeded generator, so running it twice writes
@@ -78,7 +78,8 @@ const RANDOM_SEED = 20261202;
 
 const portfolio: Portfolio = { complexCount: 19, annualSpendRM: 26_870_000 };
 
-// Names, states and annual spend are the public capstone figures; floor areas are illustrative.
+// The pilot site alone (GI-34): the other 18 complexes count only in `portfolio`.
+// Its name, state and annual spend are the public capstone figures; the floor area is illustrative.
 const complexes: Complex[] = [
   {
     id: "bsi-johor",
@@ -87,22 +88,6 @@ const complexes: Complex[] = [
     state: "Johor",
     floorAreaM2: 120_000,
     annualUtilitySpendRM: 15_200_000,
-  },
-  {
-    id: "ksab",
-    name: "Kompleks Sultan Abu Bakar",
-    shortName: "KSAB",
-    state: "Johor",
-    floorAreaM2: 45_000,
-    annualUtilitySpendRM: 5_020_000,
-  },
-  {
-    id: "bkh",
-    name: "Bukit Kayu Hitam",
-    shortName: "BKH",
-    state: "Kedah",
-    floorAreaM2: 30_000,
-    annualUtilitySpendRM: 1_980_000,
   },
 ];
 
@@ -138,7 +123,7 @@ interface MeterSpec {
   normal: (slot: Slot) => number;
   /** Noise: each reading is multiplied by 1 ± up to this. */
   noise: number;
-  /** Multiplier for the injected anomaly (or a small recent shift); 1 when nothing is injected. */
+  /** Multiplier for the injected anomaly; 1 when nothing is injected. */
   inject?: (slot: Slot) => number;
 }
 
@@ -166,33 +151,18 @@ function creep(startIso: string, from: number, to: number): (slot: Slot) => numb
   };
 }
 
-/** A level shift over the last 7 days (26 Nov – 2 Dec), well below any rule's threshold. */
-function recentShift(factor: number): (slot: Slot) => number {
-  const from = at("2026-11-26T00:00:00+08:00");
-  return ({ ms }) => (ms >= from ? factor : 1);
-}
-
 // Scales tuned so the overview, complex and anomaly screens show the mockups'
 // figures (see tests/data/seed.test.ts for the targets).
 const TUNING = {
-  bsiOtherLoads: 133,
+  bsiOtherLoads: 30,
+  bsiAhu1: 60,
   bsiAhu3: 216.11,
   bsiChiller: 160,
   bsiLightingNight: 178.3,
   bsiLightingDay: 230,
-  bsiWaterNight: 3,
-  bsiWaterDay: 6,
-  bsiWaterShift: 1.01,
-  ksabOtherLoads: 292,
-  ksabChillerMin: 80,
-  ksabWaterNight: 4.5,
-  ksabWaterDay: 8.77,
-  bkhOtherLoads: 126.2,
-  bkhAhu1: 60,
-  bkhColdChainMin: 40,
-  bkhWaterNight: 1.2,
-  bkhWaterDay: 3,
-  bkhWaterShift: 0.997,
+  bsiColdChainMin: 40,
+  bsiWaterNight: 4.5,
+  bsiWaterDay: 8.77,
 };
 
 /** Water use: a night level, and a daytime level with a midday peak. */
@@ -204,10 +174,14 @@ const otherLoads = (level: number) => (s: Slot) =>
   level * (0.8 + 0.3 * cooling(s.hour)) * (s.weekend ? 0.9 : 1);
 
 const SPECS: MeterSpec[] = [
-  // BSI Johor
   {
     meter: meter("bsi-johor", "bsi-other-loads", "Other building loads", "All zones", "whole-building"),
     normal: otherLoads(TUNING.bsiOtherLoads),
+    noise: 0.02,
+  },
+  {
+    meter: meter("bsi-johor", "bsi-ahu-1", "AHU-1", "Zone A", "AHU"),
+    normal: (s) => TUNING.bsiAhu1 * (0.8 + 0.35 * cooling(s.hour)),
     noise: 0.02,
   },
   {
@@ -221,6 +195,8 @@ const SPECS: MeterSpec[] = [
     meter: meter("bsi-johor", "bsi-chiller-plant", "Chiller plant", "Zone B", "chiller"),
     normal: (s) => TUNING.bsiChiller * (0.7 + 0.5 * cooling(s.hour)),
     noise: 0.02,
+    // A-104: chiller baseload creeping up from 24 Nov, about +14% over the run.
+    inject: creep("2026-11-24T00:00:00+08:00", 0.11, 0.19),
   },
   {
     meter: meter("bsi-johor", "bsi-lighting-lp2", "Lighting LP-2", "Zone C", "lighting"),
@@ -230,56 +206,18 @@ const SPECS: MeterSpec[] = [
     inject: ({ ms, hour }) => (ms >= at("2026-11-30T22:00:00+08:00") && isNight(hour) ? 1.222 : 1),
   },
   {
-    meter: meter("bsi-johor", "bsi-water-main", "Water main", "All zones", "water-main"),
-    normal: water(TUNING.bsiWaterNight, TUNING.bsiWaterDay),
-    noise: 0.03,
-    inject: recentShift(TUNING.bsiWaterShift),
-  },
-
-  // KSAB
-  {
-    meter: meter("ksab", "ksab-other-loads", "Other building loads", "All zones", "whole-building"),
-    normal: otherLoads(TUNING.ksabOtherLoads),
-    noise: 0.02,
-  },
-  {
-    meter: meter("ksab", "ksab-chiller-1", "Chiller-1", "Zone A", "chiller"),
-    normal: (s) => TUNING.ksabChillerMin * (1 + 0.75 * cooling(s.hour)),
-    noise: 0.008,
-    // A-104: Chiller-1 baseload creeping up from 24 Nov, about +14% over the run.
-    inject: creep("2026-11-24T00:00:00+08:00", 0.105, 0.185),
-  },
-  {
-    meter: meter("ksab", "ksab-water-main", "Water main", "All zones", "water-main"),
-    normal: water(TUNING.ksabWaterNight, TUNING.ksabWaterDay),
-    noise: 0.03,
-    // A-103: night-time flow 3.8× expected from 29 Nov, 01:00.
-    inject: ({ ms, hour }) => (ms >= at("2026-11-29T01:00:00+08:00") && isNight(hour) ? 3.8 : 1),
-  },
-
-  // BKH
-  {
-    meter: meter("bkh", "bkh-other-loads", "Other building loads", "All zones", "whole-building"),
-    normal: otherLoads(TUNING.bkhOtherLoads),
-    noise: 0.02,
-  },
-  {
-    meter: meter("bkh", "bkh-ahu-1", "AHU-1", "Zone A", "AHU"),
-    normal: (s) => TUNING.bkhAhu1 * (0.8 + 0.35 * cooling(s.hour)),
-    noise: 0.02,
-  },
-  {
-    meter: meter("bkh", "bkh-cold-chain", "Cold-chain store", "Zone B", "cold-chain"),
-    normal: (s) => TUNING.bkhColdChainMin * (1 + 0.15 * cooling(s.hour)),
+    meter: meter("bsi-johor", "bsi-cold-chain", "Cold-chain store", "Zone B", "cold-chain"),
+    normal: (s) => TUNING.bsiColdChainMin * (1 + 0.15 * cooling(s.hour)),
     noise: 0.004,
     // A-105: cold-chain store baseload creeping up from 21 Nov, about +8% over the run.
     inject: creep("2026-11-21T00:00:00+08:00", 0.065, 0.095),
   },
   {
-    meter: meter("bkh", "bkh-water-main", "Water main", "All zones", "water-main"),
-    normal: water(TUNING.bkhWaterNight, TUNING.bkhWaterDay),
+    meter: meter("bsi-johor", "bsi-water-main", "Water main", "All zones", "water-main"),
+    normal: water(TUNING.bsiWaterNight, TUNING.bsiWaterDay),
     noise: 0.03,
-    inject: recentShift(TUNING.bkhWaterShift),
+    // A-103: night-time flow 3.8× expected from 29 Nov, 01:00.
+    inject: ({ ms, hour }) => (ms >= at("2026-11-29T01:00:00+08:00") && isNight(hour) ? 3.8 : 1),
   },
 ];
 
@@ -358,9 +296,9 @@ interface InjectedAnomaly {
 export const INJECTED_ANOMALIES: readonly InjectedAnomaly[] = [
   { label: "A-101", ruleId: "ahu-overconsumption", meterId: "bsi-ahu-3", start: "2026-11-27T14:00:00+08:00", severity: "critical" },
   { label: "A-102", ruleId: "off-hours-load", meterId: "bsi-lighting-lp2", start: "2026-11-30T22:00:00+08:00", severity: "medium" },
-  { label: "A-103", ruleId: "water-surge", meterId: "ksab-water-main", start: "2026-11-29T01:00:00+08:00", severity: "critical" },
-  { label: "A-104", ruleId: "continuous-baseload-creep", meterId: "ksab-chiller-1", start: "2026-11-24T00:00:00+08:00", severity: "medium" },
-  { label: "A-105", ruleId: "continuous-baseload-creep", meterId: "bkh-cold-chain", start: "2026-11-21T00:00:00+08:00", severity: "low" },
+  { label: "A-103", ruleId: "water-surge", meterId: "bsi-water-main", start: "2026-11-29T01:00:00+08:00", severity: "critical" },
+  { label: "A-104", ruleId: "continuous-baseload-creep", meterId: "bsi-chiller-plant", start: "2026-11-24T00:00:00+08:00", severity: "medium" },
+  { label: "A-105", ruleId: "continuous-baseload-creep", meterId: "bsi-cold-chain", start: "2026-11-21T00:00:00+08:00", severity: "low" },
 ];
 
 const injectedId = (label: string) => {
@@ -411,9 +349,9 @@ const PLANS: WorkOrderPlan[] = [
   {
     number: 22,
     // Earlier anomalies, before A-101: their faults are not in the seeded readings.
-    anomalyId: anomalyId("water-surge", "ksab-water-main", "2026-10-23T23:00:00+08:00"),
+    anomalyId: anomalyId("water-surge", "bsi-water-main", "2026-10-23T23:00:00+08:00"),
     anomalyLabel: "A-088",
-    meterId: "ksab-water-main",
+    meterId: "bsi-water-main",
     rule: waterSurge,
     title: "Repair leaking cistern",
     severity: "medium",
@@ -445,9 +383,9 @@ const PLANS: WorkOrderPlan[] = [
   },
   {
     number: 25,
-    anomalyId: anomalyId("ahu-overconsumption", "bkh-ahu-1", "2026-10-29T10:00:00+08:00"),
+    anomalyId: anomalyId("ahu-overconsumption", "bsi-ahu-1", "2026-10-29T10:00:00+08:00"),
     anomalyLabel: "A-093",
-    meterId: "bkh-ahu-1",
+    meterId: "bsi-ahu-1",
     rule: ahuOverconsumption,
     title: "Replace AHU-1 filters",
     severity: "high",
@@ -515,9 +453,9 @@ const PLANS: WorkOrderPlan[] = [
     number: 29,
     anomalyId: injectedId("A-104"),
     anomalyLabel: "A-104",
-    meterId: "ksab-chiller-1",
+    meterId: "bsi-chiller-plant",
     rule: baseloadCreep,
-    title: "Investigate Chiller-1 baseload creep",
+    title: "Investigate Chiller plant baseload creep",
     severity: "medium",
     assigneeTeamId: "mechanical-team-b",
     // Before the demo date (2 Dec), so the work-orders list shows an overdue order (GI-23).
@@ -540,7 +478,7 @@ const PLANS: WorkOrderPlan[] = [
     number: 30,
     anomalyId: injectedId("A-103"),
     anomalyLabel: "A-103",
-    meterId: "ksab-water-main",
+    meterId: "bsi-water-main",
     rule: waterSurge,
     title: "Trace night-time flow on water main",
     severity: "critical",
@@ -689,8 +627,6 @@ export function seedFiles(seed: Seed = buildSeed()): Record<SeedFile, string> {
     "work-orders.json": seed.workOrders,
     "anomaly-labels.json": seed.anomalyLabels,
     "readings/bsi-johor.json": seed.readings["bsi-johor"],
-    "readings/ksab.json": seed.readings.ksab,
-    "readings/bkh.json": seed.readings.bkh,
   };
   const files = {} as Record<SeedFile, string>;
   for (const file of Object.keys(SEED_FILE_SCHEMAS) as SeedFile[]) {

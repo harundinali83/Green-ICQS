@@ -50,19 +50,14 @@ export interface ReportTotals {
   waterActions: number;
 }
 
-export interface ComplexSavings {
-  complexId: ComplexId;
-  shortName: string;
-  savedRM: number;
-  actions: number;
-}
-
 export interface PilotCoverage {
+  /** "Bangunan Sultan Iskandar" */
+  pilotNames: string[];
   pilotComplexCount: number;
   portfolioComplexCount: number;
   pilotAnnualRM: number;
   portfolioAnnualRM: number;
-  /** Pilot spend ÷ portfolio spend, 0–1: 0.826 for "82.6% of spend". */
+  /** Pilot spend ÷ portfolio spend, 0–1: 0.566 for "56.6% of spend". */
   shareOfSpend: number;
 }
 
@@ -85,8 +80,6 @@ export interface SavingsReport {
   runRate: RunRate;
   target: TargetProgress;
   coverage: PilotCoverage;
-  /** Savings per pilot complex with resolved actions, most saved first. */
-  byComplex: ComplexSavings[];
   /** Every assumption behind the figures on the page. */
   assumptions: string[];
   policyNotes: PolicyNote[];
@@ -100,7 +93,7 @@ export interface SavingsReportInput {
   resolutions: readonly WorkOrderResolution[];
   /** Every work order; resolved ones give the table its titles and complexes. */
   workOrders: readonly WorkOrder[];
-  /** The pilot complexes. */
+  /** The pilot site; more than one complex is allowed. */
   complexes: readonly Complex[];
   meters: readonly Meter[];
   portfolio: Portfolio;
@@ -160,6 +153,7 @@ export function buildSavingsReport(input: SavingsReportInput): SavingsReport {
 
   const pilotAnnualRM = input.complexes.reduce((sum, c) => sum + c.annualUtilitySpendRM, 0);
   const coverage: PilotCoverage = {
+    pilotNames: input.complexes.map((c) => c.name),
     pilotComplexCount: input.complexes.length,
     portfolioComplexCount: portfolio.complexCount,
     pilotAnnualRM,
@@ -180,7 +174,6 @@ export function buildSavingsReport(input: SavingsReportInput): SavingsReport {
     runRate,
     target,
     coverage,
-    byComplex: savingsByComplex(actions),
     assumptions: [
       ...allAssumptions(factors),
       `Baseline: ${input.baselineDescription}`,
@@ -209,17 +202,6 @@ function sumActions(actions: readonly ResolvedAction[]): ReportTotals {
     avoidedTCO2e: kgToTonnes(avoidedKgCO2e),
     waterActions: actions.filter((a) => a.utility === "water").length,
   };
-}
-
-function savingsByComplex(actions: readonly ResolvedAction[]): ComplexSavings[] {
-  const byId = new Map<ComplexId, ComplexSavings>();
-  for (const a of actions) {
-    const entry = byId.get(a.complexId) ?? { complexId: a.complexId, shortName: a.complexShortName, savedRM: 0, actions: 0 };
-    entry.savedRM += a.savedRM;
-    entry.actions += 1;
-    byId.set(a.complexId, entry);
-  }
-  return [...byId.values()].sort((a, b) => b.savedRM - a.savedRM || a.shortName.localeCompare(b.shortName));
 }
 
 /**

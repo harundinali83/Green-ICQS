@@ -35,11 +35,7 @@ const meters: Meter[] = load("meters.json");
 const teams: Team[] = load("teams.json");
 const workOrders = load("work-orders.json");
 const anomalyLabels = load("anomaly-labels.json");
-const readings: Reading[] = [
-  ...load("readings/bsi-johor.json"),
-  ...load("readings/ksab.json"),
-  ...load("readings/bkh.json"),
-];
+const readings: Reading[] = load("readings/bsi-johor.json");
 
 const HOUR_MS = 3600 * 1000;
 const byNumber = (n: number) => {
@@ -92,11 +88,9 @@ describe("seed files", () => {
     expect(portfolio).toEqual({ complexCount: 19, annualSpendRM: 26_870_000 });
   });
 
-  it("has the 3 pilot complexes with their public annual spend", () => {
+  it("has only the pilot site, with its public annual spend (GI-34)", () => {
     expect(complexes.map((c) => [c.id, c.annualUtilitySpendRM])).toEqual([
       ["bsi-johor", 15_200_000],
-      ["ksab", 5_020_000],
-      ["bkh", 1_980_000],
     ]);
   });
 
@@ -159,9 +153,9 @@ describe("anomalies on the seed", () => {
     ).toEqual([
       ["A-101", "bsi-ahu-3", "ahu-overconsumption", "critical", "2026-11-27T14:00:00+08:00", null],
       ["A-102", "bsi-lighting-lp2", "off-hours-load", "medium", "2026-11-30T22:00:00+08:00", null],
-      ["A-103", "ksab-water-main", "water-surge", "critical", "2026-11-29T01:00:00+08:00", null],
-      ["A-104", "ksab-chiller-1", "continuous-baseload-creep", "medium", "2026-11-24T00:00:00+08:00", null],
-      ["A-105", "bkh-cold-chain", "continuous-baseload-creep", "low", "2026-11-21T00:00:00+08:00", null],
+      ["A-103", "bsi-water-main", "water-surge", "critical", "2026-11-29T01:00:00+08:00", null],
+      ["A-104", "bsi-chiller-plant", "continuous-baseload-creep", "medium", "2026-11-24T00:00:00+08:00", null],
+      ["A-105", "bsi-cold-chain", "continuous-baseload-creep", "low", "2026-11-21T00:00:00+08:00", null],
     ]);
   });
 
@@ -286,9 +280,7 @@ describe("mockup figures on the seed", () => {
     expect(
       complexes.map((c) => [c.id, vsBaseline(c.id, "electricity"), vsBaseline(c.id, "water")]),
     ).toEqual([
-      ["bsi-johor", "9.4", "1.2"],
-      ["ksab", "4.1", "31.0"],
-      ["bkh", "1.8", "-0.6"],
+      ["bsi-johor", "13.1", "31.4"],
     ]);
   });
 });

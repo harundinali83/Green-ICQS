@@ -39,9 +39,9 @@ const raw = () => readSeedFiles();
 describe("parseSeed", () => {
   it("validates the seed in data/", () => {
     const seed = parseSeed(raw());
-    expect(seed.complexes).toHaveLength(3);
-    expect(seed.meters).toHaveLength(12);
-    expect(seed.readings).toHaveLength(16_128);
+    expect(seed.complexes).toHaveLength(1);
+    expect(seed.meters).toHaveLength(7);
+    expect(seed.readings).toHaveLength(9_408);
     expect(seed.workOrders.map((o) => o.workOrder.number)).toEqual([22, 25, 27, 29, 30]);
   });
 
@@ -63,6 +63,10 @@ describe("parseSeed", () => {
     expect((error as Error).message).toContain("nothing was written");
   });
 
+  it.each(["complexes.json", "meters.json"] as const)("refuses an empty %s, which would delete every complex or meter (GI-34)", (file) => {
+    expect(() => parseSeed({ ...raw(), [file]: [] })).toThrow(/must not be empty/);
+  });
+
   it("rejects a work order whose step belongs to another order", () => {
     const orders = structuredClone(raw()["work-orders.json"]) as { steps: { workOrderId: string }[] }[];
     orders[0].steps[0].workOrderId = "00000000-0000-4000-8000-000000000000";
@@ -73,7 +77,7 @@ describe("parseSeed", () => {
 describe("loadSeed", () => {
   it("writes nothing when a seed file fails validation", async () => {
     const { db, touched } = untouchableDb();
-    const broken: RawSeedFiles = { ...raw(), "readings/ksab.json": [{ meterId: "", value: -1 }] };
+    const broken: RawSeedFiles = { ...raw(), "readings/bsi-johor.json": [{ meterId: "", value: -1 }] };
     await expect(loadSeed(db, broken)).rejects.toBeInstanceOf(SeedValidationError);
     expect(touched()).toBe(false);
   });

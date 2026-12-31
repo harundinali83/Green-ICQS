@@ -18,11 +18,7 @@ const reference = {
   complexes: loadSeedFile("complexes.json"),
   meters: loadSeedFile("meters.json"),
 };
-const readings = [
-  ...loadSeedFile("readings/bsi-johor.json"),
-  ...loadSeedFile("readings/ksab.json"),
-  ...loadSeedFile("readings/bkh.json"),
-];
+const readings = loadSeedFile("readings/bsi-johor.json");
 const workOrders = loadSeedFile("work-orders.json");
 const teams = loadSeedFile("teams.json");
 

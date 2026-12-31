@@ -4,7 +4,7 @@ import type { Rule } from "./types";
 
 // continuous-baseload-creep: the load a meter never drops below (its daily
 // minimum) creeping up day after day, e.g. a chiller that no longer cycles off
-// or a cold-chain store losing its door seals (the KSAB Chiller-1 and BKH
+// or a cold-chain store losing its door seals (the Chiller plant and
 // cold-chain anomalies in the demo).
 //
 // A day counts when its lowest hourly reading is above the lowest baseline

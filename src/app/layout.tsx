@@ -19,7 +19,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },
   description:
-    "Energy and water monitoring, anomaly detection and work orders for ICQS complexes.",
+    "Energy and water monitoring, anomaly detection and work orders for Bangunan Sultan Iskandar.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

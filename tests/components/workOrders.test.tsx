@@ -50,11 +50,12 @@ function deps() {
   };
 }
 
-/** The screen for a URL query, as the page renders it. */
-async function renderView(query: Record<string, string> = {}) {
+/** The screen for a URL query; `secondSite` adds one, so the complex filter shows (GI-34). */
+async function renderView(query: Record<string, string> = {}, { secondSite = false } = {}) {
   const view = parseWorkOrdersQuery(query);
   const list = await listWorkOrders({ tab: view.tab, complexId: view.complex, severity: view.severity, search: view.q }, deps());
-  render(<WorkOrdersList list={list} view={view} />);
+  const other = { ...list.complexes[0], id: "other-site", shortName: "Other site" };
+  render(<WorkOrdersList list={secondSite ? { ...list, complexes: [...list.complexes, other] } : list} view={view} />);
   return { view, list };
 }
 
@@ -90,10 +91,10 @@ describe("work-orders view URLs", () => {
   });
 
   it("round-trips tab, complex, severity and search", () => {
-    const href = workOrdersHref({ tab: "active", complex: "ksab", severity: "high", q: " water main " });
-    expect(href).toBe("/work-orders?tab=active&complex=ksab&severity=high&q=water+main");
+    const href = workOrdersHref({ tab: "active", complex: "bsi-johor", severity: "high", q: " water main " });
+    expect(href).toBe("/work-orders?tab=active&complex=bsi-johor&severity=high&q=water+main");
     const query = Object.fromEntries(new URL(href, "http://x").searchParams);
-    expect(parseWorkOrdersQuery(query)).toEqual({ tab: "active", complex: "ksab", severity: "high", q: "water main" });
+    expect(parseWorkOrdersQuery(query)).toEqual({ tab: "active", complex: "bsi-johor", severity: "high", q: "water main" });
   });
 
   it("falls back on unknown values and takes the first of repeated ones", () => {
@@ -111,7 +112,7 @@ describe("work-orders view URLs", () => {
   });
 
   it("resets filters but keeps the tab", () => {
-    const view = parseWorkOrdersQuery({ tab: "resolved", complex: "bkh", q: "ahu" });
+    const view = parseWorkOrdersQuery({ tab: "resolved", complex: "bsi-johor", q: "ahu" });
     expect(hasFilters(view)).toBe(true);
     expect(resetFiltersHref(view)).toBe("/work-orders?tab=resolved");
     expect(hasFilters({ tab: "active" })).toBe(false);
@@ -135,7 +136,7 @@ describe("WorkOrdersList screen", () => {
     expect(rows.map((r) => within(r).getAllByRole("link")[0].textContent)).toEqual([
       "WO-031 · Fix AHU-3 overconsumption",
       "WO-030 · Trace night-time flow on water main",
-      "WO-029 · Investigate Chiller-1 baseload creep",
+      "WO-029 · Investigate Chiller plant baseload creep",
       "WO-027 · Restore lighting schedule, Zone C",
       "WO-025 · Replace AHU-1 filters",
       "WO-022 · Repair leaking cistern",
@@ -158,8 +159,8 @@ describe("WorkOrdersList screen", () => {
     const resolved = within(screen.getByRole("table", { name: /Recently resolved/ }));
     expect(resolved.getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual([
       "WO-027 · Restore lighting schedule, Zone CBSI JohorResolved 12 NovRM 3,541 est. saved",
-      "WO-025 · Replace AHU-1 filtersBKHResolved 4 NovRM 7,355 est. saved",
-      "WO-022 · Repair leaking cisternKSABResolved 28 OctRM 3,498 est. saved",
+      "WO-025 · Replace AHU-1 filtersBSI JohorResolved 4 NovRM 7,355 est. saved",
+      "WO-022 · Repair leaking cisternBSI JohorResolved 28 OctRM 3,498 est. saved",
     ]);
     expect(screen.getByRole("link", { name: "See savings report" }).getAttribute("href")).toBe(REPORT_HREF);
     expect(REPORT_HREF).toBe("/report");
@@ -191,13 +192,13 @@ describe("WorkOrdersList screen", () => {
   });
 
   it("keeps the filters in the tab links and the counts follow them", async () => {
-    await renderView({ complex: "ksab", q: "water" });
+    await renderView({ complex: "bsi-johor", q: "water" }, { secondSite: true });
     const tabs = within(screen.getByRole("navigation", { name: "Status" }));
     expect(tabs.getByRole("link", { name: "Active 1" }).getAttribute("href")).toBe(
-      "/work-orders?tab=active&complex=ksab&q=water",
+      "/work-orders?tab=active&complex=bsi-johor&q=water",
     );
-    expect(tabs.getByRole("link", { name: "All 2" }).getAttribute("href")).toBe("/work-orders?complex=ksab&q=water");
-    expect((screen.getByRole("combobox", { name: "Complex" }) as HTMLSelectElement).value).toBe("ksab");
+    expect(tabs.getByRole("link", { name: "All 2" }).getAttribute("href")).toBe("/work-orders?complex=bsi-johor&q=water");
+    expect((screen.getByRole("combobox", { name: "Complex" }) as HTMLSelectElement).value).toBe("bsi-johor");
     expect((screen.getByRole("searchbox", { name: "Search" }) as HTMLInputElement).value).toBe("water");
     expect(within(screen.getByRole("status")).getByRole("link", { name: "Reset filters" }).getAttribute("href")).toBe(
       "/work-orders",
@@ -205,7 +206,7 @@ describe("WorkOrdersList screen", () => {
   });
 
   it("shows a clear message and a reset-filters link when nothing matches", async () => {
-    await renderView({ tab: "active", complex: "bkh", severity: "low" });
+    await renderView({ tab: "active", severity: "low" });
     const table = screen.getByRole("table", { name: /Active work orders/ });
     expect(within(table).getByText("No active work orders match these filters.")).toBeTruthy();
     expect(within(table).getByRole("link", { name: "Reset filters" }).getAttribute("href")).toBe("/work-orders?tab=active");
@@ -231,27 +232,33 @@ describe("WorkOrdersList screen", () => {
 
 describe("WorkOrderFilters", () => {
   it("puts the complex and severity in the URL, keeping the tab", async () => {
-    await renderView({ tab: "active" });
-    fireEvent.change(screen.getByRole("combobox", { name: "Complex" }), { target: { value: "ksab" } });
-    expect(router.push).toHaveBeenLastCalledWith("/work-orders?tab=active&complex=ksab");
+    await renderView({ tab: "active" }, { secondSite: true });
+    fireEvent.change(screen.getByRole("combobox", { name: "Complex" }), { target: { value: "bsi-johor" } });
+    expect(router.push).toHaveBeenLastCalledWith("/work-orders?tab=active&complex=bsi-johor");
     fireEvent.change(screen.getByRole("combobox", { name: "Severity" }), { target: { value: "high" } });
     expect(router.push).toHaveBeenLastCalledWith("/work-orders?tab=active&severity=high");
   });
 
   it("clears a filter when 'All complexes' or 'Any severity' is chosen", async () => {
-    await renderView({ complex: "ksab", severity: "high" });
+    await renderView({ complex: "bsi-johor", severity: "high" }, { secondSite: true });
     fireEvent.change(screen.getByRole("combobox", { name: "Complex" }), { target: { value: "" } });
     expect(router.push).toHaveBeenLastCalledWith("/work-orders?severity=high");
     fireEvent.change(screen.getByRole("combobox", { name: "Severity" }), { target: { value: "" } });
-    expect(router.push).toHaveBeenLastCalledWith("/work-orders?complex=ksab");
+    expect(router.push).toHaveBeenLastCalledWith("/work-orders?complex=bsi-johor");
   });
 
   it("lists the severities most severe first", async () => {
-    await renderView();
+    await renderView({}, { secondSite: true });
     const options = within(screen.getByRole("combobox", { name: "Severity" })).getAllByRole("option");
     expect(options.map((o) => o.textContent)).toEqual(["Any severity", "Critical", "High", "Medium", "Low"]);
     const complexes = within(screen.getByRole("combobox", { name: "Complex" })).getAllByRole("option");
-    expect(complexes.map((o) => o.textContent)).toEqual(["All complexes", "BSI Johor", "KSAB", "BKH"]);
+    expect(complexes.map((o) => o.textContent)).toEqual(["All complexes", "BSI Johor", "Other site"]);
+  });
+
+  it("has no complex filter with the pilot site alone (GI-34)", async () => {
+    await renderView();
+    expect(screen.queryByRole("combobox", { name: "Complex" })).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Severity" })).toBeTruthy();
   });
 
   it("replaces the URL with the search after a pause, and at once on Enter", async () => {
@@ -297,9 +304,9 @@ describe("/work-orders page", () => {
     ]);
   });
 
-  it("shows every complex for an unknown complex id", async () => {
-    await renderPage({ complex: "nowhere" });
-    expect((screen.getByRole("combobox", { name: "Complex" }) as HTMLSelectElement).value).toBe("");
+  it.each(["nowhere", "ksab", "bsi-johor"])("ignores complex=%s and lists every order, unfiltered (GI-34)", async (complex) => {
+    await renderPage({ complex });
+    expect(screen.getByRole("status").textContent).toBe("6 work orders");
     expect(within(screen.getByRole("navigation", { name: "Status" })).getByRole("link", { name: "All 6" })).toBeTruthy();
   });
 });

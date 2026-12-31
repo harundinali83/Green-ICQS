@@ -25,7 +25,7 @@ const LATEST = "2026-12-03T16:40:00+08:00";
 const ANOMALIES = {
   a101: anomaly("A-101", "ahu-overconsumption", "bsi-ahu-3", "bsi-johor", "2026-11-27T14:00:00+08:00", "critical"),
   a102: anomaly("A-102", "off-hours-load", "bsi-lighting-lp2", "bsi-johor", "2026-11-30T22:00:00+08:00", "medium"),
-  a105: anomaly("A-105", "continuous-baseload-creep", "bkh-cold-chain", "bkh", "2026-11-21T00:00:00+08:00", "low"),
+  a105: anomaly("A-105", "continuous-baseload-creep", "bsi-cold-chain", "bsi-johor", "2026-11-21T00:00:00+08:00", "low"),
 };
 
 function anomaly(
@@ -73,17 +73,19 @@ export function repositoryContract(name: string, getRepos: () => Repositories): 
       expect(await getRepos().complexes.getPortfolio()).toEqual({ complexCount: 19, annualSpendRM: 26_870_000 });
     });
 
-    it("lists the three pilot complexes by id", async () => {
+    it("lists only the pilot site (GI-34)", async () => {
       const complexes = await getRepos().complexes.listComplexes();
-      expect(complexes.map((c) => c.id)).toEqual(["bkh", "bsi-johor", "ksab"]);
+      expect(complexes.map((c) => c.id)).toEqual(["bsi-johor"]);
     });
 
     it("gets a complex with its meters, or null", async () => {
       const bsi = await getRepos().complexes.getComplex("bsi-johor");
       expect(bsi?.shortName).toBe("BSI Johor");
       expect(bsi?.meters.map((m) => m.id)).toEqual([
+        "bsi-ahu-1",
         "bsi-ahu-3",
         "bsi-chiller-plant",
+        "bsi-cold-chain",
         "bsi-lighting-lp2",
         "bsi-other-loads",
         "bsi-water-main",
@@ -93,13 +95,10 @@ export function repositoryContract(name: string, getRepos: () => Repositories): 
 
     it("lists meters, all or one complex's, and gets one", async () => {
       const { complexes } = getRepos();
-      expect(await complexes.listMeters()).toHaveLength(12);
-      expect((await complexes.listMeters("ksab")).map((m) => m.id)).toEqual([
-        "ksab-chiller-1",
-        "ksab-other-loads",
-        "ksab-water-main",
-      ]);
-      expect(await complexes.getMeter("ksab-water-main")).toMatchObject({ utility: "water", unit: "m3" });
+      expect(await complexes.listMeters()).toHaveLength(7);
+      expect(await complexes.listMeters("bsi-johor")).toHaveLength(7);
+      expect(await complexes.listMeters("nowhere")).toEqual([]);
+      expect(await complexes.getMeter("bsi-water-main")).toMatchObject({ utility: "water", unit: "m3" });
       expect(await complexes.getMeter("no-such-meter")).toBeNull();
     });
 
@@ -118,14 +117,14 @@ export function repositoryContract(name: string, getRepos: () => Repositories): 
 
     it("reads several meters at once, by meter then time", async () => {
       const window = { from: new Date("2026-12-02T00:00:00+08:00"), to: new Date("2026-12-02T03:00:00+08:00") };
-      const readings = await getRepos().readings.forMeters(["ksab-water-main", "bsi-ahu-3"], window);
+      const readings = await getRepos().readings.forMeters(["bsi-water-main", "bsi-ahu-3"], window);
       expect(readings.map((r) => `${r.meterId} ${r.timestamp.slice(11, 13)}`)).toEqual([
         "bsi-ahu-3 00",
         "bsi-ahu-3 01",
         "bsi-ahu-3 02",
-        "ksab-water-main 00",
-        "ksab-water-main 01",
-        "ksab-water-main 02",
+        "bsi-water-main 00",
+        "bsi-water-main 01",
+        "bsi-water-main 02",
       ]);
       expect(await getRepos().readings.forMeters([], window)).toEqual([]);
     });
@@ -140,9 +139,10 @@ export function repositoryContract(name: string, getRepos: () => Repositories): 
       const store = getRepos().workOrders;
       expect((await store.list()).map((o) => o.number)).toEqual([30, 29, 27, 25, 22]);
       expect((await store.list({ status: ["Open", "InProgress"] })).map((o) => o.number)).toEqual([30, 29]);
-      expect((await store.list({ complexId: "ksab", status: ["Resolved"] })).map((o) => o.number)).toEqual([22]);
+      expect((await store.list({ complexId: "bsi-johor", status: ["Resolved"] })).map((o) => o.number)).toEqual([27, 25, 22]);
+      expect(await store.list({ complexId: "nowhere" })).toEqual([]);
       expect(await store.list({ status: [] })).toEqual([]);
-      const byAnomaly = await store.list({ anomalyId: "water-surge:ksab-water-main:2026-11-29T01:00:00+08:00" });
+      const byAnomaly = await store.list({ anomalyId: "water-surge:bsi-water-main:2026-11-29T01:00:00+08:00" });
       expect(byAnomaly.map((o) => o.anomalyLabel)).toEqual(["A-103"]);
     });
 

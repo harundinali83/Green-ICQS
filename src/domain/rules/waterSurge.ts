@@ -4,7 +4,7 @@ import { DAY_MS, HOURS_PER_DAY, completeDays, dayRuns, type Day } from "./days";
 import { buildFinding, detectRuns, mean } from "./runs";
 import type { Rule } from "./types";
 
-// water-surge: water flowing when it should not (the KSAB night-time surge in
+// water-surge: water flowing when it should not (the night-time surge in
 // the demo). Two triggers:
 //
 // - Night flow: during the complex's off-hours window (22:00–06:00), flow above

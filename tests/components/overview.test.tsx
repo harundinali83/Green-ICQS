@@ -78,13 +78,13 @@ describe("sinceText", () => {
 describe("PortfolioOverview on the seed", () => {
   it("shows the heading and the four KPI cards from the mockup", () => {
     render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Portfolio overview" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Overview" })).toBeTruthy();
     expect(
       screen.getByText(
-        "3 pilot complexes · 26 Nov – 2 Dec 2026 · compared with an hour-of-week median baseline (trailing 4 weeks)",
+        "Bangunan Sultan Iskandar · 26 Nov – 2 Dec 2026 · compared with an hour-of-week median baseline (trailing 4 weeks)",
       ),
     ).toBeTruthy();
-    expect(screen.getByText("RM 22.20M")).toBeTruthy();
+    expect(screen.getByText("Annual utility spend (BSI Johor)")).toBeTruthy();
     expect(screen.getByText("of RM 26.87M across all 19 ICQS complexes")).toBeTruthy();
     expect(screen.getByText("2 critical · 0 high · 2 medium · 1 low")).toBeTruthy();
     expect(screen.getByText("1 open · 1 in progress")).toBeTruthy();
@@ -101,30 +101,25 @@ describe("PortfolioOverview on the seed", () => {
     expect(SAVINGS_CAVEAT).toBe("MVP estimate on synthetic data");
   });
 
-  it("ranks complexes by spend, with deltas, badges and a link to each", () => {
+  it("shows only the pilot site, with deltas, badges and a link (GI-34)", () => {
     render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
-    const table = screen.getByRole("table", { name: /Pilot complexes by annual utility spend/ });
+    const table = screen.getByRole("table", { name: /BSI Johor: annual utility spend/ });
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows.map((r) => [...r.querySelectorAll("th, td")].map((c) => c.textContent))).toEqual([
-      ["Bangunan Sultan IskandarJohor", "RM 15.20M", "▲ +9.4% above baseline", "▲ +1.2% above baseline", "1 Critical1 Medium"],
-      ["Kompleks Sultan Abu BakarJohor", "RM 5.02M", "▲ +4.1% above baseline", "▲ +31.0% above baseline", "1 Critical1 Medium"],
-      ["Bukit Kayu HitamKedah", "RM 1.98M", "▲ +1.8% above baseline", "▼ −0.6% below baseline", "1 Low"],
+      ["Bangunan Sultan IskandarJohor", "RM 15.20M", "▲ +13.1% above baseline", "▲ +31.4% above baseline", "2 Critical2 Medium1 Low"],
     ]);
     const links = rows.map((r) => within(r).getByRole("link").getAttribute("href"));
-    expect(links).toEqual(["/complexes/bsi-johor", "/complexes/ksab", "/complexes/bkh"]);
+    expect(links).toEqual(["/complexes/bsi-johor"]);
 
     const tones = rows.map((r) => [...r.querySelectorAll("[data-tone]")].map((s) => s.getAttribute("data-tone")));
-    expect(tones).toEqual([
-      ["warning", "neutral"],
-      ["neutral", "warning"],
-      ["neutral", "better"],
-    ]);
+    expect(tones).toEqual([["warning", "warning"]]);
+    expect(document.body.textContent).not.toMatch(/KSAB|BKH|Abu Bakar|Kayu Hitam|pilot complex/i);
   });
 
-  it("shows the share bar with the other 16 complexes last", () => {
+  it("shows the share bar with the other 18 complexes last", () => {
     render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
     expect(
-      screen.getByRole("img", { name: /BSI Johor 56\.6%.*KSAB 18\.7%.*BKH 7\.4%.*Other 16 complexes 17\.4%/ }),
+      screen.getByRole("img", { name: /BSI Johor 56\.6%, Other 18 complexes 43\.4%/ }),
     ).toBeTruthy();
   });
 
@@ -137,7 +132,7 @@ describe("PortfolioOverview on the seed", () => {
       "Night-time water flow 3.8× expected",
       "AHU-3 drawing 38% above baseline",
       "Lighting LP-2 on outside schedule",
-      "Chiller-1 minimum load creeping up (+14%)",
+      "Chiller plant minimum load creeping up (+14%)",
       "Cold-chain store minimum load creeping up (+8%)",
     ]);
     expect(items.map((li) => within(li).getByRole("link").getAttribute("href"))).toEqual(
@@ -171,10 +166,10 @@ describe("PortfolioOverview edge cases", () => {
     };
     render(<PortfolioOverview energy={getEnergyOverview()} overview={quiet} />);
     expect(screen.getByText("No open anomalies.")).toBeTruthy();
-    expect(screen.getAllByText("None")).toHaveLength(3);
+    expect(screen.getAllByText("None")).toHaveLength(1);
     expect(screen.getByText("RM 0")).toBeTruthy();
     expect(screen.getByText(/0 resolved actions/)).toBeTruthy();
-    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(1);
   });
 
   it("says how many are shown when more anomalies are open than listed", () => {

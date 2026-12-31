@@ -164,8 +164,8 @@ describe("ReportScreen on the seed with WO-031 resolved", () => {
     expect(rows.map(rowText)).toEqual([
       "WO-031 · Fix AHU-3 overconsumption New BSI Johor 2 Dec 55,200 kWh RM 25,061 40.8",
       expect.stringMatching(/^WO-027 · .* BSI Johor 12 Nov 7,800 kWh RM 3,541 5\.8$/),
-      expect.stringMatching(/^WO-025 · .* BKH 4 Nov 16,200 kWh RM 7,355 12\.0$/),
-      expect.stringMatching(/^WO-022 · .* KSAB 28 Oct 660 m³ RM 3,498 —$/),
+      expect.stringMatching(/^WO-025 · .* BSI Johor 4 Nov 16,200 kWh RM 7,355 12\.0$/),
+      expect.stringMatching(/^WO-022 · .* BSI Johor 28 Oct 660 m³ RM 3,498 —$/),
     ]);
     expect(within(rows[0]).getByRole("link", { name: /WO-031/ }).getAttribute("href")).toBe("/work-orders/WO-031");
   });
@@ -189,23 +189,15 @@ describe("ReportScreen on the seed with WO-031 resolved", () => {
     expect(report.totals.savedRM).toBeCloseTo(sum, 9);
   });
 
-  it("shows savings by complex, most saved first", async () => {
-    await renderScreen();
-    const section = screen.getByRole("heading", { name: "Savings by complex" }).closest("section")!;
-    expect(within(section).getAllByRole("listitem").map(rowText)).toEqual([
-      "BSI Johor RM 28,602 · 2 actions",
-      "BKH RM 7,355 · 1 action",
-      "KSAB RM 3,498 · 1 action",
-    ]);
-  });
-
-  it("shows progress toward the target: RM 0.48M / yr, 12.0% of the lower target, 3 of 19 complexes", async () => {
+  it("shows progress toward the target: RM 0.48M / yr, 12.0% of the lower target, 1 of 19 complexes", async () => {
     await renderScreen();
     const panel = screen.getByRole("heading", { name: "Progress toward the annual target" }).closest("section")!;
     expect(textOf(panel)).toContain("RM 4.0M – RM 5.3M per year");
     expect(textOf(panel)).toContain("RM 0.48M / yr annualised run-rate");
-    expect(textOf(panel)).toContain("12.0% of the lower target · pilot covers 3 of 19 complexes (82.6% of spend)");
+    expect(textOf(panel)).toContain("12.0% of the lower target · pilot covers 1 of 19 complexes (56.6% of spend)");
     expect(within(panel).getByRole("img").getAttribute("aria-label")).toBeTruthy();
+    // One site, so no breakdown by complex (GI-34).
+    expect(screen.queryByText("Savings by complex")).toBeNull();
   });
 
   it("shows the three policy cards, with the period's tCO₂e and the water work orders", async () => {
@@ -225,7 +217,7 @@ describe("GI-26 acceptance criteria", () => {
   it("says MVP estimates on synthetic data in the subtitle and the progress panel", async () => {
     const report = await renderScreen();
     expect(reportSubtitle(report)).toBe(
-      "Pilot complexes · 1 Oct – 2 Dec 2026 · 4 resolved actions · MVP estimates on synthetic data",
+      "Bangunan Sultan Iskandar · 1 Oct – 2 Dec 2026 · 4 resolved actions · MVP estimates on synthetic data",
     );
     expect(screen.getByText(reportSubtitle(report))).toBeTruthy();
     const panel = screen.getByRole("heading", { name: "Progress toward the annual target" }).closest("section")!;
@@ -301,7 +293,6 @@ describe("an empty period", () => {
   it("says no actions were resolved and shows zeros", async () => {
     await renderScreen({ from: "2026-11-20", to: "2026-11-25" });
     expect(screen.getByText(EMPTY_ACTIONS)).toBeTruthy();
-    expect(screen.getByText("No savings in this period.")).toBeTruthy();
     expect(kpi("Cost avoided (est.)")).toMatch(/^Cost avoided \(est\.\)RM 00 resolved actions ?Basis:/);
     expect(screen.queryByText("New")).toBeNull();
   });
