@@ -12,6 +12,7 @@ describe("currentNavHref", () => {
     ["/work-orders/WO-031", "/work-orders"],
     ["/report", "/report"],
     ["/energy", "/energy"],
+    ["/solar", "/solar"],
   ])("%s marks %s", (path, expected) => {
     expect(currentNavHref(path)).toBe(expected);
   });

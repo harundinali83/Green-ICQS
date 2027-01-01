@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 export const NAV_ITEMS = [
   { href: "/", label: "Overview" },
   { href: "/energy", label: "Energy & carbon" },
+  { href: "/solar", label: "Solar" },
   { href: "/work-orders", label: "Work orders" },
   { href: "/report", label: "Report" },
 ] as const;
@@ -22,6 +23,7 @@ export function currentNavHref(pathname: string | null): (typeof NAV_ITEMS)[numb
   if (!pathname) return null;
   if (pathname === "/work-orders" || pathname.startsWith("/work-orders/")) return "/work-orders";
   if (pathname === "/energy" || pathname.startsWith("/energy/")) return "/energy";
+  if (pathname === "/solar" || pathname.startsWith("/solar/")) return "/solar";
   if (pathname === "/report" || pathname.startsWith("/report/")) return "/report";
   if (pathname === "/" || pathname.startsWith("/complexes/") || pathname.startsWith("/anomalies/")) return "/";
   return null;
@@ -30,20 +32,21 @@ export function currentNavHref(pathname: string | null): (typeof NAV_ITEMS)[numb
 const ICONS = {
   "/": <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z" />,
   "/energy": <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
+  "/solar": <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />,
   "/work-orders": <path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-5" />,
   "/report": <path d="M6 3h8l5 5v13H6zM14 3v5h5M9.5 13h6M9.5 17h6" />,
 } as const satisfies Record<(typeof NAV_ITEMS)[number]["href"], ReactNode>;
 
 /** Icon over label in the top bar, icon beside label in the sidebar. */
 const LINK =
-  "flex min-h-12 flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-center text-xs " +
+  "flex min-h-12 flex-col items-center justify-center gap-1 rounded-control px-0.5 py-1.5 text-center text-[11px] sm:text-xs " +
   "leading-tight no-underline transition-colors hover:bg-header-active hover:text-white " +
   "lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px]";
 
 /** The nav with `current` marked; `NavLinks current={null}` is the loading fallback. */
 export function NavLinks({ current }: { current: string | null }) {
   return (
-    <nav aria-label="Main" className="grid grid-cols-4 gap-1 lg:grid-cols-1">
+    <nav aria-label="Main" className="grid grid-cols-5 gap-1 lg:grid-cols-1">
       {NAV_ITEMS.map((item) => {
         const active = item.href === current;
         return (

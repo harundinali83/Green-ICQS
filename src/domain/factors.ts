@@ -89,3 +89,34 @@ export const SAVINGS_TARGET = {
   upperRM: 5_300_000,
 } as const;
 export type SavingsTarget = typeof SAVINGS_TARGET;
+
+/** The solar target at the pilot site: this much of its yearly kWh (GI-36). */
+export const SOLAR_TARGET = { lowerPercent: 25, upperPercent: 35 } as const;
+
+export const SolarFactorsSchema = z.object({
+  /** How much cheaper a solar kWh is than a grid kWh under SARE, 0–1. */
+  sareDiscount: FactorSchema.extend({ value: z.number().positive().max(1) }),
+  /** kWh a year from each kWp of panels. */
+  specificYield: FactorSchema,
+});
+export type SolarFactors = z.infer<typeof SolarFactorsSchema>;
+
+export const SOLAR_FACTORS: SolarFactors = {
+  // Under SARE the provider pays for the system and MOHA buys its output. JKR's
+  // worked example (21 Mar 2019) has solar at RM 0.43 and grid at RM 0.509 a
+  // kWh. Only the ratio is used, because both prices are older than the tariff
+  // above. The real rate comes from a provider's offer, so this is a demo value.
+  sareDiscount: {
+    value: 1 - 0.43 / 0.509,
+    unit: "of the grid tariff",
+    source: "JKR Solar Energy Purchasing example, 2019: solar RM 0.43 against grid RM 0.509 per kWh",
+    demo: true,
+  },
+  // 13,200 MWh a year ÷ 9.68 MWp, across 46 federal premises.
+  specificYield: {
+    value: 13_200 / 9.68,
+    unit: "kWh/kWp a year",
+    source: "KKR press release, 14 Oct 2026: 13,200 MWh a year from 9.68 MWp",
+    demo: false,
+  },
+};

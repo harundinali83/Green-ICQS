@@ -1,6 +1,6 @@
 # Tickets
 
-The 35 MVP tickets, exported from the GitHub issues. The GitHub issue stays the place to track status.
+The 36 MVP tickets, exported from the GitHub issues. The GitHub issue stays the place to track status.
 
 | Ticket | Title | Area | Issue |
 |---|---|---|---|
@@ -39,3 +39,4 @@ The 35 MVP tickets, exported from the GitHub issues. The GitHub issue stays the 
 | [GI-33](GI-33-monthly-energy-and-carbon.md) | Monthly energy and carbon | full stack | [#67](https://github.com/harundinali83/Green-ICQS/issues/67) |
 | [GI-34](GI-34-show-only-bsi.md) | Show only Bangunan Sultan Iskandar | full stack | [#69](https://github.com/harundinali83/Green-ICQS/issues/69) |
 | [GI-35](GI-35-design-refresh.md) | Design refresh | frontend | [#71](https://github.com/harundinali83/Green-ICQS/issues/71) |
+| [GI-36](GI-36-solar-monitoring.md) | Solar monitoring for the pilot site | full stack | [#73](https://github.com/harundinali83/Green-ICQS/issues/73) |

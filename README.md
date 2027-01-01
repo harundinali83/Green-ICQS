@@ -104,7 +104,7 @@ npm start
 | `src/data` | Repositories (data-access layer) |
 | `src/db` | Database client and schema |
 | `src/domain` | Pure TypeScript: types, schemas, baseline, rules, savings, work orders |
-| `data/` | Synthetic seed data, plus monthly electricity in `monthly-electricity.json` |
+| `data/` | Synthetic seed data, plus monthly electricity in `monthly-electricity.json` and average sunshine in `solar-irradiance.json` |
 | `scripts/` | Seed generator and other scripts |
 | `tests/` | Vitest tests (`tests/domain`, `tests/data`, `tests/db`); `tests/integration` needs a Neon branch (`npm run test:db`) |
 | `drizzle/` | SQL migrations generated from `src/db/schema.ts` |
