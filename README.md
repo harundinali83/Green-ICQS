@@ -77,7 +77,7 @@ The defence demo, step by step. `e2e/demo.spec.ts` runs the same steps, with the
 
 The figures assume the seed and the default demo clock (`DEMO_NOW` unset, 2 Dec 2026). Open `/api/health` a minute early to wake the database.
 
-1. **Reset the demo.** Press **Reset demo** at the foot of the sidebar (in the top bar on a narrow screen), then **Reset demo** in the dialog. The toast says the next new work order is WO-031.
+1. **Reset the demo.** Press **Reset demo** at the top right (under the ministry name on a narrow screen), then **Reset demo** in the dialog. The toast says the next new work order is WO-031.
 2. **Check the report before the fix: RM 14,394.** Open **Report**: cost avoided is RM 14,394 from 3 resolved actions.
 3. **Open BSI Johor from the overview.** On the overview, open **Bangunan Sultan Iskandar**.
 4. **Open anomaly A-101.** In the complex's anomaly list, open **A-101** (AHU-3 overconsumption).
@@ -109,7 +109,7 @@ npm start
 | `scripts/` | Seed generator and other scripts |
 | `tests/` | Vitest tests (`tests/domain`, `tests/data`, `tests/db`); `tests/integration` needs a Neon branch (`npm run test:db`) |
 | `drizzle/` | SQL migrations generated from `src/db/schema.ts` |
-| `mockup/` | Static HTML screen mockups: the original design, kept as a record and not deployed (GI-32). GI-35 replaced the layout |
+| `mockup/` | Static HTML screen mockups: the original design, kept as a record and not deployed (GI-32). GI-35 and GI-38 replaced the layout and colours |
 
 ## CI and deployment
 

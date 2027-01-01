@@ -111,7 +111,7 @@ export function TextAreaField({
 export function CheckboxField({ label, className = "", ...props }: { label: ReactNode } & ComponentProps<"input">) {
   return (
     <label className={`flex min-h-11 cursor-pointer items-start gap-2.5 py-2.5 text-sm ${className}`}>
-      <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-primary" {...props} />
+      <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-signal" {...props} />
       <span>{label}</span>
     </label>
   );

@@ -34,6 +34,9 @@ export const MS_UI = {
   "This deletes every work order created in the app, with its notes and progress, and restores the seeded work orders. It changes the demo for everyone viewing it.":
     "Tindakan ini memadamkan semua arahan kerja yang dibuat dalam aplikasi, termasuk nota dan kemajuannya, serta memulihkan arahan kerja asal. Demo akan berubah bagi semua orang yang melihatnya.",
 
+  "Pause animation": "Jeda animasi",
+  "Play animation": "Mainkan animasi",
+
   // ----------------------------------------------------- loading and errors
   "Loading…": "Memuatkan…",
   "Something went wrong": "Berlaku masalah",
@@ -123,6 +126,8 @@ export const MS_UI = {
   "Showing {n} of {total} open": "Menunjukkan {n} daripada {total} yang terbuka",
   "{n} open": "{n} terbuka",
   "Latest anomalies": "Anomali terkini",
+  "Illustrative model, not the real building. Each beacon is an open anomaly.":
+    "Model ilustrasi, bukan bangunan sebenar. Setiap suar ialah satu anomali terbuka.",
   "No open anomalies.": "Tiada anomali terbuka.",
   "Excess cost now": "Kos lebihan semasa",
   "No anomaly is running above baseline.": "Tiada anomali melebihi garis asas.",

@@ -121,7 +121,7 @@ export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderCh
         aria-valuetext={progressLabel}
         className="h-1.5 overflow-hidden rounded-[3px] bg-divider"
       >
-        <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
+        <div className="h-full bg-signal" style={{ width: `${percent}%` }} />
       </div>
 
       {current.length === 0 ? (
@@ -156,7 +156,7 @@ export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderCh
                       disabled={pending}
                       aria-busy={busyStep === step.id || undefined}
                       onChange={(e) => tick(step, e.target.checked)}
-                      className="mt-0.5 size-5 shrink-0 accent-primary"
+                      className="mt-0.5 size-5 shrink-0 accent-signal"
                     />
                     {text}
                   </label>

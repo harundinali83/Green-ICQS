@@ -26,7 +26,7 @@ function withUnit(label: string, unit: string) {
 }
 
 function LegendSwatch({ kind }: { kind: "solid" | "dashed" | "fill" }) {
-  if (kind === "solid") return <span className="h-[3px] w-5 bg-primary" />;
+  if (kind === "solid") return <span className="h-[3px] w-5 bg-signal" />;
   if (kind === "dashed") return <span className="h-0 w-5 border-t-2 border-dashed border-chart-baseline" />;
   return <span className="size-3.5 border border-chart-excess-border bg-chart-excess" />;
 }
@@ -94,13 +94,13 @@ export function ActualVsBaselineChart({
         ) : null}
         {onset ? (
           <li className="flex items-center gap-2">
-            <span className="h-3.5 w-0 border-l-2 border-dashed border-critical" />
+            <span className="h-3.5 w-0 border-l-2 border-dashed border-chart-onset" />
             {onset.label} {formatShortDateTime(onset.at)}
           </li>
         ) : null}
       </ul>
 
-      <div role="img" aria-label={ariaLabel} className="min-w-0" style={{ height }}>
+      <div role="img" aria-label={ariaLabel} className="plot-trace min-w-0" style={{ height }}>
         {points.length === 0 ? (
           <div className="flex h-full items-center justify-center rounded-control bg-page text-sm text-muted">
             {t("No data for this period.")}

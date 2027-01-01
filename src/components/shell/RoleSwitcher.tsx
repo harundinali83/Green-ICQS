@@ -40,7 +40,7 @@ export function RoleSwitcher({ role }: { role: Role }) {
   // On phones the label sits above the select, so the role name has room beside
   // Reset demo (GI-35).
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-[13px] whitespace-nowrap text-header-muted sm:flex-row sm:items-center sm:gap-2 lg:flex-col lg:items-stretch lg:gap-1.5">
+    <label className="flex min-w-0 flex-col gap-1 text-[13px] whitespace-nowrap text-header-muted sm:flex-row sm:items-center sm:gap-2">
       {t("Viewing as")}
       <select
         value={shown}

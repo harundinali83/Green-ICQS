@@ -24,10 +24,10 @@ import type { TimeTicks } from "./types";
 // fallback carry the same information, so Recharts' own keyboard layer is off.
 
 const COLOR = {
-  actual: "var(--color-primary)",
+  actual: "var(--color-signal)",
   expected: "var(--color-chart-baseline)",
   excess: "var(--color-chart-excess)",
-  onset: "var(--color-critical)",
+  onset: "var(--color-chart-onset)",
   grid: "var(--color-divider)",
   axis: "var(--color-chart-axis)",
   text: "var(--color-muted)",
@@ -135,7 +135,7 @@ export function LinePlot({
         <Tooltip
           labelFormatter={(t) => i18n.formatShortDateTime(new Date(Number(t)))}
           formatter={(value) => `${formatNumber(Number(value))} ${unit}`}
-          contentStyle={{ borderRadius: 8, borderColor: "var(--color-border)", fontSize: 13 }}
+          contentStyle={{ borderRadius: 8, background: "var(--color-surface)", borderColor: "var(--color-border)", color: "var(--color-ink)", fontSize: 13 }}
         />
       </ComposedChart>
     </ResponsiveContainer>

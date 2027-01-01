@@ -123,7 +123,7 @@ function MeterChips({
             aria-current={current ? "true" : undefined}
             className={
               current
-                ? `${CHIP} border-primary bg-primary-tint/40 font-semibold text-primary-hover hover:text-primary-hover`
+                ? `${CHIP} border-signal bg-primary-tint/40 font-semibold text-signal hover:text-signal`
                 : `${CHIP} border-chart-axis bg-surface text-ink-soft hover:text-ink`
             }
           >

@@ -433,7 +433,7 @@ The net saving is far smaller than the bill avoided because under SARE (no upfro
 
 ### 7.2 Roles (proposed)
 
-SSO is out of scope. A simple **role switcher** (Facility Manager, Maintenance Lead, Reviewer) in the header, a sidebar from 1024 px wide (GI-35), sets a cookie. It changes:
+SSO is out of scope. A simple **role switcher** (Facility Manager, Maintenance Lead, Reviewer) in the header (under the ministry crest and name, GI-38) sets a cookie. It changes:
 - which actions are shown (for example, the Reviewer sees no edit buttons);
 - the default landing page.
 

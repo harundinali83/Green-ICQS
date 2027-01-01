@@ -156,7 +156,7 @@ export function CreateWorkOrderDialog({
     >
       <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4">
         {formError ? (
-          <p role="alert" className="m-0 rounded-control border border-[#E8B4BC] bg-danger-tint px-3 py-2.5 text-sm text-danger">
+          <p role="alert" className="m-0 rounded-control border border-danger-border bg-danger-tint px-3 py-2.5 text-sm text-danger">
             {formError}
           </p>
         ) : null}

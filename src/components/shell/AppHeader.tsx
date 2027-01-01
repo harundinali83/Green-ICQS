@@ -1,51 +1,86 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { useI18n } from "#i18n";
+import crest from "@/assets/moha-crest.png";
 import { can, getRole } from "@/server/auth";
+import { MotionToggle } from "../motion/MotionToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MainNav, NavLinks } from "./MainNav";
 import { ResetDemoButton } from "./ResetDemoButton";
 import { RoleSwitcher } from "./RoleSwitcher";
 
-// The app header (GI-17). From `lg` it is a fixed sidebar, with the role
-// switcher and Reset demo at its foot; below that, a bar at the top whose nav
-// is a row of icon tabs. layout.tsx leaves room for the sidebar. It is not
-// printed (GI-35). The language switch sits beside the product name, or under
-// it in the sidebar (GI-37).
+// The app header (GI-17), laid out like the ministry's own website (GI-38): a
+// band with the crest and the ministry's name, then the brighter nav band with
+// a gold line under the current page. From `lg` the crest band scrolls away and
+// the nav band stays; `lg:-top-24` is the crest band's height. It is not
+// printed (GI-35).
 //
 // Cache Components: the role comes from a cookie, a request-time read, so the
 // part that needs it streams in behind its own <Suspense>. The nav reads the
 // pathname, which can suspend on dynamic routes, so it has a boundary too.
 
-export const PRODUCT_NAME = "ICQS Utility Savings Copilot";
+/** The main title, and the line that says what it is. */
+export const PRODUCT_NAME = "GreenICQS";
+export const PRODUCT_TAGLINE = "ICQS Utility Savings Copilot";
+
+const ROW = "mx-auto flex w-full max-w-content px-4 sm:px-8";
 
 export function AppHeader() {
   const { t } = useI18n();
   return (
-    <header className="on-dark bg-header text-white print:hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:w-64 lg:overflow-y-auto">
-      <div className="flex flex-col gap-3 px-4 pt-3 pb-2 sm:px-8 lg:min-h-full lg:gap-8 lg:px-4 lg:py-6">
-        <div className="flex items-center justify-between gap-3 lg:flex-col lg:items-stretch lg:gap-5">
-          <Link href="/" className="flex min-w-0 items-center gap-3 text-white no-underline hover:text-white lg:px-2">
-            <svg className="shrink-0" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-header-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
-            </svg>
-            <span className="flex flex-col leading-tight">
-              <span className="font-display text-base leading-tight font-semibold">{PRODUCT_NAME}</span>
-              <span className="text-xs text-header-muted">{t("MOHA · Demo with synthetic meter data")}</span>
+    <header className="on-dark z-20 text-white shadow-[0_10px_30px_rgb(2_9_26/0.5)] print:hidden lg:sticky lg:-top-24">
+      <div className="bg-header">
+        <div className={`${ROW} flex-col justify-between gap-3 py-3 lg:h-24 lg:flex-row lg:items-center lg:py-0`}>
+          <MinistryName />
+          <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 sm:items-center lg:flex-nowrap">
+            <Suspense fallback={<HeaderControlsFallback />}>
+              <HeaderControls />
+            </Suspense>
+          </div>
+        </div>
+      </div>
+      <div className="bg-nav">
+        <div className={`${ROW} flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2 lg:flex-nowrap lg:pt-0`}>
+          <Link href="/" className="flex min-h-11 min-w-0 flex-1 flex-col justify-center leading-tight text-white no-underline hover:text-white xl:flex-row xl:items-center xl:justify-start xl:gap-3">
+            <span className="font-display text-2xl leading-none font-bold xl:text-[28px]">{PRODUCT_NAME}</span>
+            <span className="mt-1 flex min-w-0 flex-col xl:mt-0 xl:border-l xl:border-header-border xl:pl-3">
+              <span className="font-display text-sm leading-tight font-semibold">{PRODUCT_TAGLINE}</span>
+              <span className="text-xs text-header-text lg:max-xl:hidden">{t("MOHA · Demo with synthetic meter data")}</span>
             </span>
           </Link>
-          <LanguageSwitcher />
-        </div>
-        <Suspense fallback={<NavLinks current={null} />}>
-          <MainNav />
-        </Suspense>
-        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-t border-header-active pt-2 sm:items-center lg:mt-auto lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-3 lg:px-2 lg:pt-5">
-          <Suspense fallback={<HeaderControlsFallback />}>
-            <HeaderControls />
-          </Suspense>
+          <div className="order-last w-full lg:order-none lg:w-auto">
+            <Suspense fallback={<NavLinks current={null} />}>
+              <MainNav />
+            </Suspense>
+          </div>
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <MotionToggle />
+          </div>
         </div>
       </div>
     </header>
+  );
+}
+
+/** The crest and the ministry's name, in both languages whatever the app's language is. */
+function MinistryName() {
+  return (
+    <div className="flex items-center gap-3 sm:gap-4">
+      <Image src={crest} alt="" priority className="h-12 w-auto shrink-0 sm:h-[68px]" />
+      <p className="m-0 flex flex-col font-display leading-tight">
+        <span lang="ms" className="text-base font-bold tracking-[0.01em] uppercase sm:text-xl">
+          Kementerian Dalam Negeri
+        </span>
+        <span lang="en" className="text-base font-bold tracking-[0.01em] uppercase sm:text-xl">
+          Ministry of Home Affairs
+        </span>
+        <span lang="ms" className="mt-1 hidden border-t border-header-border pt-1 text-[13px] text-header-text sm:block">
+          Keselamatan. Tanggungjawab. Bersama
+        </span>
+      </p>
+    </div>
   );
 }
 
@@ -63,9 +98,9 @@ async function HeaderControls() {
 function HeaderControlsFallback() {
   const { t } = useI18n();
   return (
-    <span className="flex flex-col gap-1 text-[13px] text-header-muted sm:flex-row sm:items-center sm:gap-2 lg:flex-col lg:items-stretch lg:gap-1.5">
+    <span className="flex flex-col gap-1 text-[13px] text-header-muted sm:flex-row sm:items-center sm:gap-2">
       {t("Viewing as")}
-      <span aria-hidden="true" className="inline-block h-11 w-44 rounded-control bg-header-active lg:w-full" />
+      <span aria-hidden="true" className="inline-block h-11 w-44 rounded-control bg-header-active" />
     </span>
   );
 }

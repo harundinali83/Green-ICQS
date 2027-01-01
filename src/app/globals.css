@@ -1,71 +1,85 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (GI-17), taken from mockup/*.html and adjusted in GI-35 (page
- * colour, card radius and shadow). Tailwind 4 reads them from @theme, so
- * `bg-header`, `text-muted`, `rounded-card` and so on exist as utilities.
- * Light only: the demo has no dark theme.
+ * Design tokens (GI-17), recoloured in GI-38 after the ministry website:
+ * crest-band blue, nav blue and the gold underline, on a deep navy page.
+ * Tailwind 4 reads them from @theme, so `bg-header`, `text-muted`,
+ * `rounded-card` and so on exist as utilities. Dark on screen; the print
+ * block below puts the same tokens back to ink on white.
  *
- * Contrast (WCAG 2.2, checked for GI-17): every text pair here is at least
- * 4.5:1 (muted on page 6.08:1, white on primary 6.38:1, badge text on its
- * tint 5.5–7.6:1). Card borders are decoration; form fields use
- * `border-field` (3.5:1 on the page) so their edge meets the 3:1 rule.
+ * `primary` is a fill that carries white text. `signal` is the light blue for
+ * links, figures, lines and bars. Gold (`gold`, `header-accent`) marks the
+ * current page, targets and the one main action.
+ *
+ * Contrast (WCAG 2.2): tests/components/theme.test.ts computes every text pair
+ * from this file and fails below 4.5:1 (3:1 for lines and field edges).
  */
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-titillium), var(--font-inter), system-ui, sans-serif;
 
-  --color-header: #10302a;
-  --color-header-active: #1e4a42;
-  --color-header-text: #d6e4e0;
-  --color-header-muted: #b8cbc5;
-  --color-header-border: #5e7f78;
-  --color-header-accent: #7fd1c2;
+  /* The crest image sits on exactly this blue. */
+  --color-header: #123f8b;
+  --color-nav: #2458d6;
+  --color-header-active: #1c4fa8;
+  --color-header-text: #e3ecff;
+  --color-header-muted: #c3d5fa;
+  --color-header-border: #8fb0ee;
+  --color-header-accent: #ffb938;
 
-  --color-primary: #0e6b60;
-  --color-primary-hover: #0a4f48;
-  --color-primary-tint: #cfe7e2;
+  --color-primary: #2458d6;
+  --color-primary-hover: #1c47b0;
+  --color-primary-tint: #173f86;
+  --color-signal: #86b8ff;
+  --color-signal-hover: #b9d6ff;
+  --color-gold: #ffb938;
+  --color-gold-tint: #3d4263;
 
-  --color-page: #f5f7f5;
-  --color-surface: #ffffff;
-  --color-ink: #18211e;
-  --color-ink-soft: #3c4642;
-  --color-muted: #55605b;
-  --color-border: #daddd6;
-  --color-divider: #eceee9;
-  --color-field: #7d8681;
+  --color-page: #071a40;
+  --color-surface: #0d2859;
+  --color-ink: #f3f7ff;
+  --color-ink-soft: #d3dff7;
+  --color-muted: #adc1e8;
+  --color-border: #2a4d8f;
+  --color-divider: #1e3d75;
+  --color-field: #7b9bd8;
 
   /* Badges: text on tint. */
-  --color-critical: #8a1c2b;
-  --color-critical-tint: #fbe4e7;
-  --color-high: #8a3b00;
-  --color-high-tint: #fdebd8;
-  --color-medium: #6b5200;
-  --color-medium-tint: #f8efc9;
-  --color-low: #3d4a55;
-  --color-low-tint: #e6ebef;
-  --color-open: #1f4e89;
-  --color-open-tint: #e3ecf8;
-  --color-success: #1e6b3a;
-  --color-success-tint: #dff1e5;
-  --color-success-ink: #154d2a;
-  --color-success-border: #a9d7b8;
-  --color-danger: #8a1c2b;
-  --color-danger-tint: #fbe4e7;
-  /* Usage above baseline (GI-19): the "high" orange-brown, 9.2:1 on white. */
-  --color-warning: #8a3b00;
+  --color-critical: #ffb4c0;
+  --color-critical-tint: #561b38;
+  --color-high: #ffcb94;
+  --color-high-tint: #54351f;
+  --color-medium: #f7df85;
+  --color-medium-tint: #46401f;
+  --color-low: #cddcf3;
+  --color-low-tint: #2b4470;
+  --color-open: #b3d2ff;
+  --color-open-tint: #18458f;
+  --color-open-border: #4f7fce;
+  --color-success: #93e6b6;
+  --color-success-tint: #12473f;
+  --color-success-ink: #d3f6e0;
+  --color-success-border: #2f8267;
+  --color-danger: #ffb4c0;
+  --color-danger-tint: #561b38;
+  --color-danger-border: #a8506d;
+  --color-danger-solid: #c02743;
+  --color-danger-solid-hover: #9d1c35;
+  /* Usage above baseline (GI-19): the "high" orange. */
+  --color-warning: #ffcb94;
+  --color-warning-border: #a8713f;
 
-  /* Charts (GI-18), from mockup/complex.html, anomaly.html and index.html.
-     Lines and fills are graphics: the 3:1 rule applies to the baseline and
-     onset lines (baseline 4.6:1 on white); fills carry a legend and a table. */
-  --color-chart-axis: #c9cec6;
-  --color-chart-baseline: #6e7873;
-  --color-chart-excess: #f6d3d8;
-  --color-chart-excess-border: #d9a1aa;
-  --color-chart-2: #4fa89b;
-  --color-chart-3: #a6d3cb;
-  --color-chart-other: #d9ded8;
-  --color-chart-other-border: #b9bfb8;
+  /* Charts (GI-18). Lines and fills are graphics: the 3:1 rule applies to the
+     baseline and onset lines; fills carry a legend and a table. */
+  --color-chart-axis: #45659f;
+  --color-chart-baseline: #b3c2e0;
+  --color-chart-onset: #ff7d92;
+  --color-chart-excess: #7a2a4a;
+  --color-chart-excess-border: #c9687f;
+  --color-chart-2: #ffb938;
+  --color-chart-3: #b9d6ff;
+  --color-chart-other: #33518a;
+  --color-chart-other-border: #6e8cc4;
 
   --radius-card: 14px;
   --radius-control: 8px;
@@ -74,18 +88,75 @@
 
   --container-content: 1280px;
 
-  --shadow-card: 0 1px 2px rgb(16 48 42 / 0.05), 0 4px 16px rgb(16 48 42 / 0.04);
-  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 0.3);
-  --shadow-toast: 0 8px 24px rgb(0 0 0 / 0.16);
+  /* A lit top edge and a deep drop: cards read as plates above the grid. */
+  --shadow-card: inset 0 1px 0 rgb(185 214 255 / 0.22), 0 2px 0 rgb(3 12 32 / 0.6), 0 18px 32px -14px rgb(2 9 26 / 0.75);
+  --shadow-dialog: inset 0 1px 0 rgb(185 214 255 / 0.25), 0 32px 80px rgb(0 0 0 / 0.6);
+  --shadow-toast: 0 12px 28px rgb(0 0 0 / 0.45);
+}
+
+/* On paper: ink on white, in the ministry blue (GI-38). */
+@media print {
+  :root {
+    --color-primary-tint: #dbe6fc;
+    --color-signal: #1c47b0;
+    --color-signal-hover: #1c47b0;
+    --color-gold: #965800;
+    --color-gold-tint: #fdf0d6;
+    --color-page: #f3f6fc;
+    --color-surface: #ffffff;
+    --color-ink: #10192e;
+    --color-ink-soft: #33405c;
+    --color-muted: #4d5a76;
+    --color-border: #cfd8ea;
+    --color-divider: #e4e9f4;
+    --color-field: #72819f;
+    --color-critical: #8a1c2b;
+    --color-critical-tint: #fbe4e7;
+    --color-high: #8a3b00;
+    --color-high-tint: #fdebd8;
+    --color-medium: #6b5200;
+    --color-medium-tint: #f8efc9;
+    --color-low: #3d4a55;
+    --color-low-tint: #e6ebef;
+    --color-open: #1f4e89;
+    --color-open-tint: #e3ecf8;
+    --color-open-border: #b9cce6;
+    --color-success: #1e6b3a;
+    --color-success-tint: #dff1e5;
+    --color-success-ink: #154d2a;
+    --color-success-border: #a9d7b8;
+    --color-danger: #8a1c2b;
+    --color-danger-tint: #fbe4e7;
+    --color-danger-border: #e8b4bc;
+    --color-warning: #8a3b00;
+    --color-warning-border: #e9b98c;
+    --color-chart-axis: #bcc7dc;
+    --color-chart-baseline: #66728c;
+    --color-chart-onset: #8a1c2b;
+    --color-chart-excess: #f6d3d8;
+    --color-chart-excess-border: #d9a1aa;
+    --color-chart-2: #965800;
+    --color-chart-3: #7ea3e8;
+    --color-chart-other: #d5dcea;
+    --color-chart-other-border: #aab6cd;
+  }
 }
 
 @layer base {
   html {
     background: var(--color-page);
+    color-scheme: dark;
+  }
+
+  /* Room for the nav band that stays in view, so it never covers a focused link. */
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-top: 5rem;
+    }
   }
 
   body {
-    background: var(--color-page);
+    background: transparent;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 15px;
@@ -97,24 +168,185 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 600;
+    text-wrap: balance;
   }
 
   a {
-    color: var(--color-primary);
+    color: var(--color-signal);
   }
 
   a:hover {
-    color: var(--color-primary-hover);
+    color: var(--color-signal-hover);
   }
 
   /* One visible focus style for every control. */
   :focus-visible {
-    outline: 3px solid var(--color-primary);
+    outline: 3px solid var(--color-gold);
     outline-offset: 2px;
   }
 
   .on-dark :focus-visible {
     outline-color: var(--color-header-accent);
+  }
+}
+
+/*
+ * Depth and motion (GI-38). Everything here moves by transform or clip-path,
+ * never by opacity, so text keeps its contrast at every frame. The header's
+ * pause button sets data-motion="off" on <html>; the rules at the end of this
+ * file stop it all for that and for prefers-reduced-motion.
+ */
+
+/* A floor of grid lines running to the horizon behind every page. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #0b2658, var(--color-page) 55%);
+}
+
+.backdrop::before {
+  content: "";
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 46vh;
+  background-image:
+    linear-gradient(to right, rgb(134 184 255 / 0.3) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(134 184 255 / 0.3) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(to top, #000, transparent);
+  animation: floor-drift 6s linear infinite;
+}
+
+@keyframes floor-drift {
+  to {
+    background-position: 0 64px;
+  }
+}
+
+/* Each block of a page swings up into place, one after the other. */
+#main > * {
+  animation: plate-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transform-origin: top;
+}
+
+#main > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+#main > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+#main > :nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+
+@keyframes plate-in {
+  from {
+    transform: perspective(1200px) translateY(26px) rotateX(-7deg);
+  }
+}
+
+/* Cards that lean toward the pointer; PointerTilt sets the variables. */
+[data-tilt] {
+  position: relative;
+  transition: transform 0.25s ease-out;
+}
+
+[data-tilt="on"] {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(10px);
+  background-image: radial-gradient(circle 180px at var(--glow-x, 50%) var(--glow-y, 50%), rgb(36 88 214 / 0.5), transparent);
+}
+
+/* A solid column: front face, lit top and shaded side. */
+.bar-3d {
+  --depth: 7px;
+  position: relative;
+  background: linear-gradient(to right, #5b95f0, var(--color-signal));
+  transform-origin: bottom;
+  animation: bar-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  print-color-adjust: exact;
+}
+
+.bar-3d::before,
+.bar-3d::after {
+  content: "";
+  position: absolute;
+}
+
+.bar-3d::before {
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--depth);
+  background: #c6ddff;
+  transform: skewX(-45deg);
+  transform-origin: bottom;
+}
+
+.bar-3d::after {
+  top: 0;
+  left: 100%;
+  width: var(--depth);
+  height: 100%;
+  background: #2b5cb8;
+  transform: skewY(-45deg);
+  transform-origin: left;
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* A horizontal tube with a light passing along the filled part. */
+.tube {
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.28),
+    inset 0 -5px 8px rgb(2 9 26 / 0.45);
+}
+
+.tube-fill {
+  transform-origin: left;
+  animation: tube-fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes tube-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Charts are traced from left to right. */
+.plot-trace {
+  animation: plot-trace 1.1s ease-out backwards;
+}
+
+@keyframes plot-trace {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.plot-trace .recharts-line-curve {
+  filter: drop-shadow(0 0 5px rgb(134 184 255 / 0.55));
+}
+
+dialog[open] {
+  animation: dialog-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes dialog-in {
+  from {
+    transform: perspective(1000px) translateY(30px) rotateX(-10deg);
   }
 }
 
@@ -129,8 +361,27 @@
     margin: 14mm;
   }
 
+  html,
   body:has([data-print-report]) {
     background: #ffffff;
+    color-scheme: light;
+  }
+
+  .backdrop {
+    display: none;
+  }
+
+  .shadow-card {
+    box-shadow: none;
+  }
+
+  [data-tilt] {
+    transform: none !important;
+    background-image: none !important;
+  }
+
+  .plot-trace .recharts-line-curve {
+    filter: none;
   }
 
   [data-print-report] thead {
@@ -146,8 +397,17 @@
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* The same stop, from the pause button in the header (GI-38). */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
 }

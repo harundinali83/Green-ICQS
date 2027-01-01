@@ -57,11 +57,11 @@ export function headerLine(
 function Panel({ title, tone = "plain", children }: { title: string; tone?: "plain" | "savings"; children: ReactNode }) {
   const look =
     tone === "savings"
-      ? "border-[#B9DCD4] bg-[#E9F4F1] text-[#24413B]"
+      ? "border-success-border bg-success-tint text-success-ink"
       : "border-border bg-surface";
   return (
     <section aria-label={title} className={`flex flex-col gap-2 rounded-card border p-5 shadow-card ${look}`}>
-      <h2 className={`m-0 text-[17px] ${tone === "savings" ? "text-primary-hover" : ""}`}>{title}</h2>
+      <h2 className={`m-0 text-[17px] ${tone === "savings" ? "text-success" : ""}`}>{title}</h2>
       {children}
     </section>
   );
@@ -100,8 +100,8 @@ function Timeline({ timeline }: { timeline: StatusTimeline }) {
     <ol aria-label={t("Status")} className="m-0 grid list-none grid-cols-3 gap-2 rounded-card border border-border bg-surface p-5 shadow-card">
       {stages.map((s) => (
         <li key={s.key} aria-current={s.current ? "step" : undefined} className="flex flex-col gap-1.5">
-          <span className={`h-1.5 rounded-[3px] ${s.reached ? "bg-primary" : "bg-border"}`} />
-          <span className={`text-sm font-semibold ${s.current ? "text-primary-hover" : s.reached ? "" : "text-muted"}`}>
+          <span className={`h-1.5 rounded-[3px] ${s.reached ? "bg-signal" : "bg-border"}`} />
+          <span className={`text-sm font-semibold ${s.current ? "text-signal" : s.reached ? "" : "text-muted"}`}>
             {t(WORK_ORDER_STATUS_LABELS[s.key])}
             {s.current ? ` · ${t("current")}` : s.reached ? <span className="text-success"> ✓</span> : null}
           </span>
@@ -138,7 +138,7 @@ function SavingsPanel({ savings }: { savings: SavingsPreview }) {
     const { resolution } = savings;
     return (
       <Panel title={t("Recorded savings")} tone="savings">
-        <span className="text-[26px] font-semibold text-primary-hover">{formatRM(resolution.savedRM)}</span>
+        <span className="text-[26px] font-semibold text-success">{formatRM(resolution.savedRM)}</span>
         <span className="text-sm">{avoidedText(resolution, i18n)}</span>
         <span className="text-[13px]">{t("Stored when resolved on {date}", { date: formatDate(resolution.resolvedOn) })}</span>
         <Assumptions items={resolution.assumptions} />
@@ -151,7 +151,7 @@ function SavingsPanel({ savings }: { savings: SavingsPreview }) {
   const durationNote = tx(duration.demo ? "demo assumption" : duration.source);
   return (
     <Panel title={t("Savings when resolved")} tone="savings">
-      <span className="text-[26px] font-semibold text-primary-hover">≈ {formatRM(estimate.savedRM)}</span>
+      <span className="text-[26px] font-semibold text-success">≈ {formatRM(estimate.savedRM)}</span>
       <span className="text-sm">{avoidedText(estimate, i18n)}</span>
       <span className="text-[13px]">
         {t("{amount}/day excess × {days} days avoided ({source})", {

@@ -9,8 +9,8 @@ import { useToast } from "../ui/Toast";
 
 // English or Bahasa Malaysia (GI-37). The choice goes in a cookie and the
 // viewer stays on the same page, with its filters. Each name is written in its
-// own language, so either reader finds theirs; the top bar has room only for
-// the short form.
+// own language, so either reader finds theirs; the nav band has room only for
+// the short form, so the name is in the label.
 
 const LANGUAGES = [
   { locale: "en", short: "EN", name: "English" },
@@ -52,12 +52,11 @@ export function LanguageSwitcher() {
             aria-pressed={selected}
             aria-label={`${short} – ${name}`}
             onClick={() => choose(value)}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-[13px] whitespace-nowrap transition-colors lg:flex-auto ${
-              selected ? "bg-white font-semibold text-header" : "text-header-text hover:bg-header-active hover:text-white"
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-[13px] whitespace-nowrap transition-colors ${
+              selected ? "bg-white font-semibold text-header" : "text-white hover:bg-header hover:text-white"
             }`}
           >
-            <span className="lg:hidden">{short}</span>
-            <span className="hidden lg:inline">{name}</span>
+            {short}
           </button>
         );
       })}

@@ -24,9 +24,9 @@ const STATUS_CLASSES = {
 
 const DATA_SOURCE_CLASSES = {
   baseline: "bg-open",
-  reported: "bg-primary",
+  reported: "bg-gold",
   synthetic: "border border-muted",
-  projected: "border border-dashed border-primary",
+  projected: "border border-dashed border-signal",
 } as const satisfies Record<DataSource, string>;
 
 /**
