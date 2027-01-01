@@ -235,7 +235,7 @@ export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate
             <p className="m-0 text-sm">{tx(detail.likelyCause)}</p>
           </Panel>
           <Panel title={t("Recommended steps")}>
-            <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-sm marker:font-semibold marker:text-primary">
+            <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-sm marker:font-semibold marker:text-signal">
               {detail.playbook.map((step) => (
                 <li key={step}>{tx(step)}</li>
               ))}

@@ -56,7 +56,7 @@ export function MonthlyEmissionsChart({ energy }: { energy: EnergyOverview }) {
           <div className="absolute inset-0 flex">
             {months.map((m) => (
               <div key={m.month} className="group relative flex flex-1 items-end justify-center hover:bg-page/60">
-                <div className="w-3/5 max-w-10 rounded-t bg-primary" style={{ height: `${(m.tCO2e / top) * 100}%` }} />
+                <div className="w-3/5 max-w-10 bar-3d" style={{ height: `${(m.tCO2e / top) * 100}%` }} />
                 <MonthTooltip month={m} />
               </div>
             ))}

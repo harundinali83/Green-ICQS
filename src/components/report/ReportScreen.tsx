@@ -270,7 +270,7 @@ function ActionsTable({ report, today }: { report: SavingsReport; today: string 
               </tr>
             ) : (
               actions.map((a) => (
-                <tr key={a.workOrderId} className={`print:break-inside-avoid ${isNew(a) ? "bg-[#f2f9f7]" : ""}`}>
+                <tr key={a.workOrderId} className={`print:break-inside-avoid ${isNew(a) ? "bg-primary-tint" : ""}`}>
                   <th scope="row" className={`${TD} text-left font-normal`}>
                     <Link href={workOrderHref(a.label)} className="font-semibold">
                       {a.label} · {txTitle(a.title)}
@@ -278,7 +278,7 @@ function ActionsTable({ report, today }: { report: SavingsReport; today: string 
                     {isNew(a) ? (
                       <>
                         {" "}
-                        <strong className="ml-1 text-xs font-semibold text-primary-hover">{t("New")}</strong>
+                        <strong className="ml-1 text-xs font-semibold text-signal">{t("New")}</strong>
                       </>
                     ) : null}
                   </th>

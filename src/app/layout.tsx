@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Inter, Titillium_Web } from "next/font/google";
 import { AppFooter } from "@/components/shell/AppFooter";
-import { AppHeader, PRODUCT_NAME } from "@/components/shell/AppHeader";
+import { AppHeader, PRODUCT_NAME, PRODUCT_TAGLINE } from "@/components/shell/AppHeader";
+import { MOTION_SCRIPT } from "@/components/motion/motion";
+import { PointerTilt } from "@/components/motion/PointerTilt";
 import { ToastProvider } from "@/components/ui/Toast";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { getI18n } from "@/server/locale";
@@ -17,17 +19,18 @@ import "./globals.css";
 export const instant = false;
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const spaceGrotesk = Space_Grotesk({
+// The ministry website's look: squared letters for headings and figures (GI-38).
+const titillium = Titillium_Web({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
+  weight: ["600", "700"],
+  variable: "--font-titillium",
   display: "swap",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return {
-    title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },
+    title: { default: `${PRODUCT_NAME} · ${PRODUCT_TAGLINE}`, template: `%s · ${PRODUCT_NAME}` },
     description: t("Energy and water monitoring, anomaly detection and work orders for Bangunan Sultan Iskandar."),
   };
 }
@@ -35,8 +38,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { locale, t } = await getI18n();
   return (
-    <html lang={locale} className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col lg:pl-64 print:pl-0">
+    // The script below sets data-motion on <html> before React hydrates it.
+    <html lang={locale} className={`${inter.variable} ${titillium.variable} h-full antialiased`} suppressHydrationWarning>
+      <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+        <div className="backdrop" aria-hidden="true" />
+        <PointerTilt />
         <a
           href="#main"
           className="sr-only z-50 rounded-control bg-surface px-4 py-3 font-semibold focus:not-sr-only focus:absolute focus:top-2 focus:left-2"

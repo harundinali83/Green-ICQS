@@ -47,7 +47,7 @@ function StatusTabs({ view, counts }: { view: WorkOrdersView; counts: Record<Wor
                 aria-current={current ? "page" : undefined}
                 className={
                   current
-                    ? `${TAB} border-primary font-semibold text-primary-hover hover:text-primary-hover`
+                    ? `${TAB} border-signal font-semibold text-signal hover:text-signal`
                     : `${TAB} border-transparent text-ink-soft hover:text-ink`
                 }
               >
@@ -91,7 +91,7 @@ const workOrderColumns = (i18n: I18n): Column<WorkOrderListItem>[] => [
           {o.isNew ? (
             <>
               {" · "}
-              <strong className="font-semibold text-primary-hover">{i18n.t("New")}</strong>
+              <strong className="font-semibold text-signal">{i18n.t("New")}</strong>
             </>
           ) : null}
         </div>

@@ -9,6 +9,7 @@ export const MS_UI = {
   "Energy and water monitoring, anomaly detection and work orders for Bangunan Sultan Iskandar.":
     "Pemantauan tenaga dan air, pengesanan anomali dan arahan kerja bagi Bangunan Sultan Iskandar.",
   "MOHA · Demo with synthetic meter data": "KDN · Demo dengan data meter sintetik",
+  "Demo · synthetic data": "Demo · data sintetik",
   "Demo build · figures are for demonstration; meter readings, anomalies and work orders are synthetic":
     "Versi demo · angka adalah untuk tujuan demonstrasi; bacaan meter, anomali dan arahan kerja adalah sintetik",
   Main: "Utama",
@@ -33,6 +34,9 @@ export const MS_UI = {
     "{n} arahan kerja asal dipulihkan; arahan baharu seterusnya ialah {label}.",
   "This deletes every work order created in the app, with its notes and progress, and restores the seeded work orders. It changes the demo for everyone viewing it.":
     "Tindakan ini memadamkan semua arahan kerja yang dibuat dalam aplikasi, termasuk nota dan kemajuannya, serta memulihkan arahan kerja asal. Demo akan berubah bagi semua orang yang melihatnya.",
+
+  "Pause animation": "Jeda animasi",
+  "Play animation": "Mainkan animasi",
 
   // ----------------------------------------------------- loading and errors
   "Loading…": "Memuatkan…",
@@ -123,6 +127,8 @@ export const MS_UI = {
   "Showing {n} of {total} open": "Menunjukkan {n} daripada {total} yang terbuka",
   "{n} open": "{n} terbuka",
   "Latest anomalies": "Anomali terkini",
+  "Illustrative model, not the real building. Each beacon is an open anomaly.":
+    "Model ilustrasi, bukan bangunan sebenar. Setiap suar ialah satu anomali terbuka.",
   "No open anomalies.": "Tiada anomali terbuka.",
   "Excess cost now": "Kos lebihan semasa",
   "No anomaly is running above baseline.": "Tiada anomali melebihi garis asas.",

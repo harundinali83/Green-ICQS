@@ -41,10 +41,10 @@ export function TargetProgressBar({ progress, summary }: TargetProgressBarProps)
           className="relative h-9 overflow-hidden rounded-control bg-divider"
         >
           <div
-            className="absolute inset-y-0 right-0 border-l-2 border-dashed border-primary bg-primary-tint"
+            className="absolute inset-y-0 right-0 border-l-2 border-dashed border-gold bg-gold-tint"
             style={{ left: lower }}
           />
-          <div className="absolute inset-y-0 left-0 bg-primary" style={{ width: cssPercent(progress.barFill) }} />
+          <div className="absolute inset-y-0 left-0 bg-signal tube tube-fill" style={{ width: cssPercent(progress.barFill) }} />
         </div>
         <div className="relative h-[18px] text-xs text-muted" aria-hidden="true">
           <span className="absolute left-0">{formatRMMillions(0)}</span>

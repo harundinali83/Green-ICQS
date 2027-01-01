@@ -10,7 +10,7 @@ import type { ShareBarProps, ShareSegment } from "./types";
 // the table print the same `formatShare` text, so they never disagree.
 
 /** Fills for the named segments in order; the "other" segment is always grey. */
-const FILLS = ["bg-primary", "bg-chart-2", "bg-chart-3"] as const;
+const FILLS = ["bg-signal", "bg-chart-2", "bg-chart-3"] as const;
 const OTHER_FILL = "bg-chart-other border border-chart-other-border";
 
 function fillFor(segment: ShareSegment, index: number): string {
@@ -41,7 +41,7 @@ export function ShareBar({ title, segments, summary }: ShareBarProps) {
           className="flex h-7 overflow-hidden rounded-md bg-divider"
         >
           {ordered.map((s, i) => (
-            <div key={s.id} className={fillFor(s, i)} style={{ width: cssPercent(s.share) }} />
+            <div key={s.id} className={`tube tube-fill ${fillFor(s, i)}`} style={{ width: cssPercent(s.share) }} />
           ))}
         </div>
         <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-[13px] text-ink-soft" aria-hidden="true">

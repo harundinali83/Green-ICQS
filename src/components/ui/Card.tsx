@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import { DecodeText } from "../motion/DecodeText";
 import { DataSourceBadges } from "./Badge";
 import type { DataSource } from "./labels";
 
-// Cards (GI-17): white on the page, 1 px border, 14 px radius and a soft
-// shadow (GI-35).
+// Cards (GI-17): raised plates on the page, 1 px border, 14 px radius and a soft
+// blue shadow (GI-38).
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-card border border-border bg-surface shadow-card ${className}`}>{children}</div>;
@@ -60,15 +61,14 @@ export function KpiCard({
   detail?: ReactNode;
   /** Where the figure comes from (GI-33). */
   sources?: readonly DataSource[];
-  /** Shows the value in the primary green, as "Estimated savings to date". */
+  /** Shows the value in gold, as "Estimated savings to date". */
   emphasis?: boolean;
 }) {
+  const valueClass = `font-display text-[32px] font-semibold leading-tight tabular-nums ${emphasis ? "text-gold" : ""}`;
   return (
-    <div className="flex flex-col gap-1.5 rounded-card border border-border bg-surface p-5 shadow-card">
+    <div data-tilt="" className="flex flex-col gap-1.5 rounded-card border border-border bg-surface p-5 shadow-card">
       <span className="text-[13px] font-medium text-muted">{label}</span>
-      <span className={`font-display text-[30px] font-semibold leading-tight tabular-nums ${emphasis ? "text-primary" : ""}`}>
-        {value}
-      </span>
+      {typeof value === "string" ? <DecodeText text={value} className={valueClass} /> : <span className={valueClass}>{value}</span>}
       {detail ? <span className="text-[13px] text-muted">{detail}</span> : null}
       {sources ? (
         <span className="mt-auto pt-1.5">

@@ -14,12 +14,12 @@ const BASE =
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-primary text-white hover:bg-primary-hover hover:text-white",
   secondary: "border border-field bg-surface font-medium text-ink hover:bg-page hover:text-ink",
-  danger: "bg-danger text-white hover:bg-[#6e1622] hover:text-white",
+  danger: "bg-danger-solid text-white hover:bg-danger-solid-hover hover:text-white",
   ghost: "font-medium text-ink-soft hover:bg-page hover:text-ink",
-  // The header: white text on the dark green, outlined.
+  // The header: white text on the ministry blue, outlined.
   "on-dark":
     "rounded-control border border-header-border bg-transparent px-3.5 text-sm font-normal text-white hover:bg-header-active hover:text-white",
-  // The one main action on a dark panel (8.0:1, and 14.2:1 on hover).
+  // The one main action on a dark panel (gold, GI-38).
   accent: "bg-header-accent text-header hover:bg-white hover:text-header",
 };
 

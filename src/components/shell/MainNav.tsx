@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useI18n } from "#i18n";
 
 // The main nav (GI-17). The current section is marked with aria-current="page"
-// as well as the lighter background, so it does not rely on colour.
+// as well as the gold line under it (GI-38), so it does not rely on colour.
 
 export const NAV_ITEMS = [
   { href: "/", label: "Overview" },
@@ -38,17 +38,18 @@ const ICONS = {
   "/report": <path d="M6 3h8l5 5v13H6zM14 3v5h5M9.5 13h6M9.5 17h6" />,
 } as const satisfies Record<(typeof NAV_ITEMS)[number]["href"], ReactNode>;
 
-/** Icon over label in the top bar, icon beside label in the sidebar. */
+/** Icon over label on a narrow screen; a plain row of names from `lg`. */
 const LINK =
-  "flex min-h-12 flex-col items-center justify-center gap-1 rounded-control px-0.5 py-1.5 text-center text-[11px] sm:text-xs " +
-  "leading-tight no-underline transition-colors hover:bg-header-active hover:text-white " +
-  "lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px]";
+  "relative flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-center text-[11px] sm:text-xs " +
+  "leading-tight text-white no-underline transition-colors hover:bg-header hover:text-white " +
+  "after:absolute after:inset-x-2 after:bottom-0 after:h-1 after:origin-left after:bg-header-accent after:transition-transform after:duration-300 " +
+  "lg:min-h-16 lg:px-2.5 lg:font-display lg:text-base xl:px-3 xl:text-[17px] lg:whitespace-nowrap";
 
 /** The nav with `current` marked; `NavLinks current={null}` is the loading fallback. */
 export function NavLinks({ current }: { current: string | null }) {
   const { t } = useI18n();
   return (
-    <nav aria-label={t("Main")} className="grid grid-cols-5 gap-1 lg:grid-cols-1">
+    <nav aria-label={t("Main")} className="grid grid-cols-5 gap-1 lg:flex">
       {NAV_ITEMS.map((item) => {
         const active = item.href === current;
         return (
@@ -56,9 +57,9 @@ export function NavLinks({ current }: { current: string | null }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`${LINK} ${active ? "bg-header-active font-semibold text-white" : "font-medium text-header-text"}`}
+            className={`${LINK} ${active ? "font-semibold after:scale-x-100" : "font-medium after:scale-x-0 hover:after:scale-x-100"}`}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${active ? "text-header-accent" : ""}`}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 lg:hidden">
               {ICONS[item.href]}
             </svg>
             {t(item.label)}

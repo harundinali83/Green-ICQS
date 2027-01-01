@@ -89,8 +89,8 @@ export function savingsSummary(
 function Figure({ value, caption }: { value: string; caption: string }) {
   return (
     <div className="flex flex-col">
-      <span className="text-[24px] font-semibold text-primary-hover">{value}</span>
-      <span className="text-[13px] text-[#24413B]">{caption}</span>
+      <span className="text-[24px] font-semibold text-success">{value}</span>
+      <span className="text-[13px] text-success-ink">{caption}</span>
     </div>
   );
 }
@@ -100,9 +100,9 @@ function SavingsSection({ savings, unit }: { savings: SavingsPreview; unit: Mete
   return (
     <section
       aria-label={t("Savings estimate")}
-      className="flex flex-col gap-3 rounded-card border border-[#B9DCD4] bg-[#E9F4F1] px-[18px] py-4 text-[#24413B]"
+      className="flex flex-col gap-3 rounded-card border border-success-border bg-success-tint px-[18px] py-4 text-success-ink"
     >
-      <span className="text-sm font-semibold text-primary-hover">{t("Estimated savings recorded with this work order")}</span>
+      <span className="text-sm font-semibold text-success">{t("Estimated savings recorded with this work order")}</span>
       {savings.kind === "estimate" ? (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -222,7 +222,7 @@ export function ResolveWorkOrderDialog({
     >
       <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4">
         {formError ? (
-          <p role="alert" className="m-0 rounded-control border border-[#E8B4BC] bg-danger-tint px-3 py-2.5 text-sm text-danger">
+          <p role="alert" className="m-0 rounded-control border border-danger-border bg-danger-tint px-3 py-2.5 text-sm text-danger">
             {formError}
           </p>
         ) : null}
@@ -269,7 +269,7 @@ export function ResolveWorkOrderDialog({
         </div>
 
         {warning ? (
-          <p id={warningId} className="m-0 rounded-control border border-[#E9B98C] bg-high-tint px-3 py-2.5 text-sm text-warning">
+          <p id={warningId} className="m-0 rounded-control border border-warning-border bg-high-tint px-3 py-2.5 text-sm text-warning">
             {warning}{" "}
             {t("You can still resolve it: it will be recorded as not verified unless you tick the box below.")}
           </p>

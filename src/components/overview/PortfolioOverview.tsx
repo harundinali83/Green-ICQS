@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useI18n } from "#i18n";
 import { ShareBar } from "@/components/charts";
+import { DecodeText } from "@/components/motion/DecodeText";
 import { SeverityBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { CardSection, KpiCard, KpiGrid } from "@/components/ui/Card";
@@ -14,6 +15,7 @@ import type { Severity } from "@/domain/enums";
 import { formatGwh, formatNumber, formatRM, formatShare, formatTco2e, formatTime } from "@/domain/format";
 import { SEVERITY_ORDER, type SeverityCounts } from "@/domain/monitoring";
 import { EN, type I18n } from "@/i18n/translator";
+import { BuildingScene } from "./BuildingScene";
 import type { AnomalySummary, ComplexOverview, PortfolioOverview as Overview } from "@/server/monitoring";
 
 // The overview screen (GI-19), from mockup/index.html but about the pilot site
@@ -122,40 +124,44 @@ function LatestAnomalies({ anomalies, openTotal }: { anomalies: readonly Anomaly
 
 /**
  * What the ongoing anomalies cost per day, each averaged over its run, and the
- * one to act on first: the costliest that has no work order yet (GI-35).
+ * one to act on first: the costliest that has no work order yet (GI-35), beside
+ * a 3D model with a beacon for each open anomaly (GI-38).
  */
-function ExcessCost({ excess }: { excess: Overview["excess"] }) {
+function ExcessCost({ excess, anomalies }: { excess: Overview["excess"]; anomalies: readonly AnomalySummary[] }) {
   const { t, tx } = useI18n();
   const next = excess.actFirst;
   return (
     <section
       aria-label={t("Excess cost now")}
-      className="on-dark flex flex-col gap-4 rounded-card bg-header p-6 text-white shadow-card [print-color-adjust:exact]"
+      className="relative grid overflow-hidden rounded-card border border-border bg-surface shadow-card [print-color-adjust:exact] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] print:grid-cols-1"
     >
-      <h2 className="m-0 text-base font-medium text-header-text">{t("Excess cost now")}</h2>
-      <p className="m-0 font-display text-[44px] font-semibold leading-none sm:text-[56px] tabular-nums">
-        {formatRM(excess.rmPerDay)}
-        <span className="text-lg font-medium text-header-muted"> {t("/day")}</span>
-      </p>
-      <p className="m-0 text-sm text-header-text">
-        {excess.ongoingCount === 0
-          ? t("No anomaly is running above baseline.")
-          : excess.ongoingCount === 1
-            ? t("Above baseline, from 1 ongoing anomaly.")
-            : t("Above baseline, from {n} ongoing anomalies.", { n: formatNumber(excess.ongoingCount) })}{" "}
-        {t("Synthetic data.")}
-      </p>
-      {next ? (
-        <div className="mt-auto flex flex-col gap-3 border-t border-header-active pt-5">
-          <p className="m-0 text-sm text-header-text">
-            <span className="block text-header-muted">{t("Act on this first: no work order yet")}</span>
-            <strong className="text-base font-semibold text-white">{tx(next.title)}</strong>
-          </p>
-          <ButtonLink href={anomalyHref(next.id)} variant="accent" className="self-start">
-            {t("Review {label}", { label: next.label })}
-          </ButtonLink>
-        </div>
-      ) : null}
+      <div className="on-dark flex flex-col gap-4 bg-header p-6 text-white sm:p-8">
+        <h2 className="m-0 text-base font-medium text-header-text">{t("Excess cost now")}</h2>
+        <p className="m-0 font-display text-[44px] font-semibold leading-none sm:text-[64px] tabular-nums">
+          <DecodeText text={formatRM(excess.rmPerDay)} />
+          <span className="text-lg font-medium text-header-muted"> {t("/day")}</span>
+        </p>
+        <p className="m-0 text-sm text-header-text">
+          {excess.ongoingCount === 0
+            ? t("No anomaly is running above baseline.")
+            : excess.ongoingCount === 1
+              ? t("Above baseline, from 1 ongoing anomaly.")
+              : t("Above baseline, from {n} ongoing anomalies.", { n: formatNumber(excess.ongoingCount) })}{" "}
+          {t("Synthetic data.")}
+        </p>
+        {next ? (
+          <div className="mt-auto flex flex-col gap-3 border-t border-header-active pt-5">
+            <p className="m-0 text-sm text-header-text">
+              <span className="block text-header-muted">{t("Act on this first: no work order yet")}</span>
+              <strong className="text-base font-semibold text-white">{tx(next.title)}</strong>
+            </p>
+            <ButtonLink href={anomalyHref(next.id)} variant="accent" className="self-start">
+              {t("Review {label}", { label: next.label })}
+            </ButtonLink>
+          </div>
+        ) : null}
+      </div>
+      <BuildingScene beacons={anomalies.map((a) => ({ label: a.label, severity: a.severity }))} />
     </section>
   );
 }
@@ -220,10 +226,9 @@ export function PortfolioOverview({ overview, energy }: { overview: Overview; en
         )}`}
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <ExcessCost excess={overview.excess} />
-        <LatestAnomalies anomalies={overview.latestAnomalies} openTotal={openAnomalies.total} />
-      </div>
+      <ExcessCost excess={overview.excess} anomalies={overview.latestAnomalies} />
+
+      <LatestAnomalies anomalies={overview.latestAnomalies} openTotal={openAnomalies.total} />
 
       <KpiGrid>
         <KpiCard

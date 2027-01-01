@@ -90,13 +90,13 @@ export function SolarScreen({ solar }: { solar: SolarOverview }) {
           <label
             key={s.coveragePercent}
             className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-4 text-[15px] ${
-              i === selected ? "border-primary bg-primary-tint font-semibold" : "border-field bg-surface"
+              i === selected ? "border-signal bg-primary-tint font-semibold" : "border-field bg-surface"
             }`}
           >
             <input
               type="radio"
               name="solar-share"
-              className="size-[18px] accent-primary"
+              className="size-[18px] accent-signal"
               checked={i === selected}
               onChange={() => setSelected(i)}
             />

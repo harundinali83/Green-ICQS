@@ -74,8 +74,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 const TONE_CLASSES: Record<ToastTone, string> = {
   success: "border-success-border bg-success-tint text-success-ink",
-  error: "border-[#E8B4BC] bg-danger-tint text-danger",
-  info: "border-[#B9CCE6] bg-open-tint text-open",
+  error: "border-danger-border bg-danger-tint text-danger",
+  info: "border-open-border bg-open-tint text-open",
 };
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {

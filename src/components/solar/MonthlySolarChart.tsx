@@ -30,11 +30,11 @@ export function MonthlySolarChart({ months }: { months: readonly SolarMonth[] })
     <div className="flex flex-col gap-3">
       <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-[13px] text-ink-soft">
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-3 rounded-sm bg-primary" />
+          <span aria-hidden="true" className="size-3 rounded-sm bg-signal" />
           {translate("Solar generated (MWh)")}
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="h-3 w-4 border-y-2 border-dashed border-primary bg-primary-tint" />
+          <span aria-hidden="true" className="h-3 w-4 border-y-2 border-dashed border-gold bg-gold-tint" />
           {translate("Target: {target} of the month's use", { target: `${lowerPercent}–${upperPercent}%` })}
         </li>
       </ul>
@@ -59,10 +59,10 @@ export function MonthlySolarChart({ months }: { months: readonly SolarMonth[] })
               {months.map((m) => (
                 <div key={m.month} className="group relative flex flex-1 items-end justify-center">
                   <div
-                    className="absolute inset-x-0 border-y-2 border-dashed border-primary bg-primary-tint"
+                    className="absolute inset-x-0 border-y-2 border-dashed border-gold bg-gold-tint"
                     style={{ bottom: height(lower(m)), height: height(upper(m) - lower(m)) }}
                   />
-                  <div className="relative w-1/2 max-w-9 rounded-t bg-primary" style={{ height: height(m.generatedKWh) }} />
+                  <div className="w-1/2 max-w-9 bar-3d" style={{ height: height(m.generatedKWh) }} />
                   <div
                     className={`pointer-events-none absolute top-0 z-10 hidden w-max flex-col gap-0.5 rounded-control border border-border bg-surface px-3 py-2 text-xs shadow-toast group-hover:flex ${m.month < 6 ? "left-0" : "right-0"}`}
                   >
