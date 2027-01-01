@@ -20,12 +20,13 @@ export const STATUS_LABELS = {
  * Where a figure comes from (GI-33). The app mixes real and made-up numbers, so
  * each headline figure or section says which it is.
  */
-export type DataSource = "baseline" | "reported" | "synthetic";
+export type DataSource = "baseline" | "reported" | "synthetic" | "projected";
 
 export const DATA_SOURCE_LABELS = {
   baseline: "Demo baseline",
   reported: "Reported",
   synthetic: "Synthetic",
+  projected: "Projected",
 } as const satisfies Record<DataSource, string>;
 
 /** The "Viewing as" options, as in the mockups. */

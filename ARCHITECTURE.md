@@ -13,7 +13,8 @@
 > - the Playwright demo test, accessibility scan and phone-width check in `e2e/` with `e2e.yml` (GI-27);
 > - this document's Neon database decision (GI-28);
 > - the published tariffs in `src/domain/factors.ts`, with the demo decisions confirmed (GI-29);
-> - monthly electricity and carbon on `/energy`, and the 0.739 kgCO₂e/kWh emission factor (GI-33).
+> - monthly electricity and carbon on `/energy`, and the 0.739 kgCO₂e/kWh emission factor (GI-33);
+> - projected solar savings of the pilot site on `/solar` (GI-36).
 >
 > The decisions confirmed on GI-29 are listed in section 13.
 
@@ -26,7 +27,7 @@ The architecture has one job: deliver a reliable, explainable **Monitor → Dete
 | Driver | Architectural consequence |
 |---|---|
 | A live web demo for capstone reviewers | Next.js App Router on Vercel, with no infrastructure to manage |
-| Seeded or synthetic data only, except monthly kWh (section 6.4) | Seed data is versioned JSON in the repo, loaded into Neon Postgres; no live meter, BMS or SCADA connections |
+| Seeded or synthetic data only, except monthly kWh (section 6.4) and average sunshine (section 6.5) | Seed data is versioned JSON in the repo, loaded into Neon Postgres; no live meter, BMS or SCADA connections |
 | Reviewers share one demo state | Data lives in **Neon Postgres** (`aws-ap-southeast-1`, Singapore), so every viewer and deployment sees the same work orders |
 | Rules must be explainable at the defence | Anomaly rules and savings formulas are **pure, deterministic TypeScript functions** |
 | `strict` TypeScript, runtime validation | Shared domain types; `zod` schemas validate seed data and all API and form inputs |
@@ -64,7 +65,7 @@ flowchart LR
         DEV[("dev branch<br/>local work")]
     end
 
-    SEED[("Seed data<br/>/data/*.json<br/>(synthetic, except monthly kWh)")]
+    SEED[("Seed data<br/>/data/*.json<br/>(synthetic, except monthly kWh and sunshine)")]
     GH["GitHub repo<br/>PRs + Actions CI"]
 
     FM --> APP
@@ -394,7 +395,19 @@ avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
 
 `data/monthly-electricity.json` holds 12 months of kWh for 2026: the pilot site, Bangunan Sultan Iskandar, and all 19 complexes together. It is a demo baseline built from the ICQS electricity report; `data/README.md` says how each month was set. It has no database table: nobody edits it in the app, and Reset demo leaves it alone. `src/server/energy.ts` parses it with zod, and `energy.ts` computes `kgCO2e = kWh × gridEmissionFactorKgPerKWh`.
 
-The figures appear on `/energy` and in two cards on the overview. Headline figures and sections carry a **Demo baseline**, **Reported** or **Synthetic** label (`DataSourceBadges`), a quiet note with a dot so it is not read as a severity (GI-35).
+The figures appear on `/energy` and in two cards on the overview. Headline figures and sections carry a **Demo baseline**, **Reported**, **Synthetic** or **Projected** (GI-36) label (`DataSourceBadges`), a quiet note with a dot so it is not read as a severity (GI-35).
+
+### 6.5 Projected solar (`solar.ts`, GI-36)
+
+No solar system is installed at Bangunan Sultan Iskandar yet, so `/solar` shows projections, labelled **Projected**. `projectSolar` takes the 2026 electricity use (section 6.4) and a yearly solar share of 25%, 30% or 35% (the target is 25–35%), and spreads the year over the months by average sunshine (`data/solar-irradiance.json`). Each month is marked below, on or above the target.
+
+```
+gridBillAvoidedRM = solarKWh × electricityTariffRMPerKWh
+netSavingRM       = gridBillAvoidedRM × sareDiscount
+avoidedKgCO2e     = solarKWh × gridEmissionFactorKgPerKWh
+```
+
+The net saving is far smaller than the bill avoided because under SARE (no upfront cost) MOHA still buys the solar kWh. The discount, 15.5%, comes from JKR's 2019 example (RM 0.43 against RM 0.509) and is a demo value until a provider makes an offer. The projection counts all output as used on site and does not check roof area or the SARE limit of 75% of maximum demand; the page says so. When a system is installed, metered months replace the projected ones in `src/server/solar.ts`.
 
 ---
 
@@ -410,6 +423,7 @@ The figures appear on `/energy` and in two cards on the overview. Headline figur
 | `/work-orders` | Maintenance Lead | Filterable list (status, complex, severity) | Act |
 | `/work-orders/[id]` | Maintenance Lead | Recommended steps, status transitions, notes | Act |
 | `/energy` | All | Monthly kWh and tCO₂e of Bangunan Sultan Iskandar, carbon calculator (section 6.4) | Monitor, Track & Report |
+| `/solar` | All | Projected solar kWh, RM and tCO₂e of Bangunan Sultan Iskandar against the 25–35% target (section 6.5) | Monitor, Track & Report |
 | `/report` | Policy Reviewer | Aggregate RM / kWh / m³ / CO₂ savings, assumptions, EECA 2024 / RMK-13 / WST 2040 alignment notes | Track & Report |
 
 - Pages are **Server Components** that call services directly.
@@ -527,7 +541,7 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 │  ├─ ci.yml                    # ci job: install → typecheck → lint → test → build; db job: migrations + integration tests
 │  ├─ e2e.yml                   # Playwright demo test against the PR preview (GI-27)
 │  └─ cleanup-preview-branches.yml # deletes a closed PR's Neon preview branch
-├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json; monthly kWh (section 6.4)
+├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json; monthly kWh (section 6.4); average sunshine (section 6.5)
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
 ├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27)
 ├─ mockup/                      # static HTML screen mockups: original design, not deployed (GI-32); GI-35 replaced the layout

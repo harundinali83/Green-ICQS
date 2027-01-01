@@ -25,6 +25,7 @@ const DATA_SOURCE_CLASSES = {
   baseline: "bg-open",
   reported: "bg-primary",
   synthetic: "border border-muted",
+  projected: "border border-dashed border-primary",
 } as const satisfies Record<DataSource, string>;
 
 /**

@@ -1,9 +1,10 @@
 # Seed data
 
-**All data in this folder is synthetic, except `monthly-electricity.json`.** The rest was made by `scripts/generate-seed.ts` for the capstone demo. None of that was read from a real meter, BMS or work-order system. This repository is public.
+**All data in this folder is synthetic, except `monthly-electricity.json` and `solar-irradiance.json`.** The rest was made by `scripts/generate-seed.ts` for the capstone demo. None of that was read from a real meter, BMS or work-order system. This repository is public.
 
 - **Figures.** The name and state of the pilot site, Bangunan Sultan Iskandar (BSI), its annual utility spend (RM 15.20M) and the portfolio total (19 complexes, RM 26.87M a year) are public capstone figures. The floor area is illustrative. The other 18 complexes count only in the portfolio total (GI-34).
 - **Monthly electricity.** `monthly-electricity.json` holds 12 months of kWh for 2026: Bangunan Sultan Iskandar, the pilot site, and the total of all 19 complexes (GI-33). January to August come from the ICQS electricity consumption report; September to December are each the June–August average (rounded so the year matches), the method that report uses for its yearly total. The generator does not write the file and the database does not load it.
+- **Solar irradiance.** `solar-irradiance.json` holds the average sunshine of each month in Johor Bahru, 2001–2025, from the NASA POWER climatology API (`ALLSKY_SFC_SW_DWN`, latitude 1.5, longitude 103.75, read on 1 Jan 2027). It only shapes the months of the projected solar output (GI-36); it is not a site measurement.
 - **Zones and equipment are made up.** Meters carry generic labels such as "AHU-3" and generic zones such as "Zone A". They do not describe the real layout, rooms, floors or equipment locations of BSI. The anomalies, the cold-chain store and the water surge included, are invented too.
 - **Readings** are hourly consumption from 8 Oct to 2 Dec 2026 (8 weeks), shaped like a 24/7 border complex: a cooling-driven daily curve, a weekday/weekend difference and noise. The electricity meters are separate loads that add up to the site's total; "Other building loads" is everything not sub-metered.
 - **Work orders and teams** are invented demo records.
@@ -19,6 +20,7 @@
 | `teams.json` | The 4 teams work orders are assigned to |
 | `work-orders.json` | WO-022, WO-025 and WO-027 (resolved, with savings), WO-029 (In progress) and WO-030 (Open), each with its steps, notes, events and resolution |
 | `monthly-electricity.json` | Monthly kWh for 2026, January first |
+| `solar-irradiance.json` | Average kWh/m² a day for each month, January first |
 | `anomaly-labels.json` | The fixed display labels A-101 to A-105 of the injected anomalies |
 
 ## Injected anomalies
