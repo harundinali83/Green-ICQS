@@ -9,6 +9,9 @@ import { getSolarOverview } from "@/server/solar";
 afterEach(cleanup);
 const rowsOf = (name: string) => within(screen.getByRole("table", { name })).getAllByRole("row").slice(1);
 
+/** The text of the headline card with this label. */
+const card = (label: string) => screen.getByText(label).parentElement?.textContent;
+
 describe("SolarScreen", () => {
   it("says the system is planned and its figures projected", () => {
     render(<SolarScreen solar={getSolarOverview()} />);
@@ -19,15 +22,26 @@ describe("SolarScreen", () => {
   it("starts at 30% and follows the chosen share", () => {
     render(<SolarScreen solar={getSolarOverview()} />);
     expect(screen.getByText("9.19 GWh")).toBeTruthy();
-    expect(screen.getByText("RM 4.17M")).toBeTruthy();
+    expect(card("Grid bill avoided a year")).toContain("RM 4.17M");
+    expect(card("Estimated net saving a year under SARE")).toContain("RM 647,441");
+    expect(screen.getByText(/12 of 12 months reach/)).toBeTruthy();
     expect(screen.getByText("6,790 tCO₂e")).toBeTruthy();
     const before = rowsOf("Solar by month")[0].textContent;
 
     fireEvent.click(screen.getByRole("radio", { name: "25%" }));
     expect(screen.getByText("7.66 GWh")).toBeTruthy();
+    expect(card("Estimated net saving a year under SARE")).toContain("RM 539,534");
+    expect(screen.getByText(/4 of 12 months reach/)).toBeTruthy();
     expect(screen.getByText("5,658,456 kg CO₂e")).toBeTruthy();
     expect(rowsOf("Solar by month")[0].textContent).not.toBe(before);
     expect(screen.getByRole("img").getAttribute("aria-label")).toContain("Dec 5");
+  });
+
+  it("says the RM figures rest on an assumed price and the average tariff", () => {
+    render(<SolarScreen solar={getSolarOverview()} />);
+    expect(card("Estimated net saving a year under SARE")).toContain("Assumes solar costs RM 0.384/kWh");
+    expect(card("Grid bill avoided a year")).toContain("average tariff");
+    expect(screen.getByText("The RM figures are estimates.").parentElement?.textContent).toContain("or a loss");
   });
 
   it("marks each month against the target and lists the whole range", () => {

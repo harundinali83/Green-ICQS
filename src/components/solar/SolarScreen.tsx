@@ -57,6 +57,8 @@ export function SolarScreen({ solar }: { solar: SolarOverview }) {
   const shown = scenarios[selected];
   const { electricityTariff, gridEmissionFactor } = DEMO_FACTORS;
   const { sareDiscount, specificYield } = SOLAR_FACTORS;
+  // What the discount implies MOHA would pay for a solar kWh.
+  const solarPriceRM = electricityTariff.value * (1 - sareDiscount.value);
   const onTarget = shown.months.filter((m) => m.status !== "below").length;
 
   return (
@@ -104,12 +106,12 @@ export function SolarScreen({ solar }: { solar: SolarOverview }) {
           <KpiCard
             label="Grid bill avoided a year"
             value={formatRM(shown.gridBillAvoidedRM, { compact: true })}
-            detail="Before paying for the solar power"
+            detail="At the average tariff, before paying for the solar power"
           />
           <KpiCard
-            label="Net saving a year under SARE"
+            label="Estimated net saving a year under SARE"
             value={formatRM(shown.netSavingRM, { compact: true })}
-            detail="After paying the solar provider"
+            detail={`Assumes solar costs ${formatRM(solarPriceRM, { decimals: 3 })}/kWh; no provider has quoted yet`}
           />
           <KpiCard
             label="Emissions avoided a year"
@@ -119,6 +121,12 @@ export function SolarScreen({ solar }: { solar: SolarOverview }) {
         </KpiGrid>
       </div>
 
+      <p className="m-0 rounded-card border border-border bg-medium-tint px-5 py-4 text-sm text-ink">
+        <strong>The RM figures are estimates.</strong> They value each solar kWh at the average tariff, which includes capacity
+        and network charges that solar may not reduce. The net saving could be much smaller, or a loss, depending on BSI&apos;s
+        TNB bill and the provider&apos;s price.
+      </p>
+
       <CardSection
         title="Generation by month"
         description={`At a ${shown.coveragePercent}% yearly share, ${onTarget} of ${shown.months.length} months reach the ${TARGET_TEXT} target`}
@@ -126,7 +134,7 @@ export function SolarScreen({ solar }: { solar: SolarOverview }) {
         <MonthlySolarChart months={shown.months} />
       </CardSection>
 
-      <CardSection title={`The ${TARGET_TEXT} target range`} description={`A year at ${siteName}, which used ${formatNumber(consumptionKWh)} kWh in ${year}`}>
+      <CardSection title={`The ${TARGET_TEXT} target range`} description={`A year at ${siteName}, based on ${formatNumber(consumptionKWh)} kWh for ${year}, partly estimated`}>
         <DataTable
           caption="Yearly solar savings across the target range"
           columns={scenarioColumns}
@@ -136,7 +144,10 @@ export function SolarScreen({ solar }: { solar: SolarOverview }) {
         />
       </CardSection>
 
-      <CardSection title="Solar by month" description={`At a ${shown.coveragePercent}% yearly share`}>
+      <CardSection
+        title="Solar by month"
+        description={`At a ${shown.coveragePercent}% yearly share. Rows are rounded, so they may not add up exactly to the year.`}
+      >
         <DataTable
           caption="Solar by month"
           columns={monthColumns}
@@ -150,11 +161,13 @@ export function SolarScreen({ solar }: { solar: SolarOverview }) {
         <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-soft">
           <li>
             <strong>Grid bill avoided:</strong> solar kWh × RM {formatFactorValue(electricityTariff.value)}/kWh ({electricityTariff.source}).
+            This is the average tariff, so it includes capacity and network charges. Solar may not reduce those in step with its
+            kWh, so the bill avoided could be lower.
           </li>
           <li>
             <strong>Net saving:</strong> under a Supply Agreement for Renewable Energy (SARE) there is no upfront cost, but MOHA
             pays for each solar kWh. The saving is the price difference, taken as {formatShare(sareDiscount.value)} of the grid
-            tariff ({sareDiscount.source}). This is a demo value: the real rate depends on the provider&apos;s offer.
+            tariff ({sareDiscount.source}). That implies a solar price of {formatRM(solarPriceRM, { decimals: 3 })}/kWh. This is a demo value: the real rate depends on the provider&apos;s offer.
           </li>
           <li>
             <strong>Emissions avoided:</strong> solar kWh × {formatFactorValue(gridEmissionFactor.value)} {gridEmissionFactor.unit} (
@@ -175,6 +188,8 @@ export function SolarScreen({ solar }: { solar: SolarOverview }) {
 
       <CardSection title="To confirm in the feasibility study">
         <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-soft">
+          <li>BSI&apos;s TNB tariff, and which charges on its bill solar would reduce.</li>
+          <li>The provider&apos;s price for each solar kWh.</li>
           <li>Whether the roofs and car parks have room for {formatNumber(shown.capacityMWp, 1)} MWp of panels.</li>
           <li>
             The SARE size limit. JKR&apos;s 2019 briefing caps a system at 75% of the building&apos;s maximum demand. That figure is not

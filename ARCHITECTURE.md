@@ -407,7 +407,7 @@ netSavingRM       = gridBillAvoidedRM × sareDiscount
 avoidedKgCO2e     = solarKWh × gridEmissionFactorKgPerKWh
 ```
 
-The net saving is far smaller than the bill avoided because under SARE (no upfront cost) MOHA still buys the solar kWh. The discount, 15.5%, comes from JKR's 2019 example (RM 0.43 against RM 0.509) and is a demo value until a provider makes an offer. The projection counts all output as used on site and does not check roof area or the SARE limit of 75% of maximum demand; the page says so. When a system is installed, metered months replace the projected ones in `src/server/solar.ts`.
+The net saving is far smaller than the bill avoided because under SARE (no upfront cost) MOHA still buys the solar kWh. The discount, 15.5%, comes from JKR's 2019 example (RM 0.43 against RM 0.509) and is a demo value until a provider makes an offer; at today's tariff it implies a solar price of RM 0.384/kWh. Both RM figures use the average tariff, which includes capacity and network charges that solar may not reduce, so the real net saving could be much smaller or a loss. The page says this next to the headline figures. The projection counts all output as used on site and does not check roof area or the SARE limit of 75% of maximum demand; the page says so. When a system is installed, metered months replace the projected ones in `src/server/solar.ts`.
 
 ---
 

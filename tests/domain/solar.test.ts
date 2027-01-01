@@ -23,6 +23,8 @@ describe("the solar scenarios", () => {
     expect(mid.gridKWh).toBeCloseTo(30_627_640 - 9_188_292, 3);
     expect(mid.gridBillAvoidedRM).toBeCloseTo(9_188_292 * 0.454, 3);
     expect(mid.netSavingRM).toBeCloseTo(9_188_292 * 0.454 * (1 - 0.43 / 0.509), 3);
+    expect(Math.round(mid.netSavingRM)).toBe(647_441);
+    expect(Math.round(mid.months[0].generatedKWh)).toBe(766_203);
     expect(mid.capacityMWp).toBeCloseTo(6.74, 2);
   });
   it("has 12 months that add up to the year", () => {
