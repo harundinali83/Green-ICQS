@@ -1,3 +1,4 @@
+import { useI18n } from "#i18n";
 import { formatRM, formatShare } from "@/domain/format";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { cssPercent, shareBarSummary } from "./chartModel";
@@ -17,15 +18,17 @@ function fillFor(segment: ShareSegment, index: number): string {
 }
 
 export function ShareBar({ title, segments, summary }: ShareBarProps) {
+  const i18n = useI18n();
+  const { t } = i18n;
   // "Other" last, whatever order the caller gave.
   const ordered = [...segments.filter((s) => !s.isOther), ...segments.filter((s) => s.isOther)];
   const hasAmounts = ordered.some((s) => s.amountRM !== undefined);
 
   const columns: Column<ShareSegment>[] = [
-    { key: "label", header: "Segment", cell: (s) => s.label, rowHeader: true },
-    { key: "share", header: "Share", cell: (s) => formatShare(s.share), numeric: true },
+    { key: "label", header: t("Segment"), cell: (s) => s.label, rowHeader: true },
+    { key: "share", header: t("Share"), cell: (s) => formatShare(s.share), numeric: true },
     ...(hasAmounts
-      ? [{ key: "amount", header: "Amount", cell: (s: ShareSegment) => formatRM(s.amountRM), numeric: true }]
+      ? [{ key: "amount", header: t("Amount"), cell: (s: ShareSegment) => formatRM(s.amountRM), numeric: true }]
       : []),
   ];
 
@@ -34,7 +37,7 @@ export function ShareBar({ title, segments, summary }: ShareBarProps) {
       <div className="flex flex-col gap-2">
         <div
           role="img"
-          aria-label={summary ?? shareBarSummary(title, ordered)}
+          aria-label={summary ?? shareBarSummary(title, ordered, i18n)}
           className="flex h-7 overflow-hidden rounded-md bg-divider"
         >
           {ordered.map((s, i) => (

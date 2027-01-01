@@ -1,6 +1,7 @@
+import { useI18n } from "#i18n";
 import { valueAxis } from "@/components/charts/chartModel";
 import { SOLAR_TARGET } from "@/domain/factors";
-import { formatKwh, formatMonth, formatNumber, formatPercent } from "@/domain/format";
+import { formatKwh, formatNumber, formatPercent } from "@/domain/format";
 import type { SolarMonth } from "@/domain/solar";
 
 // Solar generated each month against that month's 25–35% target (GI-36). Plain
@@ -9,26 +10,32 @@ import type { SolarMonth } from "@/domain/solar";
 const { lowerPercent, upperPercent } = SOLAR_TARGET;
 
 export function MonthlySolarChart({ months }: { months: readonly SolarMonth[] }) {
+  const { t: translate, formatMonth } = useI18n();
   const upper = (m: SolarMonth) => (m.consumptionKWh * upperPercent) / 100;
   const lower = (m: SolarMonth) => (m.consumptionKWh * lowerPercent) / 100;
   const ticks = valueAxis(Math.max(...months.flatMap((m) => [m.generatedKWh, upper(m)])) / 1000);
   const top = ticks[ticks.length - 1] * 1000;
   const height = (kWh: number) => `${(kWh / top) * 100}%`;
-  const summary =
-    `Columns of projected solar generation by month against the ${lowerPercent}–${upperPercent}% target. ` +
-    months.map((m) => `${formatMonth(m.month)} ${formatKwh(m.generatedKWh)}, ${formatPercent(m.coveragePercent)}`).join("; ") +
-    ". The same figures are in the Solar by month table.";
+  const summary = translate(
+    "Columns of projected solar generation by month against the {target} target. {list}. The same figures are in the Solar by month table.",
+    {
+      target: `${lowerPercent}–${upperPercent}%`,
+      list: months
+        .map((m) => `${formatMonth(m.month)} ${formatKwh(m.generatedKWh)}, ${formatPercent(m.coveragePercent)}`)
+        .join("; "),
+    },
+  );
 
   return (
     <div className="flex flex-col gap-3">
       <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-[13px] text-ink-soft">
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="size-3 rounded-sm bg-primary" />
-          Solar generated (MWh)
+          {translate("Solar generated (MWh)")}
         </li>
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="h-3 w-4 border-y-2 border-dashed border-primary bg-primary-tint" />
-          Target: {lowerPercent}–{upperPercent}% of the month&apos;s use
+          {translate("Target: {target} of the month's use", { target: `${lowerPercent}–${upperPercent}%` })}
         </li>
       </ul>
       <div role="img" aria-label={summary} className="flex gap-2 pt-3 text-xs text-muted tabular-nums">
@@ -61,7 +68,7 @@ export function MonthlySolarChart({ months }: { months: readonly SolarMonth[] })
                   >
                     <strong>{formatMonth(m.month)}</strong>
                     <span>{formatKwh(m.generatedKWh)}</span>
-                    <span>{formatPercent(m.coveragePercent)} of use</span>
+                    <span>{translate("{share} of use", { share: formatPercent(m.coveragePercent) })}</span>
                   </div>
                 </div>
               ))}

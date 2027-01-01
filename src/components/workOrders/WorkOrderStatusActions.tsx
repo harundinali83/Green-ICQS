@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useI18n } from "#i18n";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import type { WorkOrderStatus } from "@/domain/enums";
@@ -26,6 +27,7 @@ export interface WorkOrderStatusActionsProps {
 }
 
 export function WorkOrderStatusActions({ workOrderId, label, status, canEdit, resolveHref }: WorkOrderStatusActionsProps) {
+  const { t, tx } = useI18n();
   const showToast = useToast();
   const [pending, startTransition] = useTransition();
   if (!canEdit) return null;
@@ -35,26 +37,26 @@ export function WorkOrderStatusActions({ workOrderId, label, status, canEdit, re
   function run(action: typeof startWork, done: string) {
     startTransition(async () => {
       const result = await action({ workOrderId });
-      if (result.ok) showToast({ title: `${label} ${done}` });
-      else showToast({ tone: "error", title: `${label} was not changed`, message: result.message });
+      if (result.ok) showToast({ title: done });
+      else showToast({ tone: "error", title: t("{label} was not changed", { label }), message: tx(result.message) });
     });
   }
 
   return (
     <>
       {actions.includes("start") ? (
-        <Button onClick={() => run(startWork, "started")} disabled={pending} aria-busy={pending || undefined}>
-          {pending ? "Starting…" : "Start work"}
+        <Button onClick={() => run(startWork, t("{label} started", { label }))} disabled={pending} aria-busy={pending || undefined}>
+          {pending ? t("Starting…") : t("Start work")}
         </Button>
       ) : null}
       {actions.includes("reopen") ? (
         <Button
           variant="secondary"
-          onClick={() => run(reopenWorkOrder, "moved back to Open")}
+          onClick={() => run(reopenWorkOrder, t("{label} moved back to Open", { label }))}
           disabled={pending}
           aria-busy={pending || undefined}
         >
-          Move back to Open
+          {t("Move back to Open")}
         </Button>
       ) : null}
       {actions.includes("resolve") ? (
@@ -72,7 +74,7 @@ export function WorkOrderStatusActions({ workOrderId, label, status, canEdit, re
           >
             <path d="M20 6 9 17l-5-5" />
           </svg>
-          Mark resolved
+          {t("Mark resolved")}
         </ButtonLink>
       ) : null}
     </>

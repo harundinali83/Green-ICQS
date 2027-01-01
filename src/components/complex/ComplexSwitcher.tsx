@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { useI18n } from "#i18n";
 import type { UtilityType } from "@/domain/enums";
 import type { ComplexOption } from "@/server/monitoring";
 import { switchComplexHref } from "./complexQuery";
@@ -20,6 +21,7 @@ export function ComplexSwitcher({
   current: string;
   utility: UtilityType;
 }) {
+  const { t } = useI18n();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -32,7 +34,7 @@ export function ComplexSwitcher({
 
   return (
     <label className="flex flex-col gap-1 text-[13px] text-muted">
-      Complex
+      {t("Complex")}
       <select
         value={current}
         onChange={(e) => onChange(e.target.value)}

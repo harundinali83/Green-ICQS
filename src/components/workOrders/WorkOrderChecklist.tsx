@@ -1,12 +1,13 @@
 "use client";
 
 import { useId, useState, useTransition, type FormEvent } from "react";
+import { useI18n } from "#i18n";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
-import { formatShortDateTime } from "@/domain/format";
 import type { WorkOrderStep } from "@/domain/types";
 import { stepProgress } from "@/domain/workOrderActivity";
+import { EN, type I18n } from "@/i18n/translator";
 import { toggleStep } from "@/server/actions/workOrders";
 
 // "Recommended steps" on the work-order screen (GI-24), as mockup/work-order.html:
@@ -27,12 +28,20 @@ export interface WorkOrderChecklistProps {
 }
 
 /** "Done 2 Dec, 09:55 · pre-filters heavily loaded, replaced". */
-export function stepDetail(step: Pick<WorkOrderStep, "doneAt" | "note">): string | null {
-  const parts = [step.doneAt ? `Done ${formatShortDateTime(step.doneAt)}` : null, step.note || null].filter(Boolean);
+export function stepDetail(
+  step: Pick<WorkOrderStep, "doneAt" | "note">,
+  { t, txTyped, formatShortDateTime }: I18n = EN,
+): string | null {
+  const parts = [
+    step.doneAt ? t("Done {time}", { time: formatShortDateTime(step.doneAt) }) : null,
+    step.note ? txTyped(step.note) : null,
+  ].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderChecklistProps) {
+  const i18n = useI18n();
+  const { t, tx } = i18n;
   const showToast = useToast();
   const headingId = useId();
   const [pending, startTransition] = useTransition();
@@ -50,6 +59,7 @@ export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderCh
   const [noteError, setNoteError] = useState<string[] | undefined>(undefined);
 
   const progress = stepProgress(current);
+  const progressLabel = tx(progress.label);
   const percent = progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100);
 
   function save(step: WorkOrderStep, done: boolean, note?: string, after?: () => void) {
@@ -67,7 +77,7 @@ export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderCh
         setNoteError(fieldErrors.note);
         return;
       }
-      showToast({ tone: "error", title: "The step was not saved", message: result.message });
+      showToast({ tone: "error", title: t("The step was not saved"), message: tx(result.message) });
     });
   }
 
@@ -96,35 +106,35 @@ export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderCh
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={headingId} className="m-0 text-lg">
-          Recommended steps
+          {t("Recommended steps")}
         </h2>
         <span className="text-[13px] text-muted" aria-live="polite">
-          {progress.label}
+          {progressLabel}
         </span>
       </div>
       <div
         role="progressbar"
-        aria-label="Steps done"
+        aria-label={t("Steps done")}
         aria-valuemin={0}
         aria-valuemax={progress.total}
         aria-valuenow={progress.done}
-        aria-valuetext={progress.label}
+        aria-valuetext={progressLabel}
         className="h-1.5 overflow-hidden rounded-[3px] bg-divider"
       >
         <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
       </div>
 
       {current.length === 0 ? (
-        <p className="m-0 py-3 text-sm text-muted">This work order has no steps.</p>
+        <p className="m-0 py-3 text-sm text-muted">{t("This work order has no steps.")}</p>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
           {current.map((step, i) => {
             const done = step.doneAt !== null;
-            const detail = stepDetail(step);
+            const detail = stepDetail(step, i18n);
             const last = i === current.length - 1;
             const text = (
               <span>
-                <span className={done ? "text-muted line-through" : undefined}>{step.text}</span>
+                <span className={done ? "text-muted line-through" : undefined}>{tx(step.text)}</span>
                 {detail ? <span className="block text-[13px] text-muted">{detail}</span> : null}
               </span>
             );
@@ -135,7 +145,7 @@ export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderCh
                     <span aria-hidden="true" className={`mt-0.5 w-5 shrink-0 text-center ${done ? "text-success" : "text-muted"}`}>
                       {done ? "✓" : "○"}
                     </span>
-                    <span className="sr-only">{done ? "Done: " : "Not done: "}</span>
+                    <span className="sr-only">{done ? t("Done:") : t("Not done:")} </span>
                     {text}
                   </div>
                 ) : (
@@ -154,18 +164,18 @@ export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderCh
                 {!readOnly && noteFor === step.id ? (
                   <form onSubmit={(e) => saveNote(e, step)} className="ml-8 flex flex-col gap-2" noValidate>
                     <TextField
-                      label="Note on this step"
+                      label={t("Note on this step")}
                       optional
                       name="note"
                       value={noteDraft}
-                      placeholder="What did you find or do?"
+                      placeholder={t("What did you find or do?")}
                       onChange={(e) => setNoteDraft(e.target.value)}
                       error={noteError}
                       autoFocus
                     />
                     <div className="flex flex-wrap gap-2">
                       <Button type="submit" variant="secondary" disabled={pending}>
-                        Save note
+                        {t("Save note")}
                       </Button>
                       <Button
                         variant="ghost"
@@ -175,7 +185,7 @@ export function WorkOrderChecklist({ workOrderId, steps, readOnly }: WorkOrderCh
                         }}
                         disabled={pending}
                       >
-                        Skip
+                        {t("Skip")}
                       </Button>
                     </div>
                   </form>

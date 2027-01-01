@@ -42,7 +42,7 @@ export default defineConfig({
     { name: "demo", testMatch: "demo.spec.ts", use: { ...devices["Desktop Chrome"] } },
     {
       name: "pages",
-      testMatch: ["accessibility.spec.ts", "phone.spec.ts", "bsi-only.spec.ts"],
+      testMatch: ["accessibility.spec.ts", "phone.spec.ts", "bsi-only.spec.ts", "language.spec.ts"],
       dependencies: ["demo"],
       use: { ...devices["Desktop Chrome"] },
     },

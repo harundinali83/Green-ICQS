@@ -1,11 +1,6 @@
-import {
-  formatDateRange,
-  formatDayMonth,
-  formatRMMillions,
-  formatShare,
-  formatShortDateTime,
-} from "@/domain/format";
+import { formatShare } from "@/domain/format";
 import { localHour, startOfLocalDay, toMs } from "@/domain/time";
+import { EN, type I18n } from "@/i18n/translator";
 import type { ChartBand, SeriesPoint, ShareSegment, TargetProgressData, TimeTicks } from "./types";
 
 // The pure part of the charts (GI-18): what to plot, where the ticks go and
@@ -64,8 +59,8 @@ export function timeTicks(points: readonly SeriesPoint[], ticks: TimeTicks = { k
     .map((p) => toMs(p.timestamp));
 }
 
-export function formatTick(ms: number, ticks: TimeTicks = { kind: "days" }): string {
-  return ticks.kind === "hours" ? formatShortDateTime(new Date(ms)) : formatDayMonth(new Date(ms));
+export function formatTick(ms: number, ticks: TimeTicks = { kind: "days" }, i18n: I18n = EN): string {
+  return ticks.kind === "hours" ? i18n.formatShortDateTime(new Date(ms)) : i18n.formatDayMonth(new Date(ms));
 }
 
 /** Each band clipped to the plotted window; bands wholly outside it are dropped. */
@@ -111,33 +106,39 @@ export function percentAboveExpected(points: readonly SeriesPoint[], fromMs = -I
   return Math.round((actual / expected - 1) * 100);
 }
 
-function comparison(percent: number, actualLabel: string, expectedLabel: string): string {
-  const a = actualLabel.toLowerCase();
-  const e = expectedLabel.toLowerCase();
-  if (percent === 0) return `${a} tracks ${e}`;
-  return `${a} runs about ${Math.abs(percent)}% ${percent > 0 ? "above" : "below"} ${e}`;
+function comparison(percent: number, actualLabel: string, expectedLabel: string, { t }: I18n): string {
+  const names = { actual: actualLabel.toLowerCase(), expected: expectedLabel.toLowerCase() };
+  if (percent === 0) return t("{actual} tracks {expected}", names);
+  const values = { ...names, percent: Math.abs(percent) };
+  return percent > 0
+    ? t("{actual} runs about {percent}% above {expected}", values)
+    : t("{actual} runs about {percent}% below {expected}", values);
 }
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function lineChartSummary({
-  title,
-  points,
-  bands = [],
-  onset,
-  actualLabel,
-  expectedLabel,
-  bandLabel,
-}: {
-  title: string;
-  points: readonly SeriesPoint[];
-  bands?: readonly ChartBand[];
-  onset?: { at: string; label: string };
-  actualLabel: string;
-  expectedLabel: string;
-  bandLabel: string;
-}): string {
-  if (points.length === 0) return `${title}: no data for this period.`;
+export function lineChartSummary(
+  {
+    title,
+    points,
+    bands = [],
+    onset,
+    actualLabel,
+    expectedLabel,
+    bandLabel,
+  }: {
+    title: string;
+    points: readonly SeriesPoint[];
+    bands?: readonly ChartBand[];
+    onset?: { at: string; label: string };
+    actualLabel: string;
+    expectedLabel: string;
+    bandLabel: string;
+  },
+  i18n: I18n = EN,
+): string {
+  const { t, formatDateRange, formatShortDateTime } = i18n;
+  if (points.length === 0) return t("{title}: no data for this period.", { title });
   const range = formatDateRange(points[0].timestamp, points[points.length - 1].timestamp);
   const parts = [`${title}, ${range}.`];
 
@@ -145,12 +146,19 @@ export function lineChartSummary({
     const percent = percentAboveExpected(points, toMs(onset.at));
     parts.push(
       percent === null
-        ? `${onset.label} at ${formatShortDateTime(onset.at)}.`
-        : `From ${formatShortDateTime(onset.at)} ${comparison(percent, actualLabel, expectedLabel)}.`,
+        ? t("{label} at {time}.", { label: onset.label, time: formatShortDateTime(onset.at) })
+        : t("From {time} {comparison}.", {
+            time: formatShortDateTime(onset.at),
+            comparison: comparison(percent, actualLabel, expectedLabel, i18n),
+          }),
     );
   } else {
     const percent = percentAboveExpected(points);
-    if (percent !== null) parts.push(`${capitalise(comparison(percent, actualLabel, expectedLabel))} overall.`);
+    if (percent !== null) {
+      parts.push(
+        t("{comparison} overall.", { comparison: capitalise(comparison(percent, actualLabel, expectedLabel, i18n)) }),
+      );
+    }
   }
 
   const shown = bandRanges(bands, points);
@@ -158,25 +166,32 @@ export function lineChartSummary({
     const list = shown
       .map((b) => {
         const band = bands.find((x) => x.id === b.id);
-        const to = band?.end === null ? "ongoing" : formatShortDateTime(new Date(b.x2));
-        return `${b.label} from ${formatShortDateTime(new Date(b.x1))} to ${to}`;
+        return t("{label} from {from} to {to}", {
+          label: b.label,
+          from: formatShortDateTime(new Date(b.x1)),
+          to: band?.end === null ? t("ongoing") : formatShortDateTime(new Date(b.x2)),
+        });
       })
       .join("; ");
-    parts.push(`${bandLabel} shaded: ${list}.`);
+    parts.push(t("{label} shaded: {list}.", { label: bandLabel, list }));
   }
   return parts.join(" ");
 }
 
-export function shareBarSummary(title: string, segments: readonly ShareSegment[]): string {
-  if (segments.length === 0) return `${title}: no data.`;
+export function shareBarSummary(title: string, segments: readonly ShareSegment[], i18n: I18n = EN): string {
+  if (segments.length === 0) return i18n.t("{title}: no data.", { title });
   return `${title}: ${segments.map((s) => `${s.label} ${formatShare(s.share)}`).join(", ")}.`;
 }
 
-export function targetProgressSummary(p: TargetProgressData): string {
-  return (
-    `Annualised run-rate ${formatRMMillions(p.runRateRMPerYear, 2)} per year, ` +
-    `${formatShare(p.shareOfLowerTarget)} of the lower target, ` +
-    `against a target band of ${formatRMMillions(p.lowerTargetRM)} to ${formatRMMillions(p.upperTargetRM)} per year.`
+export function targetProgressSummary(p: TargetProgressData, { t, formatRMMillions }: I18n = EN): string {
+  return t(
+    "Annualised run-rate {rate} per year, {share} of the lower target, against a target band of {lower} to {upper} per year.",
+    {
+      rate: formatRMMillions(p.runRateRMPerYear, 2),
+      share: formatShare(p.shareOfLowerTarget),
+      lower: formatRMMillions(p.lowerTargetRM),
+      upper: formatRMMillions(p.upperTargetRM),
+    },
   );
 }
 

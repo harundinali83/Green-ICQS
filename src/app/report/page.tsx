@@ -6,6 +6,7 @@ import { parseReportQuery, periodRange } from "@/components/report/reportQuery";
 import { localDate } from "@/domain/time";
 import { getRole } from "@/server/auth";
 import { now } from "@/server/clock";
+import { getI18n } from "@/server/locale";
 import { DEFAULT_REPORT_FROM, getSavingsReport } from "@/server/reporting";
 import Loading from "../loading";
 
@@ -17,7 +18,9 @@ import Loading from "../loading";
 // request data, so the report renders at request time behind <Suspense>, as
 // the other screens do.
 
-export const metadata: Metadata = { title: "Savings & policy report" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).t("Savings & policy report") };
+}
 
 async function ReportView({ searchParams }: PageProps<"/report">) {
   await connection();

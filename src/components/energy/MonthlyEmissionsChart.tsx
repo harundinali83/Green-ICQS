@@ -1,12 +1,14 @@
+import { useI18n } from "#i18n";
 import { valueAxis } from "@/components/charts/chartModel";
 import type { EnergyMonth, EnergyOverview } from "@/domain/energy";
-import { formatMonth, formatNumber, formatTco2e } from "@/domain/format";
+import { formatNumber, formatTco2e } from "@/domain/format";
 
 // The pilot site's emissions by month (GI-33). Plain HTML like ShareBar, so it
 // is a Server Component. Hovering a month shows its figure, and the monthly
 // table on the same page is the accessible version of the data.
 
 function MonthTooltip({ month }: { month: EnergyMonth }) {
+  const { formatMonth } = useI18n();
   // The last months open to the left, so the card stays on the page.
   const side = month.month < 6 ? "left-0" : "right-0";
   return (
@@ -20,13 +22,18 @@ function MonthTooltip({ month }: { month: EnergyMonth }) {
 }
 
 export function MonthlyEmissionsChart({ energy }: { energy: EnergyOverview }) {
+  const { t, formatMonth } = useI18n();
   const { months, pilot, year } = energy;
   const ticks = valueAxis(Math.max(...months.map((m) => m.tCO2e)));
   const top = ticks[ticks.length - 1];
-  const summary =
-    `Columns of monthly emissions of ${pilot.name} in ${year}. ` +
-    months.map((m) => `${formatMonth(m.month)} ${formatNumber(m.tCO2e)} tCO₂e`).join(", ") +
-    ". The same figures are in the Monthly energy consumption table.";
+  const summary = t(
+    "Columns of monthly emissions of {site} in {year}. {list}. The same figures are in the Monthly energy consumption table.",
+    {
+      site: pilot.name,
+      year,
+      list: months.map((m) => `${formatMonth(m.month)} ${formatNumber(m.tCO2e)} tCO₂e`).join(", "),
+    },
+  );
 
   return (
     <div role="img" aria-label={summary} className="flex gap-2 pt-3 text-xs text-muted tabular-nums">

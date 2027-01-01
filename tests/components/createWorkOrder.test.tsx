@@ -4,6 +4,8 @@ import type { ReactElement } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Repositories } from "@/data";
 import type { Role } from "@/domain/enums";
+import type { Locale } from "@/domain/locale";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { seededRepositories } from "../server/seed-repos";
 
 // GI-22 acceptance criteria:
@@ -75,7 +77,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 /** Renders the anomaly page for `id` with `query`, as `role`, inside the toast provider. */
-async function renderPage(id: string, query: Record<string, string>, role: Role = "FacilityManager") {
+async function renderPage(id: string, query: Record<string, string>, role: Role = "FacilityManager", locale: Locale = "en") {
   jar.set(ROLE_COOKIE, role);
   const props = {
     params: Promise.resolve({ id }),
@@ -85,7 +87,11 @@ async function renderPage(id: string, query: Record<string, string>, role: Role 
   const view = suspense.props.children as ReactElement<PageProps<"/anomalies/[id]">>;
   const render_ = view.type as (p: PageProps<"/anomalies/[id]">) => Promise<ReactElement>;
   const page = await render_(view.props);
-  return render(<ToastProvider>{page}</ToastProvider>);
+  return render(
+    <LocaleProvider locale={locale}>
+      <ToastProvider>{page}</ToastProvider>
+    </LocaleProvider>,
+  );
 }
 
 const dialog = () => screen.queryByRole("dialog", { name: "Create work order" });
@@ -221,6 +227,32 @@ describe("Create work order dialog: submitting", () => {
       dueDate: "2026-12-04",
       status: "Open",
     });
+  });
+
+  it("shows Malay but saves the untouched title and steps in English (GI-37)", async () => {
+    jar.set("icqs-locale", "ms");
+    const page = await renderPage("A-101", { create: "1" }, "FacilityManager", "ms");
+    const box = within(screen.getByRole("dialog", { name: "Buat arahan kerja" }));
+    expect((box.getByLabelText("Tajuk") as HTMLInputElement).value).toBe(
+      "Baiki penggunaan berlebihan AHU-3 — BSI Johor, Zon A",
+    );
+    expect(box.getAllByRole("checkbox")).toHaveLength(5);
+    expect(page.container.textContent).not.toMatch(/\b(the|and|with|baseline|work order)\b/i);
+
+    await act(async () => fireEvent.click(box.getByRole("button", { name: "Buat arahan kerja" })));
+    expect(errorOf(box.getByLabelText("Tugaskan kepada"))).toBe("Pilih pasukan");
+
+    fireEvent.change(box.getByLabelText("Tugaskan kepada"), { target: { value: "mechanical-team-a" } });
+    await act(async () => fireEvent.click(box.getByRole("button", { name: "Buat arahan kerja" })));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith(WORK_ORDERS_HREF));
+    expect(screen.getByRole("status").textContent).toBe(
+      "WO-031 dibuat daripada anomali A-101 dan ditugaskan kepada Pasukan mekanikal A",
+    );
+
+    const created = (await repos.workOrders.list({})).find((o) => o.number === 31);
+    expect(created?.title).toBe("Fix AHU-3 overconsumption — BSI Johor, Zone A");
+    const steps = await repos.workOrders.steps(created!.id);
+    expect(steps[1].text).toBe("Compare VSD speed with the BMS command; recalibrate if drifting.");
   });
 
   it("shows a refusal that is not about a field above the form", async () => {

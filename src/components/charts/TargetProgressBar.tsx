@@ -1,4 +1,5 @@
-import { formatRMMillions, formatShare } from "@/domain/format";
+import { useI18n } from "#i18n";
+import { formatShare } from "@/domain/format";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { cssPercent, targetProgressSummary } from "./chartModel";
 import { ShowData } from "./ShowData";
@@ -15,18 +16,20 @@ interface Row {
   value: string;
 }
 
-const columns: Column<Row>[] = [
-  { key: "label", header: "Measure", cell: (r) => r.label, rowHeader: true },
-  { key: "value", header: "Value", cell: (r) => r.value, numeric: true },
-];
-
 export function TargetProgressBar({ progress, summary }: TargetProgressBarProps) {
+  const i18n = useI18n();
+  const { t, formatRMMillions } = i18n;
+  const perYear = (rm: string) => t("{rm} / yr", { rm });
+  const columns: Column<Row>[] = [
+    { key: "label", header: t("Measure"), cell: (r) => r.label, rowHeader: true },
+    { key: "value", header: t("Value"), cell: (r) => r.value, numeric: true },
+  ];
   const lower = cssPercent(progress.lowerTargetPosition);
   const rows: Row[] = [
-    { id: "run-rate", label: "Annualised run-rate", value: `${formatRMMillions(progress.runRateRMPerYear, 2)} / yr` },
-    { id: "lower", label: "Lower target", value: `${formatRMMillions(progress.lowerTargetRM)} / yr` },
-    { id: "upper", label: "Upper target", value: `${formatRMMillions(progress.upperTargetRM)} / yr` },
-    { id: "share", label: "Share of the lower target", value: formatShare(progress.shareOfLowerTarget) },
+    { id: "run-rate", label: t("Annualised run-rate"), value: perYear(formatRMMillions(progress.runRateRMPerYear, 2)) },
+    { id: "lower", label: t("Lower target"), value: perYear(formatRMMillions(progress.lowerTargetRM)) },
+    { id: "upper", label: t("Upper target"), value: perYear(formatRMMillions(progress.upperTargetRM)) },
+    { id: "share", label: t("Share of the lower target"), value: formatShare(progress.shareOfLowerTarget) },
   ];
 
   return (
@@ -34,7 +37,7 @@ export function TargetProgressBar({ progress, summary }: TargetProgressBarProps)
       <div className="flex flex-col gap-1.5">
         <div
           role="img"
-          aria-label={summary ?? targetProgressSummary(progress)}
+          aria-label={summary ?? targetProgressSummary(progress, i18n)}
           className="relative h-9 overflow-hidden rounded-control bg-divider"
         >
           <div
@@ -57,7 +60,7 @@ export function TargetProgressBar({ progress, summary }: TargetProgressBarProps)
         </div>
       </div>
       <ShowData>
-        <DataTable caption="Progress toward the annual target" columns={columns} rows={rows} rowKey={(r) => r.id} minWidth={0} />
+        <DataTable caption={t("Progress toward the annual target")} columns={columns} rows={rows} rowKey={(r) => r.id} minWidth={0} />
       </ShowData>
     </div>
   );

@@ -40,3 +40,4 @@ The 36 MVP tickets, exported from the GitHub issues. The GitHub issue stays the 
 | [GI-34](GI-34-show-only-bsi.md) | Show only Bangunan Sultan Iskandar | full stack | [#69](https://github.com/harundinali83/Green-ICQS/issues/69) |
 | [GI-35](GI-35-design-refresh.md) | Design refresh | frontend | [#71](https://github.com/harundinali83/Green-ICQS/issues/71) |
 | [GI-36](GI-36-solar-monitoring.md) | Solar monitoring for the pilot site | full stack | [#73](https://github.com/harundinali83/Green-ICQS/issues/73) |
+| [GI-37](GI-37-dual-language.md) | English and Bahasa Malaysia | frontend | [#75](https://github.com/harundinali83/Green-ICQS/issues/75) |

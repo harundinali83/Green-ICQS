@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useI18n } from "#i18n";
 import { ActualVsBaselineChart } from "@/components/charts";
 import { tariffText, UTILITY_LABELS } from "@/components/complex/ComplexDetail";
 import { workOrderHref } from "@/components/complex/complexQuery";
@@ -9,16 +10,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { DEMO_FACTORS } from "@/domain/factors";
-import {
-  formatDateRange,
-  formatDateTime,
-  formatNumber,
-  formatQuantity,
-  formatRM,
-  formatShortDateTime,
-  unitLabel,
-} from "@/domain/format";
+import { formatNumber, formatQuantity, formatRM, unitLabel } from "@/domain/format";
 import { formatFactorValue } from "@/domain/savings";
+import { EN, type I18n } from "@/i18n/translator";
 import type { AnomalyDetail as Detail } from "@/server/monitoring";
 
 // The anomaly detail screen (GI-21), as mockup/anomaly.html. Presentational:
@@ -33,9 +27,9 @@ export function createWorkOrderHref(anomalyId: string): string {
 }
 
 /** "ongoing for 5 days", "ended 30 Nov 2026, 06:00". */
-function periodText(end: string | null, daysOngoing: number): string {
-  if (end !== null) return `ended ${formatDateTime(end)}`;
-  return `ongoing for ${formatNumber(daysOngoing)} ${daysOngoing === 1 ? "day" : "days"}`;
+function periodText(end: string | null, daysOngoing: number, { t, formatDateTime }: I18n): string {
+  if (end !== null) return t("ended {time}", { time: formatDateTime(end) });
+  return daysOngoing === 1 ? t("ongoing for 1 day") : t("ongoing for {n} days", { n: formatNumber(daysOngoing) });
 }
 
 /** A running total, rounded to the nearest 10 like the stored savings: 9,197.5 → "9,200". */
@@ -44,9 +38,10 @@ function roughly(value: number): string {
 }
 
 /** "at 0.739 kgCO₂e/kWh"; a demo value adds " (demo factor)". */
-export function emissionFactorText(): string {
+export function emissionFactorText({ t }: I18n = EN): string {
   const f = DEMO_FACTORS.gridEmissionFactor;
-  return `at ${formatFactorValue(f.value)} ${f.unit}${f.demo ? " (demo factor)" : ""}`;
+  const factor = `${formatFactorValue(f.value)} ${f.unit}`;
+  return f.demo ? t("at {factor} (demo factor)", { factor }) : t("at {factor}", { factor });
 }
 
 // --------------------------------------------------------------------- parts
@@ -85,11 +80,12 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function WorkOrderAction({ detail, canCreate }: { detail: Detail; canCreate: boolean }) {
+  const { t } = useI18n();
   const { workOrder, anomaly } = detail;
   if (workOrder) {
     return (
       <ButtonLink href={workOrderHref(workOrder.label)} variant="secondary">
-        View {workOrder.label}
+        {t("View {label}", { label: workOrder.label })}
       </ButtonLink>
     );
   }
@@ -109,7 +105,7 @@ function WorkOrderAction({ detail, canCreate }: { detail: Detail; canCreate: boo
       >
         <path d="M12 5v14M5 12h14" />
       </svg>
-      Create work order
+      {t("Create work order")}
     </ButtonLink>
   );
 }
@@ -117,6 +113,8 @@ function WorkOrderAction({ detail, canCreate }: { detail: Detail; canCreate: boo
 // -------------------------------------------------------------------- screen
 
 export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate: boolean }) {
+  const i18n = useI18n();
+  const { t, tx, formatDateRange, formatDateTime, formatShortDateTime } = i18n;
   const { anomaly, complex, meter, chart, impact, why, workOrder } = detail;
   const unit = unitLabel(meter.unit);
   const water = meter.utility === "water";
@@ -126,7 +124,7 @@ export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate
     <>
       <Breadcrumb
         items={[
-          { label: "Overview", href: "/" },
+          { label: t("Overview"), href: "/" },
           { label: complex.shortName, href: `/complexes/${encodeURIComponent(complex.id)}` },
           { label: anomaly.label },
         ]}
@@ -145,15 +143,18 @@ export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate
                 <StatusBadge status={workOrder.status} />
               </>
             ) : (
-              "No work order yet"
+              t("No work order yet")
             )}
           </span>
         </div>
         <PageHeading
-          title={anomaly.title}
-          description={`${complex.shortName} · ${meter.name}, ${meter.location} · detected ${formatDateTime(
-            detail.onset,
-          )} · ${periodText(anomaly.end, impact.daysOngoing)}`}
+          title={tx(anomaly.title)}
+          description={[
+            complex.shortName,
+            `${tx(meter.name)}, ${tx(meter.location)}`,
+            t("detected {time}", { time: formatDateTime(detail.onset) }),
+            periodText(anomaly.end, impact.daysOngoing, i18n),
+          ].join(" · ")}
           sources={["synthetic"]}
           actions={<WorkOrderAction detail={detail} canCreate={canCreate} />}
         />
@@ -162,83 +163,84 @@ export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
           <section
-            aria-label="Impact"
+            aria-label={t("Impact")}
             className={`grid gap-3 ${water ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
           >
             <Tile
-              label="Observed (avg)"
-              value={`${formatQuantity(anomaly.observed, meter.unit)}/h`}
-              detail={`vs ${formatQuantity(anomaly.expected, meter.unit)}/h expected`}
+              label={t("Observed (avg)")}
+              value={t("{amount}/h", { amount: formatQuantity(anomaly.observed, meter.unit) })}
+              detail={t("vs {amount}/h expected", { amount: formatQuantity(anomaly.expected, meter.unit) })}
             />
             <Tile
-              label={water ? "Excess water" : "Excess energy"}
-              value={`${formatQuantity(impact.unitsPerDay, meter.unit)}/day`}
-              detail={`≈ ${roughly(impact.unitsSoFar)} ${unit} so far`}
+              label={water ? t("Excess water") : t("Excess energy")}
+              value={`${formatQuantity(impact.unitsPerDay, meter.unit)}${t("/day")}`}
+              detail={t("≈ {amount} so far", { amount: `${roughly(impact.unitsSoFar)} ${unit}` })}
             />
             <Tile
-              label="Excess cost"
-              value={`${formatRM(impact.rmPerDay)}/day`}
-              detail={tariffText(meter.utility)}
+              label={t("Excess cost")}
+              value={`${formatRM(impact.rmPerDay)}${t("/day")}`}
+              detail={tariffText(meter.utility, i18n)}
               alert
             />
             {water ? null : (
               <Tile
-                label="Excess emissions"
-                value={`${formatNumber(impact.tCO2ePerDay, 2)} tCO₂e/day`}
-                detail={emissionFactorText()}
+                label={t("Excess emissions")}
+                value={`${formatNumber(impact.tCO2ePerDay, 2)} tCO₂e${t("/day")}`}
+                detail={emissionFactorText(i18n)}
               />
             )}
           </section>
 
           <section
-            aria-label={`${meter.name} observed vs expected`}
+            aria-label={t("{meter} observed vs expected", { meter: tx(meter.name) })}
             className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-card sm:p-6"
           >
-            <h2 className="m-0 text-lg">Observed vs expected · {formatDateRange(chart.from, lastPoint)}</h2>
+            <h2 className="m-0 text-lg">{t("Observed vs expected")} · {formatDateRange(chart.from, lastPoint)}</h2>
             <ActualVsBaselineChart
-              title={`${meter.name} hourly consumption`}
+              title={t("{meter} hourly consumption", { meter: tx(meter.name) })}
               unit={meter.unit}
               points={chart.points}
               showExcess
-              onset={{ at: detail.onset, label: "Onset" }}
-              actualLabel="Observed"
-              expectedLabel="Expected"
+              onset={{ at: detail.onset, label: t("Onset") }}
+              actualLabel={t("Observed")}
+              expectedLabel={t("Expected")}
               ticks={{ kind: "hours", everyHours: 12 }}
               height={280}
             />
             <p className="m-0 text-[13px] font-medium text-critical">
-              Dashed red line: onset at {formatShortDateTime(detail.onset)}, the first hour of the run that met the
-              rule&apos;s condition.
+              {t("Dashed red line: onset at {time}, the first hour of the run that met the rule's condition.", {
+                time: formatShortDateTime(detail.onset),
+              })}
             </p>
           </section>
         </div>
 
         <aside
-          aria-label={`About this ${UTILITY_LABELS[meter.utility].toLowerCase()} anomaly`}
+          aria-label={t("About this {utility} anomaly", { utility: t(UTILITY_LABELS[meter.utility]).toLowerCase() })}
           className="flex min-w-0 flex-[1_1_360px] flex-col gap-4"
         >
-          <Panel title="Why it was flagged">
+          <Panel title={t("Why it was flagged")}>
             <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm">
-              <dt className="text-muted">Rule</dt>
+              <dt className="text-muted">{t("Rule")}</dt>
               <dd className="m-0 font-mono text-[13px]">{why.ruleId}</dd>
-              <dt className="text-muted">Condition</dt>
-              <dd className="m-0">{why.condition}</dd>
-              <dt className="text-muted">Baseline</dt>
-              <dd className="m-0">{why.baseline}</dd>
-              <dt className="text-muted">Severity</dt>
-              <dd className="m-0">{why.severityReason}</dd>
+              <dt className="text-muted">{t("Condition")}</dt>
+              <dd className="m-0">{tx(why.condition)}</dd>
+              <dt className="text-muted">{t("Baseline")}</dt>
+              <dd className="m-0">{tx(why.baseline)}</dd>
+              <dt className="text-muted">{t("Severity")}</dt>
+              <dd className="m-0">{tx(why.severityReason)}</dd>
             </dl>
           </Panel>
-          <Panel title="Likely cause">
-            <p className="m-0 text-sm">{detail.likelyCause}</p>
+          <Panel title={t("Likely cause")}>
+            <p className="m-0 text-sm">{tx(detail.likelyCause)}</p>
           </Panel>
-          <Panel title="Recommended steps">
+          <Panel title={t("Recommended steps")}>
             <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-sm marker:font-semibold marker:text-primary">
               {detail.playbook.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{tx(step)}</li>
               ))}
             </ol>
-            <p className="m-0 text-[13px] text-muted">These steps are copied into the work order.</p>
+            <p className="m-0 text-[13px] text-muted">{t("These steps are copied into the work order.")}</p>
           </Panel>
         </aside>
       </div>

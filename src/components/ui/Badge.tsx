@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useI18n } from "#i18n";
 import type { Severity, WorkOrderStatus } from "@/domain/enums";
 import { DATA_SOURCE_LABELS, SEVERITY_LABELS, STATUS_LABELS, type DataSource } from "./labels";
 
@@ -33,19 +34,21 @@ const DATA_SOURCE_CLASSES = {
  * A quiet note with a dot, not a pill, so it is never read as a severity.
  */
 export function DataSourceBadge({ source }: { source: DataSource }) {
+  const { t } = useI18n();
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted">
       <span aria-hidden="true" className={`size-[7px] rounded-full ${DATA_SOURCE_CLASSES[source]}`} />
-      {DATA_SOURCE_LABELS[source]}
+      {t(DATA_SOURCE_LABELS[source])}
     </span>
   );
 }
 
 /** One badge per source, for a card or section that mixes them. */
 export function DataSourceBadges({ sources }: { sources: readonly DataSource[] }) {
+  const { t } = useI18n();
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-1">
-      <span className="sr-only">Data: </span>
+      <span className="sr-only">{t("Data:")} </span>
       {sources.map((s) => (
         <DataSourceBadge key={s} source={s} />
       ))}
@@ -55,10 +58,12 @@ export function DataSourceBadges({ sources }: { sources: readonly DataSource[] }
 
 /** "Critical", "High", …; `children` replaces the text, e.g. "1 Critical". */
 export function SeverityBadge({ severity, children }: { severity: Severity; children?: ReactNode }) {
-  return <span className={`${BASE} ${SEVERITY_CLASSES[severity]}`}>{children ?? SEVERITY_LABELS[severity]}</span>;
+  const { t } = useI18n();
+  return <span className={`${BASE} ${SEVERITY_CLASSES[severity]}`}>{children ?? t(SEVERITY_LABELS[severity])}</span>;
 }
 
 /** "Open", "In progress", "Resolved". */
 export function StatusBadge({ status }: { status: WorkOrderStatus }) {
-  return <span className={`${BASE} ${STATUS_CLASSES[status]}`}>{STATUS_LABELS[status]}</span>;
+  const { t } = useI18n();
+  return <span className={`${BASE} ${STATUS_CLASSES[status]}`}>{t(STATUS_LABELS[status])}</span>;
 }

@@ -1,3 +1,4 @@
+import { useI18n } from "#i18n";
 import { formatDelta } from "@/domain/format";
 
 // A change against baseline (GI-19), as in mockup/index.html: "▲ +9.4%" in the
@@ -27,21 +28,22 @@ const TONE_CLASSES = {
 } as const satisfies Record<DeltaTone, string>;
 
 /** "above baseline" for ▲, "below baseline" for ▼, nothing for 0.0% or —. */
-function describe(text: string): string {
+function describe(text: string): "above baseline" | "below baseline" | null {
   if (text.startsWith("▲")) return "above baseline";
   if (text.startsWith("▼")) return "below baseline";
-  return "";
+  return null;
 }
 
 /** "▲ +9.4%" with its colour; screen readers also hear "above/below baseline". */
 export function Delta({ percent }: { percent: number | null | undefined }) {
+  const { t } = useI18n();
   const tone = deltaTone(percent);
   const text = formatDelta(percent);
   const description = describe(text);
   return (
     <span className={TONE_CLASSES[tone]} data-tone={tone}>
       {text}
-      {description ? <span className="sr-only"> {description}</span> : null}
+      {description ? <span className="sr-only"> {t(description)}</span> : null}
     </span>
   );
 }

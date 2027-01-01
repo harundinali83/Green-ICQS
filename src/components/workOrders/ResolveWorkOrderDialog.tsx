@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type FormEvent } from "react";
+import { useI18n } from "#i18n";
 import { Button } from "@/components/ui/Button";
 import { CheckboxField, SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
@@ -11,6 +12,7 @@ import { formatQuantity, formatRM, formatTco2e } from "@/domain/format";
 import { kgToTonnes } from "@/domain/savings";
 import type { SavingsEstimate, WorkOrderResolution } from "@/domain/types";
 import { RECOVERY_TOLERANCE, RECOVERY_WINDOW_HOURS, type RecoveryCheck } from "@/domain/workOrder";
+import { EN, type I18n } from "@/i18n/translator";
 import { resolveWorkOrder } from "@/server/actions/workOrders";
 import type { SavingsPreview } from "@/server/workOrders";
 
@@ -54,18 +56,20 @@ const ROOT_CAUSES = RootCauseSchema.options;
 const TOLERANCE_PERCENT = Math.round(RECOVERY_TOLERANCE * 100);
 
 /** What the recovery check found, as the dialog words it; null when it passed. */
-export function recoveryWarning(recovery: RecoveryCheck | null, meterName: string): string | null {
+export function recoveryWarning(recovery: RecoveryCheck | null, meterName: string, { t }: I18n = EN): string | null {
   if (recovery?.status === "recovered") return null;
   if (recovery?.status === "not-recovered") {
     const over = recovery.hours.filter((h) => h.observed !== null && h.expected !== null && !h.withinTolerance).length;
-    return (
-      `Verification failed: ${meterName} was more than ${TOLERANCE_PERCENT}% above baseline in ` +
-      `${over} of the last ${RECOVERY_WINDOW_HOURS} hours.`
-    );
+    return t("Verification failed: {meter} was more than {percent}% above baseline in {n} of the last {hours} hours.", {
+      meter: meterName,
+      percent: TOLERANCE_PERCENT,
+      n: over,
+      hours: RECOVERY_WINDOW_HOURS,
+    });
   }
-  return (
-    `Verification could not be completed: ${meterName} has missing readings or no baseline ` +
-    `in the last ${RECOVERY_WINDOW_HOURS} hours.`
+  return t(
+    "Verification could not be completed: {meter} has missing readings or no baseline in the last {hours} hours.",
+    { meter: meterName, hours: RECOVERY_WINDOW_HOURS },
   );
 }
 
@@ -92,38 +96,39 @@ function Figure({ value, caption }: { value: string; caption: string }) {
 }
 
 function SavingsSection({ savings, unit }: { savings: SavingsPreview; unit: MeterUnit }) {
+  const { t, tx } = useI18n();
   return (
     <section
-      aria-label="Savings estimate"
+      aria-label={t("Savings estimate")}
       className="flex flex-col gap-3 rounded-card border border-[#B9DCD4] bg-[#E9F4F1] px-[18px] py-4 text-[#24413B]"
     >
-      <span className="text-sm font-semibold text-primary-hover">Estimated savings recorded with this work order</span>
+      <span className="text-sm font-semibold text-primary-hover">{t("Estimated savings recorded with this work order")}</span>
       {savings.kind === "estimate" ? (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Figure value={formatRM(savings.estimate.savedRM)} caption="cost avoided" />
+            <Figure value={formatRM(savings.estimate.savedRM)} caption={t("cost avoided")} />
             {unit === "m3" ? (
-              <Figure value={formatQuantity(savings.estimate.avoidedM3, "m3")} caption="water avoided" />
+              <Figure value={formatQuantity(savings.estimate.avoidedM3, "m3")} caption={t("water avoided")} />
             ) : (
               <>
-                <Figure value={formatQuantity(savings.estimate.avoidedKWh, "kWh")} caption="energy avoided" />
-                <Figure value={formatTco2e(kgToTonnes(savings.estimate.avoidedKgCO2e))} caption="CO₂e avoided" />
+                <Figure value={formatQuantity(savings.estimate.avoidedKWh, "kWh")} caption={t("energy avoided")} />
+                <Figure value={formatTco2e(kgToTonnes(savings.estimate.avoidedKgCO2e))} caption={t("CO₂e avoided")} />
               </>
             )}
           </div>
           {savings.estimate.assumptions.length > 0 ? (
             <details className="text-[13px]">
-              <summary className="min-h-6 cursor-pointer font-semibold">How this is calculated</summary>
+              <summary className="min-h-6 cursor-pointer font-semibold">{t("How this is calculated")}</summary>
               <ul className="m-0 mt-2 flex flex-col gap-0.5 pl-[18px]">
                 {savings.estimate.assumptions.map((a) => (
-                  <li key={a}>{a}</li>
+                  <li key={a}>{tx(a)}</li>
                 ))}
               </ul>
             </details>
           ) : null}
         </>
       ) : savings.kind === "unavailable" ? (
-        <p className="m-0 text-sm">{savings.reason}</p>
+        <p className="m-0 text-sm">{tx(savings.reason)}</p>
       ) : null}
     </section>
   );
@@ -139,6 +144,8 @@ export function ResolveWorkOrderDialog({
   savings,
   closeHref,
 }: ResolveWorkOrderDialogProps) {
+  const i18n = useI18n();
+  const { t, tx } = i18n;
   const router = useRouter();
   const showToast = useToast();
   const formId = useId();
@@ -146,7 +153,7 @@ export function ResolveWorkOrderDialog({
   const [pending, startTransition] = useTransition();
 
   const recovery = savings.kind === "estimate" ? savings.recovery : null;
-  const warning = recoveryWarning(recovery, meterName);
+  const warning = recoveryWarning(recovery, meterName, i18n);
   const canSubmit = savings.kind === "estimate";
 
   const [summary, setSummary] = useState("");
@@ -163,8 +170,8 @@ export function ResolveWorkOrderDialog({
 
   function resolved(resolution: WorkOrderResolution) {
     showToast({
-      title: `${label} resolved`,
-      message: `${savingsSummary(resolution, unit)} recorded`,
+      title: t("{label} resolved", { label }),
+      message: t("{savings} recorded", { savings: savingsSummary(resolution, unit) }),
     });
     router.replace(closeHref, { scroll: false });
   }
@@ -184,22 +191,22 @@ export function ResolveWorkOrderDialog({
       const other = Object.entries(fieldErrors)
         .filter(([field]) => !(FIELDS as readonly string[]).includes(field))
         .flatMap(([, messages]) => messages);
-      setFormError(hasFieldError && other.length === 0 ? null : [result.message, ...other].join(" "));
+      setFormError(hasFieldError && other.length === 0 ? null : [result.message, ...other].map(tx).join(" "));
     });
   }
 
-  const submitLabel = pending ? "Resolving…" : warning ? "Resolve anyway" : "Mark resolved";
+  const submitLabel = pending ? t("Resolving…") : warning ? t("Resolve anyway") : t("Mark resolved");
 
   return (
     <Modal
       open
       onClose={close}
-      title={`Mark ${label} resolved`}
+      title={t("Mark {label} resolved", { label })}
       description={subtitle}
       footer={
         <>
           <Button variant="secondary" onClick={close} disabled={pending}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             type="submit"
@@ -221,10 +228,10 @@ export function ResolveWorkOrderDialog({
         ) : null}
 
         <TextAreaField
-          label="What was done"
+          label={t("What was done")}
           name="summary"
           rows={3}
-          placeholder="Replaced pre-filters, recalibrated the VSD and returned it to BMS control…"
+          placeholder={t("Replaced pre-filters, recalibrated the VSD and returned it to BMS control…")}
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           error={errors.summary}
@@ -235,7 +242,7 @@ export function ResolveWorkOrderDialog({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField
-            label="Resolved on"
+            label={t("Resolved on")}
             name="resolvedOn"
             type="date"
             value={resolvedOn}
@@ -245,17 +252,17 @@ export function ResolveWorkOrderDialog({
             required
           />
           <SelectField
-            label="Root cause"
+            label={t("Root cause")}
             name="rootCause"
             value={rootCause}
             onChange={(e) => setRootCause(e.target.value)}
             error={errors.rootCause}
             required
           >
-            <option value="">Choose a root cause…</option>
+            <option value="">{t("Choose a root cause…")}</option>
             {ROOT_CAUSES.map((cause) => (
               <option key={cause} value={cause}>
-                {ROOT_CAUSE_LABELS[cause]}
+                {t(ROOT_CAUSE_LABELS[cause])}
               </option>
             ))}
           </SelectField>
@@ -263,7 +270,8 @@ export function ResolveWorkOrderDialog({
 
         {warning ? (
           <p id={warningId} className="m-0 rounded-control border border-[#E9B98C] bg-high-tint px-3 py-2.5 text-sm text-warning">
-            {warning} You can still resolve it: it will be recorded as not verified unless you tick the box below.
+            {warning}{" "}
+            {t("You can still resolve it: it will be recorded as not verified unless you tick the box below.")}
           </p>
         ) : null}
 
@@ -271,7 +279,11 @@ export function ResolveWorkOrderDialog({
           name="verified"
           checked={verified}
           onChange={(e) => setVerified(e.target.checked)}
-          label={`${meterName} consumption is back within ${TOLERANCE_PERCENT}% of baseline (checked against the last ${RECOVERY_WINDOW_HOURS} hours)`}
+          label={t("{meter} consumption is back within {percent}% of baseline (checked against the last {hours} hours)", {
+            meter: meterName,
+            percent: TOLERANCE_PERCENT,
+            hours: RECOVERY_WINDOW_HOURS,
+          })}
         />
 
         <SavingsSection savings={savings} unit={unit} />
