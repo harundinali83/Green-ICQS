@@ -9,6 +9,7 @@ export const MS_UI = {
   "Energy and water monitoring, anomaly detection and work orders for Bangunan Sultan Iskandar.":
     "Pemantauan tenaga dan air, pengesanan anomali dan arahan kerja bagi Bangunan Sultan Iskandar.",
   "MOHA · Demo with synthetic meter data": "KDN · Demo dengan data meter sintetik",
+  "Demo · synthetic data": "Demo · data sintetik",
   "Demo build · figures are for demonstration; meter readings, anomalies and work orders are synthetic":
     "Versi demo · angka adalah untuk tujuan demonstrasi; bacaan meter, anomali dan arahan kerja adalah sintetik",
   Main: "Utama",

@@ -43,7 +43,13 @@ export function AppHeader() {
       <div className="bg-nav">
         <div className={`${ROW} flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2 lg:flex-nowrap lg:pt-0`}>
           <Link href="/" className="flex min-h-11 min-w-0 flex-1 flex-col justify-center leading-tight text-white no-underline hover:text-white xl:flex-row xl:items-center xl:justify-start xl:gap-3">
-            <span className="font-display text-2xl leading-none font-bold xl:text-[28px]">{PRODUCT_NAME}</span>
+            <span className="flex items-center gap-2">
+              <span className="font-display text-2xl leading-none font-bold xl:text-[28px]">{PRODUCT_NAME}</span>
+              {/* Stands in for the longer notice below, which has no room from 1024 to 1279 px. */}
+              <span className="hidden rounded-full border border-header-text px-2 py-0.5 text-xs leading-none whitespace-nowrap text-white lg:max-xl:inline">
+                {t("Demo · synthetic data")}
+              </span>
+            </span>
             <span className="mt-1 flex min-w-0 flex-col xl:mt-0 xl:border-l xl:border-header-border xl:pl-3">
               <span className="font-display text-sm leading-tight font-semibold">{PRODUCT_TAGLINE}</span>
               <span className="text-xs text-header-text lg:max-xl:hidden">{t("MOHA · Demo with synthetic meter data")}</span>
