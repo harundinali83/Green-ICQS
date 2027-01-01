@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// GI-38: the contrast of the colour tokens, on screen and on paper, worked out
+// GI-38: the contrast of the colour tokens, the same on screen and on paper, worked out
 // from globals.css itself so a changed token cannot slip below WCAG AA.
 
 const css = readFileSync("src/app/globals.css", "utf8");
@@ -10,8 +10,7 @@ function tokens(block: string): Record<string, string> {
   return Object.fromEntries([...block.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
 }
 
-const screen = tokens(css.slice(css.indexOf("@theme {"), css.indexOf("@media print")));
-const paper = { ...screen, ...tokens(css.slice(css.indexOf("@media print"), css.indexOf("@layer base"))) };
+const set = tokens(css.slice(css.indexOf("@theme {"), css.indexOf("@layer base")));
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5]
@@ -35,13 +34,14 @@ const TEXT: [string, string][] = [
   ["ink", "open-tint"],
   ["ink", "medium-tint"],
   ["ink", "primary-tint"],
+  ["ink-soft", "primary-tint"],
   ["signal", "primary-tint"],
   ["muted", "primary-tint"],
   ["success", "primary-tint"],
   ["chart-onset", "surface"],
 ];
 
-/** The header, the hero and filled buttons keep their colours on paper. */
+/** The header, the cost panel and filled buttons. */
 const ON_BRAND: [string, string][] = [
   ...["header", "nav", "header-active", "primary", "primary-hover", "danger-solid", "danger-solid-hover"].map(
     (fill): [string, string] => ["#ffffff", fill],
@@ -61,10 +61,7 @@ const LINES: [string, string][] = [
   ["header-border", "header"],
 ];
 
-describe.each([
-  ["on screen", screen],
-  ["on paper", paper],
-])("colour tokens %s", (_, set) => {
+describe("colour tokens", () => {
   const color = (name: string) => {
     const value = name.startsWith("#") ? name : set[name];
     if (!value) throw new Error(`No --color-${name} in globals.css`);
@@ -74,9 +71,16 @@ describe.each([
     expect(contrast(color(text), color(background))).toBeGreaterThanOrEqual(4.5);
   });
   it.each(LINES)("%s line on %s is at least 3:1", (line, background) => {
-    // The header is not printed, and a printed form field is not used.
     expect(contrast(color(line), color(background))).toBeGreaterThanOrEqual(3);
   });
+});
+
+it("has one set of colours, so paper is ink on white too", () => {
+  expect(tokens(css.slice(css.indexOf("@layer base")))).toEqual({});
+  expect(contrast(set.surface, "#ffffff")).toBe(1);
+  const print = css.slice(css.indexOf("@media print"));
+  expect(print).toMatch(/html,\s*body:has\(\[data-print-report\]\) \{\s*background: #ffffff;/);
+  expect(print).toMatch(/\.backdrop \{\s*display: none;/);
 });
 
 it("stops every animation for the pause button and for reduced motion", () => {

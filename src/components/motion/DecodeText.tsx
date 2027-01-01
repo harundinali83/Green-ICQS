@@ -5,8 +5,9 @@ import { motionAllowed, onMotionChange } from "./motion";
 
 // A figure whose digits spin and lock from left to right when it appears
 // (GI-38). The server sends the real figure, and only digits ever change, so
-// the width holds and the value is right without JavaScript. Inside a live
-// region it stays still, or a screen reader would read out every step.
+// the width holds and the value is right without JavaScript. While it spins, a
+// screen reader gets the real figure. Inside a live region it stays still, or a
+// screen reader would read out every step.
 
 const DURATION_MS = 750;
 const STEP_MS = 45;
@@ -44,5 +45,16 @@ export function DecodeText({ text, className }: { text: string; className?: stri
     };
   }, [text]);
 
-  return <span ref={ref} className={className}>{spinning ?? text}</span>;
+  return (
+    <span ref={ref} className={className}>
+      {spinning === null ? (
+        text
+      ) : (
+        <>
+          <span className="sr-only">{text}</span>
+          <span aria-hidden="true">{spinning}</span>
+        </>
+      )}
+    </span>
+  );
 }

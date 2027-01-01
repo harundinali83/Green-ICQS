@@ -2,14 +2,14 @@
 
 /*
  * Design tokens (GI-17), recoloured in GI-38 after the ministry website:
- * crest-band blue, nav blue and the gold underline, on a deep navy page.
+ * crest-band blue, nav blue and the gold underline, over a light page.
  * Tailwind 4 reads them from @theme, so `bg-header`, `text-muted`,
- * `rounded-card` and so on exist as utilities. Dark on screen; the print
- * block below puts the same tokens back to ink on white.
+ * `rounded-card` and so on exist as utilities. Paper uses the same tokens.
  *
- * `primary` is a fill that carries white text. `signal` is the light blue for
- * links, figures, lines and bars. Gold (`gold`, `header-accent`) marks the
- * current page, targets and the one main action.
+ * `primary` is a fill that carries white text. `signal` is the blue for
+ * links, figures, lines and bars. `header-accent` is the gold on
+ * blue: the current page and the one main action. `gold` is its dark form for
+ * text and target lines on white.
  *
  * Contrast (WCAG 2.2): tests/components/theme.test.ts computes every text pair
  * from this file and fails below 4.5:1 (3:1 for lines and field edges).
@@ -29,57 +29,57 @@
 
   --color-primary: #2458d6;
   --color-primary-hover: #1c47b0;
-  --color-primary-tint: #173f86;
-  --color-signal: #86b8ff;
-  --color-signal-hover: #b9d6ff;
-  --color-gold: #ffb938;
-  --color-gold-tint: #3d4263;
+  --color-primary-tint: #dbe6fc;
+  --color-signal: #2458d6;
+  --color-signal-hover: #1c47b0;
+  --color-gold: #965800;
+  --color-gold-tint: #fdf0d6;
 
-  --color-page: #071a40;
-  --color-surface: #0d2859;
-  --color-ink: #f3f7ff;
-  --color-ink-soft: #d3dff7;
-  --color-muted: #adc1e8;
-  --color-border: #2a4d8f;
-  --color-divider: #1e3d75;
-  --color-field: #7b9bd8;
+  --color-page: #f3f6fc;
+  --color-surface: #ffffff;
+  --color-ink: #10192e;
+  --color-ink-soft: #33405c;
+  --color-muted: #4d5a76;
+  --color-border: #cfd8ea;
+  --color-divider: #e4e9f4;
+  --color-field: #72819f;
 
   /* Badges: text on tint. */
-  --color-critical: #ffb4c0;
-  --color-critical-tint: #561b38;
-  --color-high: #ffcb94;
-  --color-high-tint: #54351f;
-  --color-medium: #f7df85;
-  --color-medium-tint: #46401f;
-  --color-low: #cddcf3;
-  --color-low-tint: #2b4470;
-  --color-open: #b3d2ff;
-  --color-open-tint: #18458f;
-  --color-open-border: #4f7fce;
-  --color-success: #93e6b6;
-  --color-success-tint: #12473f;
-  --color-success-ink: #d3f6e0;
-  --color-success-border: #2f8267;
-  --color-danger: #ffb4c0;
-  --color-danger-tint: #561b38;
-  --color-danger-border: #a8506d;
+  --color-critical: #8a1c2b;
+  --color-critical-tint: #fbe4e7;
+  --color-high: #8a3b00;
+  --color-high-tint: #fdebd8;
+  --color-medium: #6b5200;
+  --color-medium-tint: #f8efc9;
+  --color-low: #3d4a55;
+  --color-low-tint: #e6ebef;
+  --color-open: #1f4e89;
+  --color-open-tint: #e3ecf8;
+  --color-open-border: #b9cce6;
+  --color-success: #1e6b3a;
+  --color-success-tint: #dff1e5;
+  --color-success-ink: #154d2a;
+  --color-success-border: #a9d7b8;
+  --color-danger: #8a1c2b;
+  --color-danger-tint: #fbe4e7;
+  --color-danger-border: #e8b4bc;
   --color-danger-solid: #c02743;
   --color-danger-solid-hover: #9d1c35;
   /* Usage above baseline (GI-19): the "high" orange. */
-  --color-warning: #ffcb94;
-  --color-warning-border: #a8713f;
+  --color-warning: #8a3b00;
+  --color-warning-border: #e9b98c;
 
   /* Charts (GI-18). Lines and fills are graphics: the 3:1 rule applies to the
      baseline and onset lines; fills carry a legend and a table. */
-  --color-chart-axis: #45659f;
-  --color-chart-baseline: #b3c2e0;
-  --color-chart-onset: #ff7d92;
-  --color-chart-excess: #7a2a4a;
-  --color-chart-excess-border: #c9687f;
-  --color-chart-2: #ffb938;
-  --color-chart-3: #b9d6ff;
-  --color-chart-other: #33518a;
-  --color-chart-other-border: #6e8cc4;
+  --color-chart-axis: #bcc7dc;
+  --color-chart-baseline: #66728c;
+  --color-chart-onset: #b3203a;
+  --color-chart-excess: #f6d3d8;
+  --color-chart-excess-border: #d9a1aa;
+  --color-chart-2: #f0a51e;
+  --color-chart-3: #8db4f5;
+  --color-chart-other: #d5dcea;
+  --color-chart-other-border: #aab6cd;
 
   --radius-card: 14px;
   --radius-control: 8px;
@@ -88,64 +88,16 @@
 
   --container-content: 1280px;
 
-  /* A lit top edge and a deep drop: cards read as plates above the grid. */
-  --shadow-card: inset 0 1px 0 rgb(185 214 255 / 0.22), 0 2px 0 rgb(3 12 32 / 0.6), 0 18px 32px -14px rgb(2 9 26 / 0.75);
-  --shadow-dialog: inset 0 1px 0 rgb(185 214 255 / 0.25), 0 32px 80px rgb(0 0 0 / 0.6);
-  --shadow-toast: 0 12px 28px rgb(0 0 0 / 0.45);
-}
-
-/* On paper: ink on white, in the ministry blue (GI-38). */
-@media print {
-  :root {
-    --color-primary-tint: #dbe6fc;
-    --color-signal: #1c47b0;
-    --color-signal-hover: #1c47b0;
-    --color-gold: #965800;
-    --color-gold-tint: #fdf0d6;
-    --color-page: #f3f6fc;
-    --color-surface: #ffffff;
-    --color-ink: #10192e;
-    --color-ink-soft: #33405c;
-    --color-muted: #4d5a76;
-    --color-border: #cfd8ea;
-    --color-divider: #e4e9f4;
-    --color-field: #72819f;
-    --color-critical: #8a1c2b;
-    --color-critical-tint: #fbe4e7;
-    --color-high: #8a3b00;
-    --color-high-tint: #fdebd8;
-    --color-medium: #6b5200;
-    --color-medium-tint: #f8efc9;
-    --color-low: #3d4a55;
-    --color-low-tint: #e6ebef;
-    --color-open: #1f4e89;
-    --color-open-tint: #e3ecf8;
-    --color-open-border: #b9cce6;
-    --color-success: #1e6b3a;
-    --color-success-tint: #dff1e5;
-    --color-success-ink: #154d2a;
-    --color-success-border: #a9d7b8;
-    --color-danger: #8a1c2b;
-    --color-danger-tint: #fbe4e7;
-    --color-danger-border: #e8b4bc;
-    --color-warning: #8a3b00;
-    --color-warning-border: #e9b98c;
-    --color-chart-axis: #bcc7dc;
-    --color-chart-baseline: #66728c;
-    --color-chart-onset: #8a1c2b;
-    --color-chart-excess: #f6d3d8;
-    --color-chart-excess-border: #d9a1aa;
-    --color-chart-2: #965800;
-    --color-chart-3: #7ea3e8;
-    --color-chart-other: #d5dcea;
-    --color-chart-other-border: #aab6cd;
-  }
+  /* A soft blue drop: cards read as plates above the grid. */
+  --shadow-card: 0 1px 2px rgb(18 63 139 / 0.1), 0 16px 30px -16px rgb(18 63 139 / 0.32);
+  --shadow-dialog: 0 32px 80px rgb(7 26 64 / 0.4);
+  --shadow-toast: 0 12px 28px rgb(7 26 64 / 0.22);
 }
 
 @layer base {
   html {
     background: var(--color-page);
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   /* Room for the nav band that stays in view, so it never covers a focused link. */
@@ -181,12 +133,21 @@
 
   /* One visible focus style for every control. */
   :focus-visible {
-    outline: 3px solid var(--color-gold);
+    outline: 3px solid var(--color-signal);
     outline-offset: 2px;
   }
 
   .on-dark :focus-visible {
     outline-color: var(--color-header-accent);
+  }
+
+  /* A dialog opened from the header is a light panel again. */
+  dialog {
+    color-scheme: light;
+  }
+
+  .on-dark dialog :focus-visible {
+    outline-color: var(--color-signal);
   }
 }
 
@@ -204,7 +165,7 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(to bottom, #0b2658, var(--color-page) 55%);
+  background: linear-gradient(to bottom, #e1ebfc, var(--color-page) 55%);
 }
 
 .backdrop::before {
@@ -215,8 +176,8 @@
   bottom: 0;
   height: 46vh;
   background-image:
-    linear-gradient(to right, rgb(134 184 255 / 0.3) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(134 184 255 / 0.3) 1px, transparent 1px);
+    linear-gradient(to right, rgb(36 88 214 / 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(36 88 214 / 0.2) 1px, transparent 1px);
   background-size: 64px 64px;
   transform: perspective(420px) rotateX(62deg);
   transform-origin: bottom;
@@ -262,14 +223,14 @@
 
 [data-tilt="on"] {
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(10px);
-  background-image: radial-gradient(circle 180px at var(--glow-x, 50%) var(--glow-y, 50%), rgb(36 88 214 / 0.5), transparent);
+  background-image: radial-gradient(circle 180px at var(--glow-x, 50%) var(--glow-y, 50%), rgb(36 88 214 / 0.13), transparent);
 }
 
 /* A solid column: front face, lit top and shaded side. */
 .bar-3d {
   --depth: 7px;
   position: relative;
-  background: linear-gradient(to right, #5b95f0, var(--color-signal));
+  background: linear-gradient(to right, #4d86ee, var(--color-signal));
   transform-origin: bottom;
   animation: bar-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   print-color-adjust: exact;
@@ -286,7 +247,7 @@
   left: 0;
   width: 100%;
   height: var(--depth);
-  background: #c6ddff;
+  background: #9cc0fb;
   transform: skewX(-45deg);
   transform-origin: bottom;
 }
@@ -296,7 +257,7 @@
   left: 100%;
   width: var(--depth);
   height: 100%;
-  background: #2b5cb8;
+  background: #173f9c;
   transform: skewY(-45deg);
   transform-origin: left;
 }
@@ -310,8 +271,8 @@
 /* A horizontal tube with a light passing along the filled part. */
 .tube {
   box-shadow:
-    inset 0 2px 3px rgb(255 255 255 / 0.28),
-    inset 0 -5px 8px rgb(2 9 26 / 0.45);
+    inset 0 2px 3px rgb(255 255 255 / 0.4),
+    inset 0 -5px 8px rgb(7 26 64 / 0.2);
 }
 
 .tube-fill {
@@ -337,7 +298,7 @@
 }
 
 .plot-trace .recharts-line-curve {
-  filter: drop-shadow(0 0 5px rgb(134 184 255 / 0.55));
+  filter: drop-shadow(0 3px 3px rgb(36 88 214 / 0.25));
 }
 
 dialog[open] {
@@ -364,7 +325,6 @@ dialog[open] {
   html,
   body:has([data-print-report]) {
     background: #ffffff;
-    color-scheme: light;
   }
 
   .backdrop {

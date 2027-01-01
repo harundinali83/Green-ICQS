@@ -133,9 +133,9 @@ function ExcessCost({ excess, anomalies }: { excess: Overview["excess"]; anomali
   return (
     <section
       aria-label={t("Excess cost now")}
-      className="on-dark relative grid overflow-hidden rounded-card border border-border bg-header text-white shadow-card [print-color-adjust:exact] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="relative grid overflow-hidden rounded-card border border-border bg-surface shadow-card [print-color-adjust:exact] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] print:grid-cols-1"
     >
-      <div className="flex flex-col gap-4 p-6 sm:p-8">
+      <div className="on-dark flex flex-col gap-4 bg-header p-6 text-white sm:p-8">
         <h2 className="m-0 text-base font-medium text-header-text">{t("Excess cost now")}</h2>
         <p className="m-0 font-display text-[44px] font-semibold leading-none sm:text-[64px] tabular-nums">
           <DecodeText text={formatRM(excess.rmPerDay)} />

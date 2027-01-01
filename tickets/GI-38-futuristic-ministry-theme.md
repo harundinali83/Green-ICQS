@@ -12,12 +12,12 @@
 
 - **Header.** The ministry crest, its name in Malay and English, and its motto, in a blue band at the top of every page. Under it, a brighter nav band with a gold line under the current page, as on moha.gov.my. This replaces the GI-35 sidebar. From 1024 px the nav band stays in view while scrolling.
 - **Title.** "GreenICQS" is the main title, before "ICQS Utility Savings Copilot", in the header and the browser tab.
-- **Colours.** Ministry blues and gold on a dark navy page, through the tokens in `globals.css`. Headings use Titillium Web. Printed pages stay dark ink on white.
+- **Colours.** A light page with white cards under the blue header (the owner chose light on 1 Jan 2027, after a dark first version), with ministry blues and gold, through the tokens in `globals.css`. Headings use Titillium Web. Printed pages stay dark ink on white.
 - **3D.** A moving model of a made-up complex beside "Excess cost now", with a beacon for each open anomaly. Cards lean toward the mouse, and the monthly columns are solid.
 - **Animation.** Blocks swing into place, figures count in, charts are traced, and a grid floor moves behind the page.
 - **Pause.** A button in the header stops all animation and is remembered. The system's "reduce motion" setting does the same.
 
-**Out of scope:** new figures, rules or data, the database, `mockup/`, a light theme on screen, and any new package.
+**Out of scope:** new figures, rules or data, the database, `mockup/`, a dark theme or a light/dark switch, and any new package.
 
 **Acceptance criteria**
 

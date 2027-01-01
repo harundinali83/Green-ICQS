@@ -9,7 +9,7 @@ export function ShowData({ children, label }: { children: ReactNode; label?: str
   const { t } = useI18n();
   return (
     <details className="group text-sm">
-      <summary className="w-fit cursor-pointer rounded-control font-medium text-signal hover:text-signal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+      <summary className="w-fit cursor-pointer rounded-control font-medium text-signal hover:text-signal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">
         {label ?? t("Show data")}
       </summary>
       <div className="mt-3">{children}</div>

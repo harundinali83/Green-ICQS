@@ -50,12 +50,12 @@ const BEACON_SPOTS = [
   { x: 1.9, y: 1.1, z: -0.5 },
 ] as const;
 
-/** Lines and text on the hero blue; the same hues as the severity badges. */
+/** Lines and text on the white labels; the same hues as the severity badges. */
 const SEVERITY_COLOR: Record<Severity, string> = {
-  critical: "#ff8fa3",
-  high: "#ffb877",
-  medium: "#f7df85",
-  low: "#cddcf3",
+  critical: "#b3203a",
+  high: "#a84a00",
+  medium: "#7a5c00",
+  low: "#3d4a55",
 };
 
 const GROUND_RADIUS = 6.2;
@@ -101,28 +101,32 @@ function line(ctx: CanvasRenderingContext2D, a: Point, b: Point) {
 }
 
 function drawGround(ctx: CanvasRenderingContext2D, project: Project, time: number) {
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = "rgba(134,184,255,0.2)";
-  for (let i = -Math.floor(GROUND_RADIUS); i < GROUND_RADIUS; i++) {
-    const half = Math.sqrt(GROUND_RADIUS ** 2 - i ** 2);
-    line(ctx, project(i, 0, -half), project(i, 0, half));
-    line(ctx, project(-half, 0, i), project(half, 0, i));
-  }
-
   const ring = (radius: number) =>
     path(
       ctx,
       Array.from({ length: 72 }, (_, i) => project(Math.cos((i / 36) * Math.PI) * radius, 0, Math.sin((i / 36) * Math.PI) * radius)),
     );
   ring(GROUND_RADIUS);
+  ctx.fillStyle = "rgba(255,255,255,0.75)";
+  ctx.fill();
+
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(36,88,214,0.16)";
+  for (let i = -Math.floor(GROUND_RADIUS); i < GROUND_RADIUS; i++) {
+    const half = Math.sqrt(GROUND_RADIUS ** 2 - i ** 2);
+    line(ctx, project(i, 0, -half), project(i, 0, half));
+    line(ctx, project(-half, 0, i), project(half, 0, i));
+  }
+
+  ring(GROUND_RADIUS);
   ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(134,184,255,0.75)";
+  ctx.strokeStyle = "rgba(36,88,214,0.6)";
   ctx.stroke();
 
   // A survey wave that spreads from the building and fades at the edge.
   const wave = (time / 4.5) % 1;
   ring(Math.max(0.1, wave * GROUND_RADIUS));
-  ctx.strokeStyle = `rgba(255,185,56,${(0.8 * (1 - wave)).toFixed(3)})`;
+  ctx.strokeStyle = `rgba(224,142,0,${(0.9 * (1 - wave)).toFixed(3)})`;
   ctx.stroke();
 }
 
@@ -135,7 +139,7 @@ function drawTraffic(ctx: CanvasRenderingContext2D, project: Project, time: numb
       const z = -5.6 + progress * 4;
       if (!behind(z)) continue;
       const fade = Math.sin(progress * Math.PI);
-      ctx.strokeStyle = lane % 2 === 0 ? `rgba(255,185,56,${fade})` : `rgba(235,243,255,${fade})`;
+      ctx.strokeStyle = lane % 2 === 0 ? `rgba(224,142,0,${fade})` : `rgba(36,88,214,${fade})`;
       ctx.lineWidth = 3;
       line(ctx, project(x, 0.08, z), project(x, 0.08, z + 0.45));
     }
@@ -152,10 +156,10 @@ function drawBox(ctx: CanvasRenderingContext2D, project: Project, box: Box, time
   const z1 = box.z + box.depth / 2;
   // Each wall runs bottom-left to bottom-right as seen from outside.
   const walls = [
-    { from: [x0, z0], to: [x1, z0], fill: ["#3f7be0", "#183f88"] },
-    { from: [x1, z0], to: [x1, z1], fill: ["#2c60c0", "#123271"] },
-    { from: [x1, z1], to: [x0, z1], fill: ["#27569f", "#102c66"] },
-    { from: [x0, z1], to: [x0, z0], fill: ["#346dd0", "#15397c"] },
+    { from: [x0, z0], to: [x1, z0], fill: ["#5a93f2", "#2458d6"] },
+    { from: [x1, z0], to: [x1, z1], fill: ["#3f78dc", "#1c47b0"] },
+    { from: [x1, z1], to: [x0, z1], fill: ["#3a6fcd", "#1a42a3"] },
+    { from: [x0, z1], to: [x0, z0], fill: ["#4a85e8", "#2050c4"] },
   ] as const;
 
   for (const [side, wall] of walls.entries()) {
@@ -183,21 +187,21 @@ function drawBox(ctx: CanvasRenderingContext2D, project: Project, box: Box, time
           const left = (column + 0.2) / columns;
           const right = (column + 0.8) / columns;
           path(ctx, [at(left, high), at(right, high), at(right, low), at(left, low)]);
-          ctx.fillStyle = lit ? "rgba(255,214,140,0.95)" : "rgba(7,26,64,0.5)";
+          ctx.fillStyle = lit ? "rgba(255,222,150,0.98)" : "rgba(12,38,92,0.55)";
           ctx.fill();
         }
       }
     }
     path(ctx, corners);
-    ctx.strokeStyle = "rgba(185,214,255,0.85)";
+    ctx.strokeStyle = "rgba(18,63,139,0.75)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
 
   path(ctx, [project(x0, top, z1), project(x1, top, z1), project(x1, top, z0), project(x0, top, z0)]);
-  ctx.fillStyle = "#6fa3f5";
+  ctx.fillStyle = "#a9c8fb";
   ctx.fill();
-  ctx.strokeStyle = "#dbe9ff";
+  ctx.strokeStyle = "#2f62c4";
   ctx.stroke();
 
   if (box.solar) drawSolar(ctx, project, box, top, time);
@@ -253,7 +257,7 @@ function drawBeacon(ctx: CanvasRenderingContext2D, project: Project, beacon: Bea
   const width = ctx.measureText(beacon.label).width + 16;
   ctx.beginPath();
   ctx.roundRect(head.x - width / 2, head.y - 22, width, 22, 6);
-  ctx.fillStyle = "#071a40";
+  ctx.fillStyle = "#ffffff";
   ctx.fill();
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
@@ -291,7 +295,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, { width, height, time, 
     if (box.base) {
       // Traffic and posts are under the canopy, so they come just before it.
       drawTraffic(ctx, project, time, (z) => (viewedFromFront ? z > box.z - box.depth : z < box.z + box.depth));
-      ctx.strokeStyle = "#b9d6ff";
+      ctx.strokeStyle = "#2f62c4";
       ctx.lineWidth = 2;
       for (const x of POSTS) line(ctx, project(x, 0, box.z), project(x, box.base, box.z));
     }

@@ -43,6 +43,16 @@ describe("DecodeText", () => {
     expect(container.textContent).toBe("RM 14,394");
   });
 
+  it("gives a screen reader the real figure while the digits spin", () => {
+    const { container } = render(<DecodeText text="RM 14,394" />);
+    act(() => vi.advanceTimersByTime(200));
+    const spinning = container.querySelector("[aria-hidden=true]");
+    expect(spinning?.textContent).toMatch(/^RM \d\d,\d{3}$/);
+    expect(spinning?.textContent).not.toBe("RM 14,394");
+    spinning?.remove();
+    expect(container.textContent).toBe("RM 14,394");
+  });
+
   it("shows the real figure at once when paused halfway", () => {
     const { container } = render(
       <>

@@ -79,7 +79,7 @@ export function Modal({
         if (event.target === event.currentTarget) onClose();
       }}
       style={{ maxWidth: `min(${width}px, calc(100vw - 32px))` }}
-      className="m-auto max-h-[calc(100vh-48px)] w-full overflow-auto rounded-dialog bg-surface p-0 text-ink shadow-dialog backdrop:bg-[#020a1f]/80"
+      className="m-auto max-h-[calc(100vh-48px)] w-full overflow-auto rounded-dialog bg-surface p-0 text-ink shadow-dialog backdrop:bg-[#071a40]/55"
     >
       <div className="flex items-start justify-between gap-4 border-b border-divider px-7 pt-6 pb-4">
         <div className="flex flex-col gap-1.5">

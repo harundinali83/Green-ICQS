@@ -78,8 +78,9 @@ export function BuildingScene({ beacons }: { beacons: readonly Beacon[] }) {
 
     const resize = new ResizeObserver(draw);
     resize.observe(canvas);
-    const intersection = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const intersection = new IntersectionObserver((entries) => {
+      // Several changes can arrive at once; the last is the current one.
+      visible = entries[entries.length - 1].isIntersecting;
       update();
     });
     intersection.observe(canvas);
@@ -97,12 +98,12 @@ export function BuildingScene({ beacons }: { beacons: readonly Beacon[] }) {
   }, [key]);
 
   return (
-    <div className="flex flex-col bg-page/45 print:hidden">
+    <div className="flex flex-col bg-linear-to-b from-surface to-primary-tint print:hidden">
       {/* Out of the flow, so the canvas never sets the panel's height. */}
       <div className="relative h-72 sm:h-96 lg:h-auto lg:min-h-[440px] lg:flex-1">
         <canvas ref={ref} aria-hidden="true" className="absolute inset-0 size-full" />
       </div>
-      <p className="m-0 px-6 pb-4 text-xs text-header-text lg:text-right">
+      <p className="m-0 px-6 pb-4 text-xs text-ink-soft lg:text-right">
         {t("Illustrative model, not the real building. Each beacon is an open anomaly.")}
       </p>
     </div>

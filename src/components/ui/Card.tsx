@@ -3,8 +3,8 @@ import { DecodeText } from "../motion/DecodeText";
 import { DataSourceBadges } from "./Badge";
 import type { DataSource } from "./labels";
 
-// Cards (GI-17): raised plates on the page, 1 px border, 14 px radius and a deep
-// shadow under a lit top edge (GI-38).
+// Cards (GI-17): raised plates on the page, 1 px border, 14 px radius and a soft
+// blue shadow (GI-38).
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-card border border-border bg-surface shadow-card ${className}`}>{children}</div>;

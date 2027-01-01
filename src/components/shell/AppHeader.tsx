@@ -29,7 +29,7 @@ const ROW = "mx-auto flex w-full max-w-content px-4 sm:px-8";
 export function AppHeader() {
   const { t } = useI18n();
   return (
-    <header className="on-dark z-20 text-white shadow-[0_10px_30px_rgb(2_9_26/0.5)] print:hidden lg:sticky lg:-top-24">
+    <header className="on-dark z-20 scheme-dark text-white shadow-[0_6px_20px_rgb(18_63_139/0.22)] print:hidden lg:sticky lg:-top-24">
       <div className="bg-header">
         <div className={`${ROW} flex-col justify-between gap-3 py-3 lg:h-24 lg:flex-row lg:items-center lg:py-0`}>
           <MinistryName />
@@ -68,7 +68,8 @@ export function AppHeader() {
 function MinistryName() {
   return (
     <div className="flex items-center gap-3 sm:gap-4">
-      <Image src={crest} alt="" priority className="h-12 w-auto shrink-0 sm:h-[68px]" />
+      {/* Twice the shown size, so it stays sharp without loading the full picture. */}
+      <Image src={crest} alt="" width={176} height={136} priority className="h-12 w-auto shrink-0 sm:h-[68px]" />
       <p className="m-0 flex flex-col font-display leading-tight">
         <span lang="ms" className="text-base font-bold tracking-[0.01em] uppercase sm:text-xl">
           Kementerian Dalam Negeri
