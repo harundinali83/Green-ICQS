@@ -445,7 +445,7 @@ The **EN / BM** switch in the header shows every screen in English or Bahasa Mal
 
 - **English is the source text and the key.** Components call `t("Work orders")`; the Malay is in `src/i18n/ms/ui.ts`. A string with no Malay is a type error.
 - **Text that arrives as data** (anomaly titles, rule steps, assumptions, error messages, seeded work orders) stays in English in `src/domain` and the database. Components pass it through `tx()`, which looks it up in `src/i18n/ms/content.ts`, with `{placeholders}` for names and numbers. `tests/i18n` fails when a rule, title, factor source or seeded work order has no Malay.
-- **Text a person types** is shown as written: titles go through `txTitle()` and notes through `txTyped()`, which translate only seeded text and titles the app generated. A prefilled title or step that the user leaves alone is saved in English, so it can be shown in either language.
+- **Text a person types** is shown as written: titles go through `txTitle()` and notes through `txTyped()`, which translate only the seeded work orders' own text (`MS_SEEDED`) and titles the app generated. A prefilled title or step that the user leaves alone is saved in English, so it can be shown in either language.
 - `useI18n()` from `#i18n` works in Server and Client Components (`imports` in package.json picks the file); async components use `await getI18n()`.
 - The language is read from a cookie, so the header, navigation and footer render at request time instead of in a static shell.
 

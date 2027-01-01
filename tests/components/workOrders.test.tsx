@@ -318,12 +318,18 @@ describe("/work-orders page", () => {
 
   it("finds orders by their Malay title only when the page is in Malay (GI-37)", async () => {
     jar.set("icqs-locale", "ms");
-    await renderPage({ q: "tangki simbah" });
+    await renderPage({ q: "tangki air pam" });
     expect(screen.getByRole("status").textContent).toMatch(/^1 /);
     cleanup();
     jar.delete("icqs-locale");
-    await renderPage({ q: "tangki simbah" });
+    await renderPage({ q: "tangki air pam" });
     expect(screen.getByRole("status").textContent).toMatch(/^0 /);
+  });
+
+  it("finds orders by their meter's Malay name (GI-37)", async () => {
+    jar.set("icqs-locale", "ms");
+    await renderPage({ q: "lampu LP-2" });
+    expect(screen.getByRole("status").textContent).toMatch(/^1 /);
   });
 });
 

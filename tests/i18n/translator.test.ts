@@ -14,9 +14,9 @@ import { DEFAULT_RULES_CONFIG, RULES, severityReason } from "@/domain/rules";
 import type { Meter } from "@/domain/types";
 import { InvalidTransitionError } from "@/domain/workOrder";
 import { workOrderCreatedToast, workOrderTitle } from "@/domain/workOrderDraft";
-import { MS_CONTENT, MS_TITLES } from "@/i18n/ms/content";
+import { MS_CONTENT, MS_SEEDED, MS_TITLES } from "@/i18n/ms/content";
 import { MS_UI } from "@/i18n/ms/ui";
-import { I18N, malayContent } from "@/i18n/translator";
+import { I18N, malayContent, malayTitle } from "@/i18n/translator";
 import { splitAssumption } from "@/components/report/ReportScreen";
 import { getSavingsReport } from "@/server/reporting";
 import { ROLE_DISCLAIMER, ROLE_LABELS, ROLES, forbidden } from "@/server/auth";
@@ -42,25 +42,31 @@ describe("dictionaries", () => {
     expect(placeholders(malay)).toEqual(placeholders(english));
   });
 
-  it.each(Object.entries({ ...MS_TITLES, ...MS_CONTENT }))("content: %s uses only its own placeholders", (english, malay) => {
+  it.each(Object.entries({ ...MS_TITLES, ...MS_CONTENT, ...MS_SEEDED }))("content: %s uses only its own placeholders", (english, malay) => {
     expect(malay.trim()).not.toBe("");
     expect(placeholders(english)).toEqual(expect.arrayContaining(placeholders(malay)));
   });
 });
 
 describe("text that arrives as data has Malay", () => {
+  // Each field is looked up the way its screen does it, so a seeded note that
+  // only fits a pattern fails here instead of showing in English.
   it("seeded work orders", () => {
-    const TEXT_FIELDS = new Set(["title", "text", "note", "notes", "summary", "author", "assumptions"]);
-    const found: string[] = [];
-    const walk = (value: unknown, key = ""): void => {
-      if (typeof value === "string") {
-        if (TEXT_FIELDS.has(key) && value !== "") found.push(value);
-      } else if (Array.isArray(value)) value.forEach((v) => walk(v, key));
-      else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => walk(v, k));
-    };
-    walk(workOrders);
-    expect(found.length).toBeGreaterThan(50);
-    expect(untranslated(found)).toEqual([]);
+    const typed = workOrders.flatMap((o) => [
+      ...o.steps.map((s) => ("note" in s ? s.note : null)),
+      ...o.notes.map((n) => n.text),
+      o.resolution?.summary,
+    ]).filter((s): s is string => !!s);
+    const fromApp = workOrders.flatMap((o) => [
+      ...o.steps.map((s) => s.text),
+      ...o.notes.map((n) => n.author),
+      ...(o.resolution?.assumptions ?? []),
+    ]);
+    expect(typed.length).toBeGreaterThan(15);
+    expect(fromApp.length).toBeGreaterThan(25);
+    expect(typed.filter((s) => !(s in MS_SEEDED))).toEqual([]);
+    expect(workOrders.map((o) => o.workOrder.title).filter((s) => malayTitle(s) === null)).toEqual([]);
+    expect(untranslated(fromApp)).toEqual([]);
   });
 
   it("meters, zones, teams and roles", () => {
@@ -140,7 +146,7 @@ describe("translator", () => {
 
   it("translates the names inside a title", () => {
     expect(ms.tx("Investigate Chiller plant baseload creep — BSI Johor, Zone B")).toBe(
-      "Siasat peningkatan beban asas Loji penyejuk — BSI Johor, Zon B",
+      "Siasat peningkatan beban asas Loji pendingin — BSI Johor, Zon B",
     );
     expect(ms.tx("Status changed Open → In progress.")).toBe("Status ditukar Terbuka → Sedang berjalan.");
   });
@@ -153,6 +159,10 @@ describe("translator", () => {
     "Valve 2 on outside schedule",
     "Restore pump room access schedule",
     "Fix AHU-3 overconsumption — BSI Johor, Zone A, urgent",
+    "Open",
+    "High",
+    "Required",
+    "Energy",
   ])("leaves typed text as written: %s", (text) => {
     expect(ms.txTyped(text)).toBe(text);
     expect(ms.txTitle(text)).toBe(text);
@@ -160,9 +170,9 @@ describe("translator", () => {
 
   it("translates generated titles and seeded notes", () => {
     expect(ms.txTitle("Fix AHU-3 overconsumption — BSI Johor, Zone A")).toBe(
-      "Baiki penggunaan berlebihan AHU-3 — BSI Johor, Zon A",
+      "Atasi penggunaan berlebihan AHU-3 — BSI Johor, Zon A",
     );
-    expect(ms.txTitle("Trace night-time flow on water main")).toBe("Kesan aliran waktu malam pada paip air utama");
+    expect(ms.txTitle("Trace night-time flow on water main")).toBe("Jejaki aliran waktu malam pada paip air utama");
     expect(ms.txTyped("Dampers OK.")).toBe("Peredam OK.");
   });
 

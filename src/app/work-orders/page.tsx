@@ -15,10 +15,10 @@ import Loading from "../loading";
 
 async function WorkOrdersView({ searchParams }: PageProps<"/work-orders">) {
   await connection();
-  const { txTitle } = await getI18n();
+  const { tx, txTitle } = await getI18n();
   let view = parseWorkOrdersQuery(await searchParams);
   // The search also looks at the words the viewer sees in their language.
-  const query = (v: typeof view) => ({ tab: v.tab, complexId: v.complex, severity: v.severity, search: v.q, translate: txTitle });
+  const query = (v: typeof view) => ({ tab: v.tab, complexId: v.complex, severity: v.severity, search: v.q, translate: { title: txTitle, name: tx } });
   let list = await listWorkOrders(query(view));
   // An unknown complex id, or only one complex and so no filter (GI-34): show every order.
   if (view.complex !== undefined && (list.complexes.length < 2 || !list.complexes.some((c) => c.id === view.complex))) {

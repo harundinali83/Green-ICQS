@@ -234,7 +234,7 @@ describe("Create work order dialog: submitting", () => {
     const page = await renderPage("A-101", { create: "1" }, "FacilityManager", "ms");
     const box = within(screen.getByRole("dialog", { name: "Buat arahan kerja" }));
     expect((box.getByLabelText("Tajuk") as HTMLInputElement).value).toBe(
-      "Baiki penggunaan berlebihan AHU-3 — BSI Johor, Zon A",
+      "Atasi penggunaan berlebihan AHU-3 — BSI Johor, Zon A",
     );
     expect(box.getAllByRole("checkbox")).toHaveLength(5);
     expect(page.container.textContent).not.toMatch(/\b(the|and|with|baseline|work order)\b/i);
@@ -253,6 +253,22 @@ describe("Create work order dialog: submitting", () => {
     expect(created?.title).toBe("Fix AHU-3 overconsumption — BSI Johor, Zone A");
     const steps = await repos.workOrders.steps(created!.id);
     expect(steps[1].text).toBe("Compare VSD speed with the BMS command; recalibrate if drifting.");
+  });
+
+  it("saves a title that was edited and put back in English (GI-37)", async () => {
+    jar.set("icqs-locale", "ms");
+    await renderPage("A-101", { create: "1" }, "FacilityManager", "ms");
+    const box = within(screen.getByRole("dialog", { name: "Buat arahan kerja" }));
+    const title = box.getByLabelText("Tajuk") as HTMLInputElement;
+    const prefilled = title.value;
+    fireEvent.change(title, { target: { value: "Semak AHU-3" } });
+    fireEvent.change(title, { target: { value: `${prefilled} ` } });
+    fireEvent.change(box.getByLabelText("Tugaskan kepada"), { target: { value: "mechanical-team-a" } });
+    await act(async () => fireEvent.click(box.getByRole("button", { name: "Buat arahan kerja" })));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith(WORK_ORDERS_HREF));
+
+    const created = (await repos.workOrders.list({})).find((o) => o.number === 31);
+    expect(created?.title).toBe("Fix AHU-3 overconsumption — BSI Johor, Zone A");
   });
 
   it("shows a refusal that is not about a field above the form", async () => {

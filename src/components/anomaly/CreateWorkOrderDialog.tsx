@@ -68,7 +68,8 @@ export function CreateWorkOrderDialog({
 
   // Null until the viewer edits the title.
   const [editedTitle, setEditedTitle] = useState<string | null>(null);
-  const title = editedTitle ?? txTitle(defaultTitle);
+  const shownDefaultTitle = txTitle(defaultTitle);
+  const title = editedTitle ?? shownDefaultTitle;
   const [teamId, setTeamId] = useState("");
   const [dueDate, setDueDate] = useState(defaultDueDate);
   const [included, setIncluded] = useState<boolean[]>(() => playbook.map(() => true));
@@ -87,7 +88,8 @@ export function CreateWorkOrderDialog({
     startTransition(async () => {
       const result = await createWorkOrder({
         anomalyId: anomaly.id,
-        title: editedTitle ?? defaultTitle,
+        // A title put back to the prefilled wording counts as not edited.
+        title: title.trim() === shownDefaultTitle ? defaultTitle : title,
         assigneeTeamId: teamId,
         dueDate,
         steps,

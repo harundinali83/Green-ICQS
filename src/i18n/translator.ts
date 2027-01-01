@@ -12,7 +12,7 @@ import {
 } from "@/domain/format";
 import type { Locale } from "@/domain/locale";
 import type { Instant } from "@/domain/time";
-import { MS_CONTENT, MS_TITLES } from "./ms/content";
+import { MS_CONTENT, MS_SEEDED, MS_TITLES } from "./ms/content";
 import { MS_UI } from "./ms/ui";
 
 // Translation (GI-37). English is the source text and doubles as the key, so
@@ -85,7 +85,10 @@ function compile(entries: Readonly<Record<string, string>>): Pattern[] {
 }
 
 const TITLE_PATTERNS = compile(MS_TITLES);
-const PATTERNS = [...TITLE_PATTERNS, ...compile(MS_CONTENT)];
+const PATTERNS = [...TITLE_PATTERNS, ...compile(MS_CONTENT), ...compile(MS_SEEDED)];
+
+/** Only what the seeded work orders say: the one exact match allowed for text a person may have typed. */
+const SEEDED = new Map(Object.entries(MS_SEEDED));
 
 /**
  * The Malay for an English string the domain, the services or the seed wrote,
@@ -113,7 +116,7 @@ const EQUIPMENT_TAG = /^[A-Z]+-\d+$/;
  * ("Restore pump room access schedule").
  */
 export function malayTitle(title: string): string | null {
-  const exact = EXACT.get(title);
+  const exact = SEEDED.get(title);
   if (exact !== undefined) return exact;
   for (const { regex, names, target } of TITLE_PATTERNS) {
     const match = regex.exec(title);
@@ -143,7 +146,7 @@ function createI18n(locale: Locale): I18n {
           .map((part, i) => (i % 2 === 1 ? values[part] : part)),
       ),
     tx: (text) => (locale === "ms" ? (malayContent(text) ?? text) : text),
-    txTyped: (text) => (locale === "ms" ? (EXACT.get(text) ?? text) : text),
+    txTyped: (text) => (locale === "ms" ? (SEEDED.get(text) ?? text) : text),
     txTitle: (text) => (locale === "ms" ? (malayTitle(text) ?? text) : text),
     formatRM: (value, options) => formatRM(value, { ...options, locale }),
     formatRMMillions: (value, decimals) => formatRMMillions(value, decimals, locale),

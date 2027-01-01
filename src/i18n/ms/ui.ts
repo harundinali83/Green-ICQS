@@ -100,20 +100,20 @@ export const MS_UI = {
   "{title}: {actual} and {expected} by hour": "{title}: {actual} dan {expected} mengikut jam",
   "{title}: no data.": "{title}: tiada data.",
   "{title}: no data for this period.": "{title}: tiada data bagi tempoh ini.",
-  "{actual} tracks {expected}": "{actual} selari dengan {expected}",
-  "{actual} runs about {percent}% above {expected}": "{actual} kira-kira {percent}% lebih tinggi daripada {expected}",
-  "{actual} runs about {percent}% below {expected}": "{actual} kira-kira {percent}% lebih rendah daripada {expected}",
+  "{actual} tracks {expected}": "nilai {actual} selari dengan nilai {expected}",
+  "{actual} runs about {percent}% above {expected}": "nilai {actual} kira-kira {percent}% lebih tinggi daripada nilai {expected}",
+  "{actual} runs about {percent}% below {expected}": "nilai {actual} kira-kira {percent}% lebih rendah daripada nilai {expected}",
   "{label} at {time}.": "{label} pada {time}.",
   "From {time} {comparison}.": "Mulai {time}, {comparison}.",
   "{comparison} overall.": "{comparison} secara keseluruhan.",
   "{label} from {from} to {to}": "{label} dari {from} hingga {to}",
   "{label} shaded: {list}.": "{label} dilorekkan: {list}.",
-  "Annualised run-rate": "Kadar tahunan semasa",
+  "Annualised run-rate": "Unjuran tahunan pada kadar semasa",
   "Lower target": "Sasaran bawah",
   "Upper target": "Sasaran atas",
   "Share of the lower target": "Peratusan daripada sasaran bawah",
   "Annualised run-rate {rate} per year, {share} of the lower target, against a target band of {lower} to {upper} per year.":
-    "Kadar tahunan semasa {rate} setahun, {share} daripada sasaran bawah, berbanding julat sasaran {lower} hingga {upper} setahun.",
+    "Unjuran tahunan pada kadar semasa {rate} setahun, {share} daripada sasaran bawah, berbanding julat sasaran {lower} hingga {upper} setahun.",
 
   // --------------------------------------------------------------- overview
   "Annual spend": "Perbelanjaan tahunan",
@@ -172,13 +172,13 @@ export const MS_UI = {
   "{meter} hourly consumption": "Penggunaan setiap jam {meter}",
   "{unit} per hour · baseline is the hour-of-week median": "{unit} sejam · garis asas ialah median mengikut jam dalam minggu",
   "Today ({date})": "Hari ini ({date})",
-  "Last {n} days": "{n} hari lepas",
-  "Excess cost while ongoing": "Kos lebihan semasa masih berlaku",
+  "Last {n} days": "{n} hari terakhir",
+  "Excess cost while ongoing": "Kos lebihan selagi anomali berlaku",
   "≈ {rm} / day": "≈ {rm} / hari",
   "No ongoing anomaly on this meter": "Tiada anomali yang masih berlaku pada meter ini",
-  "{site} has no {utility} meter in the demo data.": "{site} tiada meter {utility} dalam data demo.",
+  "{site} has no {utility} meter in the demo data.": "{site} tidak mempunyai meter {utility} dalam data demo.",
   "Anomalies at {site}": "Anomali di {site}",
-  "{open} open · {resolved} resolved in the last {days} days": "{open} terbuka · {resolved} selesai dalam {days} hari lepas",
+  "{open} open · {resolved} resolved in the last {days} days": "{open} terbuka · {resolved} selesai dalam {days} hari terakhir",
   "Anomalies at {site}, open first, with rule, deviation, estimated cost and work order":
     "Anomali di {site}, yang terbuka dahulu, dengan peraturan, sisihan, anggaran kos dan arahan kerja",
   "No anomalies at this complex.": "Tiada anomali di kompleks ini.",
@@ -283,7 +283,7 @@ export const MS_UI = {
   "System size:": "Saiz sistem:",
   "To confirm in the feasibility study": "Perlu disahkan dalam kajian kebolehlaksanaan",
   "BSI's TNB tariff, and which charges on its bill solar would reduce.":
-    "Tarif TNB BSI, dan caj mana dalam bilnya yang akan dikurangkan oleh solar.",
+    "Tarif TNB BSI, serta caj dalam bilnya yang akan dikurangkan oleh solar.",
   "The provider's price for each solar kWh.": "Harga pembekal bagi setiap kWh solar.",
   "Whether the roofs and car parks have room for {size} MWp of panels.":
     "Sama ada bumbung dan tempat letak kereta mempunyai ruang untuk panel {size} MWp.",
@@ -370,7 +370,7 @@ export const MS_UI = {
     "Arahan kerja yang baru diselesaikan, terbaharu dahulu, dengan anggaran RM dijimatkan",
   "Resolved {date}": "Selesai {date}",
   "Est. saved": "Anggaran penjimatan",
-  "{rm} est. saved": "{rm} anggaran dijimatkan",
+  "{rm} est. saved": "anggaran penjimatan {rm}",
   "See savings report": "Lihat laporan penjimatan",
 
   // ----------------------------------------------------- work orders: detail
@@ -392,7 +392,7 @@ export const MS_UI = {
   "Not started yet": "Belum dimulakan",
   "Resolved {time} by {role}": "Diselesaikan {time} oleh {role}",
   "Log the intervention to close": "Rekodkan tindakan untuk menutup",
-  "Start work": "Mula kerja",
+  "Start work": "Mulakan kerja",
   "Starting…": "Sedang dimulakan…",
   "Move back to Open": "Kembalikan kepada Terbuka",
   "Mark resolved": "Tandakan selesai",
@@ -403,7 +403,7 @@ export const MS_UI = {
   "Done {time}": "Selesai {time}",
   "Done:": "Selesai:",
   "Not done:": "Belum selesai:",
-  "This work order has no steps.": "Arahan kerja ini tiada langkah.",
+  "This work order has no steps.": "Arahan kerja ini tidak mempunyai langkah.",
   "The step was not saved": "Langkah tidak disimpan",
   "Note on this step": "Nota bagi langkah ini",
   "What did you find or do?": "Apakah yang anda temui atau lakukan?",
@@ -442,12 +442,12 @@ export const MS_UI = {
   "Stuck damper": "Peredam tersekat",
   "Wrong set-point": "Titik set salah",
   Leak: "Kebocoran",
-  "Schedule override": "Jadual ditindih",
+  "Schedule override": "Jadual diubah secara manual",
   Other: "Lain-lain",
   "Verification failed: {meter} was more than {percent}% above baseline in {n} of the last {hours} hours.":
     "Pengesahan gagal: {meter} melebihi garis asas lebih daripada {percent}% dalam {n} daripada {hours} jam terakhir.",
   "Verification could not be completed: {meter} has missing readings or no baseline in the last {hours} hours.":
-    "Pengesahan tidak dapat dilengkapkan: {meter} tiada bacaan lengkap atau garis asas dalam {hours} jam terakhir.",
+    "Pengesahan tidak dapat dilengkapkan: {meter} tidak mempunyai bacaan lengkap atau garis asas dalam {hours} jam terakhir.",
   "You can still resolve it: it will be recorded as not verified unless you tick the box below.":
     "Anda masih boleh menyelesaikannya: ia akan direkodkan sebagai tidak disahkan melainkan anda menandakan kotak di bawah.",
   "{meter} consumption is back within {percent}% of baseline (checked against the last {hours} hours)":
@@ -467,9 +467,9 @@ export const MS_UI = {
   "Reviewers can see results and assumptions but cannot change work orders.":
     "Penyemak boleh melihat hasil dan andaian tetapi tidak boleh mengubah arahan kerja.",
   "Report period": "Tempoh laporan",
-  "Since pilot start": "Sejak projek perintis bermula",
-  "Last 30 days": "30 hari lepas",
-  "Last 7 days": "7 hari lepas",
+  "Since pilot start": "Sejak projek rintis bermula",
+  "Last 30 days": "30 hari terakhir",
+  "Last 7 days": "7 hari terakhir",
   "1 resolved action": "1 tindakan selesai",
   "{n} resolved actions": "{n} tindakan selesai",
   "+{rm} from {labels} today": "+{rm} daripada {labels} hari ini",
@@ -487,11 +487,11 @@ export const MS_UI = {
     "Sasaran: pengurangan utiliti {percent} bagi semua {n} kompleks ICQS = {amount}",
   "{lower} – {upper} per year": "{lower} – {upper} setahun",
   "{rm} / yr": "{rm} / tahun",
-  "annualised run-rate from resolved actions": "kadar tahunan semasa daripada tindakan yang selesai",
+  "annualised run-rate from resolved actions": "unjuran tahunan pada kadar semasa daripada tindakan yang selesai",
   "{share} of the lower target · pilot covers {n} of {total} complexes ({spend} of spend)":
-    "{share} daripada sasaran bawah · projek perintis meliputi {n} daripada {total} kompleks ({spend} daripada perbelanjaan)",
+    "{share} daripada sasaran bawah · projek rintis meliputi {n} daripada {total} kompleks ({spend} daripada perbelanjaan)",
   "the run-rate takes the actions resolved in this period and counts each one's {n} days of savings as a daily rate × 365, however long the period is.":
-    "kadar tahunan mengambil tindakan yang selesai dalam tempoh ini dan mengira penjimatan {n} hari bagi setiap tindakan sebagai kadar harian × 365, tanpa mengira panjang tempoh.",
+    "unjuran tahunan mengambil tindakan yang selesai dalam tempoh ini dan mengira penjimatan {n} hari bagi setiap tindakan sebagai kadar harian × 365, tanpa mengira panjang tempoh.",
   "Resolved actions": "Tindakan yang selesai",
   "Resolved actions in this period, with totals": "Tindakan yang selesai dalam tempoh ini, dengan jumlah",
   Avoided: "Dielakkan",

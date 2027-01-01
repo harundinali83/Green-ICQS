@@ -71,7 +71,7 @@ export function WorkOrderNotes({ workOrderId, activity, readOnly }: WorkOrderNot
           {items.map((item) => (
             <li key={`${item.kind}-${item.id}`} className="flex flex-col gap-0.5">
               <span className="font-semibold">
-                {txTyped(item.author)} <span className="font-normal text-muted">· {formatShortDateTime(item.at)}</span>
+                {tx(item.author)} <span className="font-normal text-muted">· {formatShortDateTime(item.at)}</span>
               </span>
               <span className={item.kind === "status" ? "text-ink-soft" : undefined}>{item.kind === "status" ? tx(item.text) : txTyped(item.text)}</span>
             </li>
