@@ -390,6 +390,14 @@ export interface WorkOrderListQuery {
   severity?: Severity;
   /** Matches the WO number, the anomaly label, the title or the meter (case-insensitive). */
   search?: string;
+  /** Gives the words the viewer sees, so a search in their language matches too (GI-37). */
+  translate?: SearchTranslator;
+}
+
+/** Titles may be typed by a person, names never are, so they are translated differently. */
+export interface SearchTranslator {
+  title: (text: string) => string;
+  name: (text: string) => string;
 }
 
 export interface WorkOrderListItem {
@@ -447,12 +455,12 @@ function inTab(status: WorkOrderStatus, tab: WorkOrderTab): boolean {
   return tab === "active" ? ACTIVE.includes(status) : status === "Resolved";
 }
 
-function matches(item: WorkOrderListItem, search: string): boolean {
+function matches(item: WorkOrderListItem, search: string, translate?: SearchTranslator): boolean {
   const needle = search.slice(0, WORK_ORDER_SEARCH_MAX_LENGTH).trim().toLowerCase();
   if (needle === "") return true;
-  return [item.label, String(item.number), item.anomalyLabel, item.title, item.meterName].some((field) =>
-    field.toLowerCase().includes(needle),
-  );
+  const fields = [item.label, String(item.number), item.anomalyLabel, item.title, item.meterName];
+  if (translate) fields.push(translate.title(item.title), translate.name(item.meterName));
+  return fields.some((field) => field.toLowerCase().includes(needle));
 }
 
 /** The work-orders screen: one tab's orders, the count per tab and "Recently resolved". */
@@ -498,7 +506,7 @@ export async function listWorkOrders(
         isOverdue: isOverdue(o.dueDate, o.status, now),
       }),
     )
-    .filter((item) => matches(item, query.search ?? ""));
+    .filter((item) => matches(item, query.search ?? "", query.translate));
 
   const byId = new Map(filtered.map((item) => [item.id, item]));
   const recentlyResolved = resolutions

@@ -14,7 +14,8 @@
 > - this document's Neon database decision (GI-28);
 > - the published tariffs in `src/domain/factors.ts`, with the demo decisions confirmed (GI-29);
 > - monthly electricity and carbon on `/energy`, and the 0.739 kgCO₂e/kWh emission factor (GI-33);
-> - projected solar savings of the pilot site on `/solar` (GI-36).
+> - projected solar savings of the pilot site on `/solar` (GI-36);
+> - English and Bahasa Malaysia on every screen (GI-37).
 >
 > The decisions confirmed on GI-29 are listed in section 13.
 
@@ -438,6 +439,16 @@ SSO is out of scope. A simple **role switcher** (Facility Manager, Maintenance L
 
 The role switcher is for demonstration only. It is **not** a security boundary, and the UI says so.
 
+### 7.3 Languages (`src/i18n`, GI-37)
+
+The **EN / BM** switch in the header shows every screen in English or Bahasa Malaysia. The choice is kept for a year in the `icqs-locale` cookie; English is the default. It changes only words, dates and "million"/"juta": URLs, stored data and figures stay the same, so two people can use the same work order in different languages.
+
+- **English is the source text and the key.** Components call `t("Work orders")`; the Malay is in `src/i18n/ms/ui.ts`. A string with no Malay is a type error.
+- **Text that arrives as data** (anomaly titles, rule steps, assumptions, error messages, seeded work orders) stays in English in `src/domain` and the database. Components pass it through `tx()`, which looks it up in `src/i18n/ms/content.ts`, with `{placeholders}` for names and numbers. `tests/i18n` fails when a rule, title, factor source or seeded work order has no Malay.
+- **Text a person types** is shown as written: titles go through `txTitle()` and notes through `txTyped()`, which translate only the seeded work orders' own text (`MS_SEEDED`) and titles the app generated. A prefilled title or step that the user leaves alone is saved in English, so it can be shown in either language.
+- `useI18n()` from `#i18n` works in Server and Client Components (`imports` in package.json picks the file); async components use `await getI18n()`.
+- The language is read from a cookie, so the header, navigation and footer render at request time instead of in a static shell.
+
 ---
 
 ## 8. Data and persistence
@@ -543,7 +554,7 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 │  └─ cleanup-preview-branches.yml # deletes a closed PR's Neon preview branch
 ├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json; monthly kWh (section 6.4); average sunshine (section 6.5)
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
-├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27)
+├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27), both languages (GI-37)
 ├─ mockup/                      # static HTML screen mockups: original design, not deployed (GI-32); GI-35 replaced the layout
 ├─ scripts/
 │  ├─ generate-seed.ts
@@ -552,7 +563,8 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 ├─ src/
 │  ├─ app/                      # routes (section 7.1), layouts, server actions, /api/health
 │  ├─ components/               # UI + charts (client components where needed)
-│  ├─ server/                   # application services, clock, auth/role helper
+│  ├─ i18n/                     # English / Bahasa Malaysia: translator and Malay wording (section 7.3)
+│  ├─ server/                   # application services, clock, auth/role and language helpers
 │  ├─ data/                     # repositories and WorkOrderStore: Postgres + in-memory
 │  ├─ db/                       # Drizzle client (getDb), schema, reset
 │  └─ domain/                   # pure TS: types, schemas, baseline, rules, savings, workOrder
@@ -561,6 +573,7 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
    ├─ data/                     # seed-schema validation, repositories, injected scenarios
    ├─ db/                       # schema type checks
    ├─ domain/                   # unit tests: rules, baseline, savings, transitions
+   ├─ i18n/                     # Malay is complete and keeps its placeholders (GI-37)
    ├─ integration/              # Postgres tests on a temporary Neon branch (ci.yml db job)
    └─ server/                   # service tests on the in-memory fakes
 ```

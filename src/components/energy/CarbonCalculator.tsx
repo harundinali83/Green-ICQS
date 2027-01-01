@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "#i18n";
 import { CardSection } from "@/components/ui/Card";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { calculateCarbon, CarbonInputSchema } from "@/domain/energy";
@@ -45,6 +46,7 @@ const kg = (value: number) => `${formatNumber(value)} kg CO₂e`;
 const tonnes = (value: number) => `${formatNumber(kgToTonnes(value), 1)} tCO₂e`;
 
 export function CarbonCalculator({ presets }: { presets: readonly CalculatorPreset[] }) {
+  const { t } = useI18n();
   const [preset, setPreset] = useState(presets[0]?.id ?? CUSTOM);
   const [kWh, setKWh] = useState(presets[0] ? formatNumber(presets[0].kWh) : "");
   const [saving, setSaving] = useState(String(SAVINGS_TARGET.lowerPercent));
@@ -56,14 +58,20 @@ export function CarbonCalculator({ presets }: { presets: readonly CalculatorPres
 
   return (
     <CardSection
-      title="Carbon calculator"
-      description={`An estimate at ${formatFactorValue(DEMO_FACTORS.gridEmissionFactor.value)} kg CO₂e/kWh and RM ${formatFactorValue(
-        DEMO_FACTORS.electricityTariff.value,
-      )}/kWh. The ICQS target is a ${SAVINGS_TARGET.lowerPercent}–${SAVINGS_TARGET.upperPercent}% saving.`}
+      title={t("Carbon calculator")}
+      description={t(
+        "An estimate at {factor} kg CO₂e/kWh and RM {tariff}/kWh. The ICQS target is a {lower}–{upper}% saving.",
+        {
+          factor: formatFactorValue(DEMO_FACTORS.gridEmissionFactor.value),
+          tariff: formatFactorValue(DEMO_FACTORS.electricityTariff.value),
+          lower: SAVINGS_TARGET.lowerPercent,
+          upper: SAVINGS_TARGET.upperPercent,
+        },
+      )}
     >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] items-start gap-4">
         <SelectField
-          label="Start from"
+          label={t("Start from")}
           value={preset}
           onChange={(event) => {
             const chosen = presets.find((p) => p.id === event.target.value);
@@ -76,10 +84,10 @@ export function CarbonCalculator({ presets }: { presets: readonly CalculatorPres
               {p.label}
             </option>
           ))}
-          <option value={CUSTOM}>My own figure</option>
+          <option value={CUSTOM}>{t("My own figure")}</option>
         </SelectField>
         <TextField
-          label="Electricity use (kWh)"
+          label={t("Electricity use (kWh)")}
           inputMode="decimal"
           value={kWh}
           error={errorFor("kWh")}
@@ -89,7 +97,7 @@ export function CarbonCalculator({ presets }: { presets: readonly CalculatorPres
           }}
         />
         <TextField
-          label="Saving (%)"
+          label={t("Saving (%)")}
           inputMode="decimal"
           value={saving}
           error={errorFor("savingPercent")}
@@ -99,13 +107,13 @@ export function CarbonCalculator({ presets }: { presets: readonly CalculatorPres
       <div aria-live="polite">
         {result ? (
           <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            <Result label="Emissions before saving" value={kg(result.baselineKgCO2e)} detail={tonnes(result.baselineKgCO2e)} />
-            <Result label="Emissions avoided" value={kg(result.savedKgCO2e)} detail={tonnes(result.savedKgCO2e)} />
-            <Result label="Electricity avoided" value={formatKwh(result.savedKWh)} />
-            <Result label="Cost avoided" value={formatRM(result.savedRM)} />
+            <Result label={t("Emissions before saving")} value={kg(result.baselineKgCO2e)} detail={tonnes(result.baselineKgCO2e)} />
+            <Result label={t("Emissions avoided")} value={kg(result.savedKgCO2e)} detail={tonnes(result.savedKgCO2e)} />
+            <Result label={t("Electricity avoided")} value={formatKwh(result.savedKWh)} />
+            <Result label={t("Cost avoided")} value={formatRM(result.savedRM)} />
           </dl>
         ) : (
-          <p className="m-0 text-sm text-muted">Correct the fields above to see the result.</p>
+          <p className="m-0 text-sm text-muted">{t("Correct the fields above to see the result.")}</p>
         )}
       </div>
     </CardSection>

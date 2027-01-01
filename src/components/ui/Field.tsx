@@ -1,8 +1,11 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { useI18n } from "#i18n";
 
 // Form fields (GI-17): a visible label, 44 px controls, a field border that
 // meets 3:1 against the page, and errors tied to the control with
-// aria-describedby so screen readers read them with the field.
+// aria-describedby so screen readers read them with the field. Error messages
+// come from the domain and the server actions in English and are translated
+// here (GI-37).
 
 const CONTROL =
   "min-h-11 w-full rounded-control border border-field bg-surface px-3 py-2.5 text-[15px] font-normal text-ink " +
@@ -20,6 +23,7 @@ interface FieldFrameProps {
 }
 
 function FieldFrame({ label, optional, hint, error, children }: FieldFrameProps) {
+  const { t, tx } = useI18n();
   const id = useId();
   const messages = error === undefined ? [] : typeof error === "string" ? [error] : error;
   const hintId = hint ? `${id}-hint` : undefined;
@@ -29,7 +33,7 @@ function FieldFrame({ label, optional, hint, error, children }: FieldFrameProps)
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
-        {optional ? <span className="font-normal text-muted"> (optional)</span> : null}
+        {optional ? <span className="font-normal text-muted"> {t("(optional)")}</span> : null}
       </label>
       {children({ id, describedBy, invalid: messages.length > 0 })}
       {hint ? (
@@ -39,7 +43,7 @@ function FieldFrame({ label, optional, hint, error, children }: FieldFrameProps)
       ) : null}
       {errorId ? (
         <p id={errorId} className="text-[13px] font-medium text-danger">
-          {messages.join(" ")}
+          {messages.map(tx).join(" ")}
         </p>
       ) : null}
     </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { useI18n } from "#i18n";
 
 // The main nav (GI-17). The current section is marked with aria-current="page"
 // as well as the lighter background, so it does not rely on colour.
@@ -45,8 +46,9 @@ const LINK =
 
 /** The nav with `current` marked; `NavLinks current={null}` is the loading fallback. */
 export function NavLinks({ current }: { current: string | null }) {
+  const { t } = useI18n();
   return (
-    <nav aria-label="Main" className="grid grid-cols-5 gap-1 lg:grid-cols-1">
+    <nav aria-label={t("Main")} className="grid grid-cols-5 gap-1 lg:grid-cols-1">
       {NAV_ITEMS.map((item) => {
         const active = item.href === current;
         return (
@@ -59,7 +61,7 @@ export function NavLinks({ current }: { current: string | null }) {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${active ? "text-header-accent" : ""}`}>
               {ICONS[item.href]}
             </svg>
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}

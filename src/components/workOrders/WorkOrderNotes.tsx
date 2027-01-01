@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useState, useTransition, type FormEvent } from "react";
+import { useI18n } from "#i18n";
 import { Button } from "@/components/ui/Button";
 import { TextAreaField } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
-import { formatShortDateTime } from "@/domain/format";
 import type { ActivityItem } from "@/domain/workOrderActivity";
 import { addNote } from "@/server/actions/workOrders";
 
@@ -23,6 +23,7 @@ export interface WorkOrderNotesProps {
 }
 
 export function WorkOrderNotes({ workOrderId, activity, readOnly }: WorkOrderNotesProps) {
+  const { t, tx, txTyped, formatShortDateTime } = useI18n();
   const showToast = useToast();
   const headingId = useId();
   const [pending, startTransition] = useTransition();
@@ -51,7 +52,7 @@ export function WorkOrderNotes({ workOrderId, activity, readOnly }: WorkOrderNot
       }
       const fieldErrors = "fieldErrors" in result ? result.fieldErrors : undefined;
       if (fieldErrors?.text) setError(fieldErrors.text);
-      else showToast({ tone: "error", title: "The note was not added", message: result.message });
+      else showToast({ tone: "error", title: t("The note was not added"), message: tx(result.message) });
     });
   }
 
@@ -61,18 +62,18 @@ export function WorkOrderNotes({ workOrderId, activity, readOnly }: WorkOrderNot
       className="flex flex-col gap-3.5 rounded-card border border-border bg-surface px-6 py-5"
     >
       <h2 id={headingId} className="m-0 text-lg">
-        Notes &amp; activity
+        {t("Notes & activity")}
       </h2>
       {items.length === 0 ? (
-        <p className="m-0 text-sm text-muted">No notes yet.</p>
+        <p className="m-0 text-sm text-muted">{t("No notes yet.")}</p>
       ) : (
         <ul aria-live="polite" className="m-0 flex list-none flex-col gap-3 p-0 text-sm">
           {items.map((item) => (
             <li key={`${item.kind}-${item.id}`} className="flex flex-col gap-0.5">
               <span className="font-semibold">
-                {item.author} <span className="font-normal text-muted">· {formatShortDateTime(item.at)}</span>
+                {tx(item.author)} <span className="font-normal text-muted">· {formatShortDateTime(item.at)}</span>
               </span>
-              <span className={item.kind === "status" ? "text-ink-soft" : undefined}>{item.text}</span>
+              <span className={item.kind === "status" ? "text-ink-soft" : undefined}>{item.kind === "status" ? tx(item.text) : txTyped(item.text)}</span>
             </li>
           ))}
         </ul>
@@ -80,10 +81,10 @@ export function WorkOrderNotes({ workOrderId, activity, readOnly }: WorkOrderNot
       {readOnly ? null : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-3">
           <TextAreaField
-            label="Add a note"
+            label={t("Add a note")}
             name="text"
             rows={3}
-            placeholder="What did you find or do?"
+            placeholder={t("What did you find or do?")}
             value={text}
             onChange={(e) => setText(e.target.value)}
             error={error}
@@ -91,7 +92,7 @@ export function WorkOrderNotes({ workOrderId, activity, readOnly }: WorkOrderNot
           />
           <div>
             <Button type="submit" variant="secondary" disabled={pending} aria-busy={pending || undefined}>
-              {pending ? "Adding…" : "Add note"}
+              {pending ? t("Adding…") : t("Add note")}
             </Button>
           </div>
         </form>

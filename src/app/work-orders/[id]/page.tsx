@@ -6,6 +6,7 @@ import { ResolveWorkOrderDialog } from "@/components/workOrders/ResolveWorkOrder
 import { WorkOrderDetail } from "@/components/workOrders/WorkOrderDetail";
 import { localDate } from "@/domain/time";
 import { can, getRole } from "@/server/auth";
+import { getI18n } from "@/server/locale";
 import { getWorkOrderDetail } from "@/server/workOrders";
 import Loading from "../../loading";
 
@@ -21,7 +22,7 @@ import Loading from "../../loading";
 
 async function WorkOrderView({ params, searchParams }: PageProps<"/work-orders/[id]">) {
   await connection();
-  const [{ id }, query, role] = await Promise.all([params, searchParams, getRole()]);
+  const [{ id }, query, role, { tx, txTitle }] = await Promise.all([params, searchParams, getRole(), getI18n()]);
   const detail = await getWorkOrderDetail(decodeURIComponentSafe(id));
   if (!detail) notFound();
   const { order, complex, meter, savings } = detail;
@@ -34,8 +35,8 @@ async function WorkOrderView({ params, searchParams }: PageProps<"/work-orders/[
         <ResolveWorkOrderDialog
           workOrderId={order.id}
           label={order.label}
-          subtitle={`${order.title} · ${complex.shortName}`}
-          meterName={meter.name}
+          subtitle={`${txTitle(order.title)} · ${complex.shortName}`}
+          meterName={tx(meter.name)}
           unit={meter.unit}
           today={localDate(detail.now)}
           savings={savings}

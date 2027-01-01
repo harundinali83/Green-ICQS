@@ -1,4 +1,5 @@
-import { formatNumber, formatShortDateTime, unitLabel } from "@/domain/format";
+import { useI18n } from "#i18n";
+import { formatNumber, unitLabel } from "@/domain/format";
 import { toMs } from "@/domain/time";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { bandLabelAt, bandRanges, lineChartSummary, timeTicks, toPlotPoints, valueTicks } from "./chartModel";
@@ -37,22 +38,27 @@ export function ActualVsBaselineChart({
   bands = [],
   showExcess = false,
   onset,
-  actualLabel = "Actual",
-  expectedLabel = "Baseline",
-  bandLabel = "Anomaly periods",
+  actualLabel: givenActualLabel,
+  expectedLabel: givenExpectedLabel,
+  bandLabel: givenBandLabel,
   ticks = { kind: "days" },
   height = DEFAULT_HEIGHT,
   summary,
 }: ActualVsBaselineChartProps) {
+  const i18n = useI18n();
+  const { t, formatShortDateTime } = i18n;
+  const actualLabel = givenActualLabel ?? t("Actual");
+  const expectedLabel = givenExpectedLabel ?? t("Baseline");
+  const bandLabel = givenBandLabel ?? t("Anomaly periods");
   const unitText = unitLabel(unit);
   const shownBands = bandRanges(bands, points);
   const ariaLabel =
-    summary ?? lineChartSummary({ title, points, bands, onset, actualLabel, expectedLabel, bandLabel });
+    summary ?? lineChartSummary({ title, points, bands, onset, actualLabel, expectedLabel, bandLabel }, i18n);
 
   const columns: Column<SeriesPoint>[] = [
     {
       key: "time",
-      header: "Time",
+      header: t("Time"),
       cell: (p) => <span className="whitespace-nowrap">{formatShortDateTime(p.timestamp)}</span>,
       rowHeader: true,
     },
@@ -77,7 +83,7 @@ export function ActualVsBaselineChart({
         {showExcess ? (
           <li className="flex items-center gap-2">
             <LegendSwatch kind="fill" />
-            Excess
+            {t("Excess")}
           </li>
         ) : null}
         {shownBands.length > 0 ? (
@@ -97,7 +103,7 @@ export function ActualVsBaselineChart({
       <div role="img" aria-label={ariaLabel} className="min-w-0" style={{ height }}>
         {points.length === 0 ? (
           <div className="flex h-full items-center justify-center rounded-control bg-page text-sm text-muted">
-            No data for this period.
+            {t("No data for this period.")}
           </div>
         ) : (
           <LinePlot
@@ -118,13 +124,17 @@ export function ActualVsBaselineChart({
 
       <ShowData>
         <DataTable
-          caption={`${title}: ${actualLabel.toLowerCase()} and ${expectedLabel.toLowerCase()} by hour`}
+          caption={t("{title}: {actual} and {expected} by hour", {
+            title,
+            actual: actualLabel.toLowerCase(),
+            expected: expectedLabel.toLowerCase(),
+          })}
           columns={columns}
           rows={points}
           rowKey={(p) => p.timestamp}
           minWidth={0}
           maxHeight={TABLE_MAX_HEIGHT}
-          empty="No data for this period."
+          empty={t("No data for this period.")}
         />
       </ShowData>
     </div>

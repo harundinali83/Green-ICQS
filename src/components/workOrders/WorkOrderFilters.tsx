@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useI18n } from "#i18n";
 import { SEVERITY_LABELS } from "@/components/ui/labels";
 import type { Severity } from "@/domain/enums";
 import { SeveritySchema } from "@/domain/enums";
@@ -25,6 +26,7 @@ const LABEL = "flex flex-col gap-1 text-[13px] text-muted";
 const CONTROL = "min-h-11 rounded-control border border-field bg-surface px-3 py-2.5 text-sm text-ink";
 
 export function WorkOrderFilters({ view, complexes }: { view: WorkOrdersView; complexes: readonly ComplexOption[] }) {
+  const { t } = useI18n();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [search, setSearch] = useState(view.q ?? "");
@@ -68,7 +70,7 @@ export function WorkOrderFilters({ view, complexes }: { view: WorkOrdersView; co
   return (
     <form
       role="search"
-      aria-label="Filter work orders"
+      aria-label={t("Filter work orders")}
       aria-busy={pending || undefined}
       className="flex flex-wrap gap-3"
       onSubmit={(e) => {
@@ -78,9 +80,9 @@ export function WorkOrderFilters({ view, complexes }: { view: WorkOrdersView; co
     >
       {complexes.length > 1 ? (
         <label className={LABEL}>
-          Complex
+          {t("Complex")}
           <select value={view.complex ?? ""} onChange={(e) => onComplex(e.target.value)} className={`${CONTROL} min-w-[150px]`}>
-            <option value="">All complexes</option>
+            <option value="">{t("All complexes")}</option>
             {complexes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.shortName}
@@ -90,23 +92,23 @@ export function WorkOrderFilters({ view, complexes }: { view: WorkOrdersView; co
         </label>
       ) : null}
       <label className={LABEL}>
-        Severity
+        {t("Severity")}
         <select value={view.severity ?? ""} onChange={(e) => onSeverity(e.target.value)} className={`${CONTROL} min-w-[140px]`}>
-          <option value="">Any severity</option>
+          <option value="">{t("Any severity")}</option>
           {SEVERITIES.map((s) => (
             <option key={s} value={s}>
-              {SEVERITY_LABELS[s]}
+              {t(SEVERITY_LABELS[s])}
             </option>
           ))}
         </select>
       </label>
       <label className={LABEL}>
-        Search
+        {t("Search")}
         <input
           type="search"
           value={search}
           maxLength={WORK_ORDER_SEARCH_MAX_LENGTH}
-          placeholder="ID, title or equipment"
+          placeholder={t("ID, title or equipment")}
           onChange={(e) => onSearch(e.target.value)}
           className={`${CONTROL} w-[220px]`}
         />

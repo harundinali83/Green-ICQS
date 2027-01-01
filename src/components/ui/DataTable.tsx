@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useI18n } from "#i18n";
 
 // The data table from the mockups (GI-17): uppercase muted headers, light row
 // dividers, right-aligned tabular numbers, and a horizontal scroll on small
@@ -21,7 +22,7 @@ export function DataTable<Row>({
   rows,
   rowKey,
   minWidth = 620,
-  empty = "Nothing to show.",
+  empty,
   maxHeight,
 }: {
   /** Read by screen readers; visually hidden. */
@@ -35,6 +36,7 @@ export function DataTable<Row>({
   /** Above this height the table scrolls down under a sticky header (px). */
   maxHeight?: number;
 }) {
+  const { t } = useI18n();
   const sticky = maxHeight !== undefined;
   // `relative` keeps the absolutely placed sr-only text in the cells inside the
   // scroller; without it, that text widens the whole page on a phone (GI-35).
@@ -67,7 +69,7 @@ export function DataTable<Row>({
           {rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="px-3 py-6 text-center text-muted">
-                {empty}
+                {empty ?? t("Nothing to show.")}
               </td>
             </tr>
           ) : (

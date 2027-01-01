@@ -12,7 +12,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatNumber, formatShortDateTime } from "@/domain/format";
+import { useI18n } from "#i18n";
+import { formatNumber } from "@/domain/format";
 import { formatTick, type PlotPoint } from "./chartModel";
 import type { TimeTicks } from "./types";
 
@@ -59,6 +60,7 @@ export function LinePlot({
   expectedLabel,
   height,
 }: LinePlotProps) {
+  const i18n = useI18n();
   return (
     <ResponsiveContainer width="100%" height={height}>
       <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }} accessibilityLayer={false}>
@@ -72,7 +74,7 @@ export function LinePlot({
           scale="time"
           domain={["dataMin", "dataMax"]}
           ticks={ticks}
-          tickFormatter={(t: number) => formatTick(t, tickKind)}
+          tickFormatter={(t: number) => formatTick(t, tickKind, i18n)}
           stroke={COLOR.axis}
           tick={{ fill: COLOR.text, fontSize: 12 }}
           tickLine={false}
@@ -131,7 +133,7 @@ export function LinePlot({
           />
         ) : null}
         <Tooltip
-          labelFormatter={(t) => formatShortDateTime(new Date(Number(t)))}
+          labelFormatter={(t) => i18n.formatShortDateTime(new Date(Number(t)))}
           formatter={(value) => `${formatNumber(Number(value))} ${unit}`}
           contentStyle={{ borderRadius: 8, borderColor: "var(--color-border)", fontSize: 13 }}
         />

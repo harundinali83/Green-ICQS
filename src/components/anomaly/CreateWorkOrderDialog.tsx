@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type FormEvent } from "react";
+import { useI18n } from "#i18n";
 import { SeverityBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CheckboxField, SelectField, TextAreaField, TextField } from "@/components/ui/Field";
@@ -21,6 +22,10 @@ import { createWorkOrder } from "@/server/actions/workOrders";
 // field. Unticked steps are left out of the order. On success the viewer goes
 // to the work orders list with a toast. Esc, Cancel and × go back to the
 // anomaly; the <dialog> keeps focus inside while it is open.
+//
+// The prefilled title and steps are shown in the viewer's language but saved in
+// English, so everyone else can still read the order in theirs (GI-37). A title
+// the viewer edits is saved as typed.
 
 /** Where the create button lands after a work order is made (GI-23). */
 export const WORK_ORDERS_HREF = "/work-orders";
@@ -54,13 +59,17 @@ export function CreateWorkOrderDialog({
   teams,
   closeHref,
 }: CreateWorkOrderDialogProps) {
+  const { t, tx, txTitle, rich } = useI18n();
   const router = useRouter();
   const showToast = useToast();
   const formId = useId();
   const stepsErrorId = useId();
   const [pending, startTransition] = useTransition();
 
-  const [title, setTitle] = useState(defaultTitle);
+  // Null until the viewer edits the title.
+  const [editedTitle, setEditedTitle] = useState<string | null>(null);
+  const shownDefaultTitle = txTitle(defaultTitle);
+  const title = editedTitle ?? shownDefaultTitle;
   const [teamId, setTeamId] = useState("");
   const [dueDate, setDueDate] = useState(defaultDueDate);
   const [included, setIncluded] = useState<boolean[]>(() => playbook.map(() => true));
@@ -79,21 +88,21 @@ export function CreateWorkOrderDialog({
     startTransition(async () => {
       const result = await createWorkOrder({
         anomalyId: anomaly.id,
-        title,
+        // A title put back to the prefilled wording counts as not edited.
+        title: title.trim() === shownDefaultTitle ? defaultTitle : title,
         assigneeTeamId: teamId,
         dueDate,
         steps,
         notes,
       });
       if (result.ok) {
-        const team = teams.find((t) => t.id === teamId);
-        showToast(
-          workOrderCreatedToast({
-            workOrderLabel: result.data.label,
-            anomalyLabel: anomaly.label,
-            teamName: team?.name ?? "the team",
-          }),
-        );
+        const team = teams.find((option) => option.id === teamId);
+        const toast = workOrderCreatedToast({
+          workOrderLabel: result.data.label,
+          anomalyLabel: anomaly.label,
+          teamName: team?.name ?? "the team",
+        });
+        showToast({ title: tx(toast.title), message: tx(toast.message) });
         router.push(WORK_ORDERS_HREF);
         return;
       }
@@ -103,7 +112,7 @@ export function CreateWorkOrderDialog({
       const other = Object.entries(fieldErrors)
         .filter(([field]) => !(FIELDS as readonly string[]).includes(field))
         .flatMap(([, messages]) => messages);
-      setFormError(hasFieldError && other.length === 0 ? null : [result.message, ...other].join(" "));
+      setFormError(hasFieldError && other.length === 0 ? null : [result.message, ...other].map(tx).join(" "));
     });
   }
 
@@ -111,16 +120,18 @@ export function CreateWorkOrderDialog({
     <Modal
       open
       onClose={close}
-      title="Create work order"
+      title={t("Create work order")}
       description={
         <span className="inline-flex flex-wrap items-center gap-2">
           <span>
             {/* Underlined: a link in text must not rely on colour alone (GI-27). */}
-            From anomaly{" "}
-            <Link href={closeHref} className="underline">
-              {anomaly.label}
-            </Link>{" "}
-            ·
+            {rich("From anomaly {link} ·", {
+              link: (
+                <Link href={closeHref} className="underline">
+                  {anomaly.label}
+                </Link>
+              ),
+            })}
           </span>
           <SeverityBadge severity={anomaly.severity} />
         </span>
@@ -128,14 +139,16 @@ export function CreateWorkOrderDialog({
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <span className="text-[13px] text-muted">
-            The work order starts as <strong className="text-open">Open</strong>.
+            {rich("The work order starts as {status}.", {
+              status: <strong className="text-open">{t("Open")}</strong>,
+            })}
           </span>
           <div className="flex gap-2.5">
             <Button variant="secondary" onClick={close} disabled={pending}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" form={formId} disabled={pending} aria-busy={pending || undefined}>
-              {pending ? "Creating…" : "Create work order"}
+              {pending ? t("Creating…") : t("Create work order")}
             </Button>
           </div>
         </div>
@@ -149,10 +162,10 @@ export function CreateWorkOrderDialog({
         ) : null}
 
         <TextField
-          label="Title"
+          label={t("Title")}
           name="title"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => setEditedTitle(e.target.value)}
           error={errors.title}
           maxLength={200}
           required
@@ -160,25 +173,25 @@ export function CreateWorkOrderDialog({
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField label="Complex" name="complex" value={complexLabel} readOnly />
-          <TextField label="Severity" name="severity" value={SEVERITY_LABELS[anomaly.severity]} readOnly />
+          <TextField label={t("Complex")} name="complex" value={complexLabel} readOnly />
+          <TextField label={t("Severity")} name="severity" value={t(SEVERITY_LABELS[anomaly.severity])} readOnly />
           <SelectField
-            label="Assign to"
+            label={t("Assign to")}
             name="assigneeTeamId"
             value={teamId}
             onChange={(e) => setTeamId(e.target.value)}
             error={errors.assigneeTeamId}
             required
           >
-            <option value="">Choose a team…</option>
+            <option value="">{t("Choose a team…")}</option>
             {teams.map((team) => (
               <option key={team.id} value={team.id}>
-                {team.name}
+                {tx(team.name)}
               </option>
             ))}
           </SelectField>
           <TextField
-            label="Due date"
+            label={t("Due date")}
             name="dueDate"
             type="date"
             value={dueDate}
@@ -196,11 +209,11 @@ export function CreateWorkOrderDialog({
             errors.steps ? "border-danger" : "border-border"
           }`}
         >
-          <legend className="px-1.5 text-sm font-semibold">Recommended steps (from the rule playbook)</legend>
+          <legend className="px-1.5 text-sm font-semibold">{t("Recommended steps (from the rule playbook)")}</legend>
           {playbook.map((step, i) => (
             <CheckboxField
               key={step}
-              label={step}
+              label={tx(step)}
               name="steps"
               value={step}
               checked={included[i]}
@@ -212,17 +225,17 @@ export function CreateWorkOrderDialog({
           ))}
           {errors.steps ? (
             <p id={stepsErrorId} className="m-0 text-[13px] font-medium text-danger">
-              {errors.steps.join(" ")}
+              {errors.steps.map(tx).join(" ")}
             </p>
           ) : null}
         </fieldset>
 
         <TextAreaField
-          label="Notes for the team"
+          label={t("Notes for the team")}
           optional
           name="notes"
           rows={2}
-          placeholder="Access arrangements, safety notes…"
+          placeholder={t("Access arrangements, safety notes…")}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           error={errors.notes}

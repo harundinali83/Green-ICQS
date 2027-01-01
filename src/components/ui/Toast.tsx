@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useI18n } from "#i18n";
 
 // Toasts (GI-17). The provider sits in the root layout, which stays mounted
 // across client navigations, so a toast shown just before router.push() is
@@ -78,6 +79,7 @@ const TONE_CLASSES: Record<ToastTone, string> = {
 };
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {
+  const { t } = useI18n();
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
@@ -108,7 +110,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
       </p>
       <button
         type="button"
-        aria-label="Dismiss notification"
+        aria-label={t("Dismiss notification")}
         onClick={() => onDismiss(toast.id)}
         className="-my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-black/5"
       >

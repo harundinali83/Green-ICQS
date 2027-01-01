@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useI18n } from "#i18n";
 import { ActualVsBaselineChart } from "@/components/charts";
 import { anomalyHref, sinceText } from "@/components/overview/PortfolioOverview";
 import { SeverityBadge, StatusBadge } from "@/components/ui/Badge";
@@ -11,17 +12,9 @@ import { PageHeading } from "@/components/ui/PageHeading";
 import type { Severity, UtilityType } from "@/domain/enums";
 import { DEMO_FACTORS } from "@/domain/factors";
 import { formatFactorValue } from "@/domain/savings";
-import {
-  formatDayMonth,
-  formatNumber,
-  formatQuantity,
-  formatRM,
-  formatShare,
-  formatShortDateTime,
-  MISSING,
-  unitLabel,
-} from "@/domain/format";
+import { formatNumber, formatQuantity, formatRM, formatShare, MISSING, unitLabel } from "@/domain/format";
 import { SEVERITY_ORDER, type VsExpected } from "@/domain/monitoring";
+import { EN, type I18n } from "@/i18n/translator";
 import type { AnomalySummary, ComplexDetail as Detail, MeterOption } from "@/server/monitoring";
 import { ComplexSwitcher } from "./ComplexSwitcher";
 import { meterHref, utilityHref, workOrderHref } from "./complexQuery";
@@ -37,9 +30,10 @@ export const UTILITY_LABELS = {
 } as const satisfies Record<UtilityType, string>;
 
 /** "at RM 0.454/kWh", "at RM 5.30/m³"; a demo value adds " (demo factor)". */
-export function tariffText(utility: UtilityType): string {
+export function tariffText(utility: UtilityType, { t }: I18n = EN): string {
   const tariff = utility === "water" ? DEMO_FACTORS.waterTariff : DEMO_FACTORS.electricityTariff;
-  return `at RM ${formatFactorValue(tariff.value)}/${tariff.unit.replace(/^RM\//, "")}${tariff.demo ? " (demo factor)" : ""}`;
+  const factor = `RM ${formatFactorValue(tariff.value)}/${tariff.unit.replace(/^RM\//, "")}`;
+  return tariff.demo ? t("at {factor} (demo factor)", { factor }) : t("at {factor}", { factor });
 }
 
 /** "+38%", "−12%"; a surge with no percentage prints its ratio, "3.8×". */
@@ -57,10 +51,11 @@ export function worstOpenSeverity(anomalies: readonly AnomalySummary[], meterId:
 }
 
 /** "Since 27 Nov, 14:00 · ongoing", "Since 24 Nov · ended 26 Nov, 08:00". */
-function periodText(a: AnomalySummary): string {
-  const since = sinceText(a.start);
-  const start = `S${since.slice(1)}`;
-  return a.end === null ? `${start} · ongoing` : `${start} · ended ${formatShortDateTime(a.end)}`;
+function periodText(a: AnomalySummary, i18n: I18n): string {
+  const since = sinceText(a.start, i18n);
+  const start = since.charAt(0).toUpperCase() + since.slice(1);
+  const end = a.end === null ? i18n.t("ongoing") : i18n.t("ended {time}", { time: i18n.formatShortDateTime(a.end) });
+  return `${start} · ${end}`;
 }
 
 // ------------------------------------------------------------------ controls
@@ -68,8 +63,9 @@ function periodText(a: AnomalySummary): string {
 const SEGMENT = "inline-flex min-h-10 items-center rounded-control px-[18px] py-2.5 text-sm no-underline";
 
 function UtilityToggle({ complexId, utility }: { complexId: string; utility: UtilityType }) {
+  const { t } = useI18n();
   return (
-    <div role="group" aria-label="Utility" className="inline-flex rounded-[10px] bg-divider p-1">
+    <div role="group" aria-label={t("Utility")} className="inline-flex rounded-[10px] bg-divider p-1">
       {(Object.keys(UTILITY_LABELS) as UtilityType[]).map((u) => {
         const selected = u === utility;
         return (
@@ -83,7 +79,7 @@ function UtilityToggle({ complexId, utility }: { complexId: string; utility: Uti
                 : `${SEGMENT} font-medium text-ink-soft hover:text-ink`
             }
           >
-            {UTILITY_LABELS[u]}
+            {t(UTILITY_LABELS[u])}
           </Link>
         );
       })}
@@ -113,9 +109,10 @@ function MeterChips({
   selected: string | undefined;
   anomalies: readonly AnomalySummary[];
 }) {
+  const { t, tx } = useI18n();
   if (meters.length === 0) return null;
   return (
-    <div role="group" aria-label="Meter" className="flex flex-wrap gap-2">
+    <div role="group" aria-label={t("Meter")} className="flex flex-wrap gap-2">
       {meters.map((m) => {
         const current = m.id === selected;
         const worst = worstOpenSeverity(anomalies, m.id);
@@ -130,10 +127,10 @@ function MeterChips({
                 : `${CHIP} border-chart-axis bg-surface text-ink-soft hover:text-ink`
             }
           >
-            {m.name}
+            {tx(m.name)}
             {m.alertCount > 0 && worst ? (
               <span className={`rounded-full px-1.5 py-px text-[11px] font-bold ${ALERT_PILL[worst]}`}>
-                {formatNumber(m.alertCount)} {m.alertCount === 1 ? "alert" : "alerts"}
+                {m.alertCount === 1 ? t("1 alert") : t("{n} alerts", { n: formatNumber(m.alertCount) })}
               </span>
             ) : null}
           </Link>
@@ -156,42 +153,47 @@ function Tile({ label, value, detail }: { label: string; value: ReactNode; detai
 }
 
 function VsExpectedDetail({ totals, unit }: { totals: VsExpected; unit: MeterOption["unit"] }) {
-  return (
-    <>
-      <Delta percent={totals.deviationPercent} /> vs {formatQuantity(totals.expected, unit)} expected
-    </>
-  );
+  const { rich } = useI18n();
+  return rich("{delta} vs {amount} expected", {
+    delta: <Delta percent={totals.deviationPercent} />,
+    amount: formatQuantity(totals.expected, unit),
+  });
 }
 
 // --------------------------------------------------------------------- table
 
-const ANOMALY_COLUMNS: Column<AnomalySummary>[] = [
-  { key: "severity", header: "Severity", cell: (a) => <SeverityBadge severity={a.severity} /> },
+const anomalyColumns = (i18n: I18n): Column<AnomalySummary>[] => [
+  { key: "severity", header: i18n.t("Severity"), cell: (a) => <SeverityBadge severity={a.severity} /> },
   {
     key: "anomaly",
-    header: "Anomaly",
+    header: i18n.t("Anomaly"),
     rowHeader: true,
     cell: (a) => (
       <>
         <Link href={anomalyHref(a.id)} className="font-semibold">
-          {a.label} · {a.title}
+          {a.label} · {i18n.tx(a.title)}
         </Link>
-        <div className="text-[13px] text-muted">{periodText(a)}</div>
+        <div className="text-[13px] text-muted">{periodText(a, i18n)}</div>
       </>
     ),
   },
-  { key: "meter", header: "Meter", cell: (a) => a.meterName },
-  { key: "rule", header: "Rule", cell: (a) => <span className="font-mono text-[13px]">{a.ruleId}</span> },
-  { key: "deviation", header: "Deviation", numeric: true, cell: deviationText },
+  { key: "meter", header: i18n.t("Meter"), cell: (a) => i18n.tx(a.meterName) },
+  { key: "rule", header: i18n.t("Rule"), cell: (a) => <span className="font-mono text-[13px]">{a.ruleId}</span> },
+  { key: "deviation", header: i18n.t("Deviation"), numeric: true, cell: deviationText },
   {
     key: "cost",
-    header: "Est. cost",
+    header: i18n.t("Est. cost"),
     numeric: true,
-    cell: (a) => <span className="whitespace-nowrap">{formatRM(a.rmPerDay)}/day</span>,
+    cell: (a) => (
+      <span className="whitespace-nowrap">
+        {formatRM(a.rmPerDay)}
+        {i18n.t("/day")}
+      </span>
+    ),
   },
   {
     key: "workOrder",
-    header: "Work order",
+    header: i18n.t("Work order"),
     cell: (a) =>
       a.workOrder ? (
         <span className="inline-flex flex-wrap items-center gap-2">
@@ -201,7 +203,7 @@ const ANOMALY_COLUMNS: Column<AnomalySummary>[] = [
           <StatusBadge status={a.workOrder.status} />
         </span>
       ) : (
-        <span className="text-muted">None yet</span>
+        <span className="text-muted">{i18n.t("None yet")}</span>
       ),
   },
 ];
@@ -209,24 +211,28 @@ const ANOMALY_COLUMNS: Column<AnomalySummary>[] = [
 // -------------------------------------------------------------------- screen
 
 export function ComplexDetail({ detail }: { detail: Detail }) {
+  const i18n = useI18n();
+  const { t, tx, formatDayMonth, formatRM } = i18n;
   const { complex, utility, meter, chart, today, lastDays, counts } = detail;
-  const utilityLabel = UTILITY_LABELS[utility].toLowerCase();
+  const utilityLabel = t(UTILITY_LABELS[utility]).toLowerCase();
 
   return (
     <>
-      <Breadcrumb items={[{ label: "Overview", href: "/" }, { label: complex.shortName }]} />
+      <Breadcrumb items={[{ label: t("Overview"), href: "/" }, { label: complex.shortName }]} />
 
       <PageHeading
         title={complex.name}
-        description={`${complex.state} · ${formatRM(complex.annualUtilitySpendRM, { compact: true })} annual utility spend · ${formatShare(
-          complex.shareOfPortfolio,
-        )} of the ICQS total`}
+        description={t("{state} · {rm} annual utility spend · {share} of the ICQS total", {
+          state: complex.state,
+          rm: formatRM(complex.annualUtilitySpendRM, { compact: true }),
+          share: formatShare(complex.shareOfPortfolio),
+        })}
         sources={["reported", "synthetic"]}
         actions={<ComplexSwitcher complexes={detail.complexes} current={complex.id} utility={utility} />}
       />
 
       <section
-        aria-label={`${complex.shortName} ${utilityLabel} consumption`}
+        aria-label={t("{site} {utility} consumption", { site: complex.shortName, utility: utilityLabel })}
         className="flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface shadow-card p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -243,57 +249,61 @@ export function ComplexDetail({ detail }: { detail: Detail }) {
         {meter ? (
           <>
             <h2 className="m-0 text-lg">
-              {meter.name} · {meter.location} — actual vs baseline
+              {tx(meter.name)} · {tx(meter.location)} — {t("actual vs baseline")}
             </h2>
             <ActualVsBaselineChart
-              title={`${meter.name} hourly consumption`}
+              title={t("{meter} hourly consumption", { meter: tx(meter.name) })}
               unit={meter.unit}
               points={chart.points}
               bands={chart.anomalyBands}
-              bandLabel="Anomaly period"
+              bandLabel={t("Anomaly period")}
             />
             <p className="m-0 -mt-2 text-[13px] text-muted">
-              {unitLabel(meter.unit)} per hour · baseline is the hour-of-week median
+              {t("{unit} per hour · baseline is the hour-of-week median", { unit: unitLabel(meter.unit) })}
             </p>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
               <Tile
-                label={`Today (${formatDayMonth(detail.now)})`}
+                label={t("Today ({date})", { date: formatDayMonth(detail.now) })}
                 value={formatQuantity(today.actual, meter.unit)}
                 detail={<VsExpectedDetail totals={today} unit={meter.unit} />}
               />
               <Tile
-                label={`Last ${formatNumber(lastDays.days)} days`}
+                label={t("Last {n} days", { n: formatNumber(lastDays.days) })}
                 value={formatQuantity(lastDays.actual, meter.unit)}
                 detail={<VsExpectedDetail totals={lastDays} unit={meter.unit} />}
               />
               <Tile
-                label="Excess cost while ongoing"
-                value={detail.excessRMPerDay > 0 ? `≈ ${formatRM(detail.excessRMPerDay)} / day` : formatRM(0)}
-                detail={detail.excessRMPerDay > 0 ? tariffText(utility) : "No ongoing anomaly on this meter"}
+                label={t("Excess cost while ongoing")}
+                value={detail.excessRMPerDay > 0 ? t("≈ {rm} / day", { rm: formatRM(detail.excessRMPerDay) }) : formatRM(0)}
+                detail={detail.excessRMPerDay > 0 ? tariffText(utility, i18n) : t("No ongoing anomaly on this meter")}
               />
             </div>
           </>
         ) : (
           <p className="m-0 rounded-control bg-page px-4 py-6 text-muted">
-            {complex.shortName} has no {utilityLabel} meter in the demo data.
+            {t("{site} has no {utility} meter in the demo data.", { site: complex.shortName, utility: utilityLabel })}
           </p>
         )}
       </section>
 
       <CardSection
-        title={`Anomalies at ${complex.shortName}`}
-        aside={`${formatNumber(counts.open)} open · ${formatNumber(counts.resolvedRecently)} resolved in the last ${formatNumber(
-          counts.resolvedRecentlyDays,
-        )} days`}
+        title={t("Anomalies at {site}", { site: complex.shortName })}
+        aside={t("{open} open · {resolved} resolved in the last {days} days", {
+          open: formatNumber(counts.open),
+          resolved: formatNumber(counts.resolvedRecently),
+          days: formatNumber(counts.resolvedRecentlyDays),
+        })}
         className="gap-4"
       >
         <DataTable
-          caption={`Anomalies at ${complex.shortName}, open first, with rule, deviation, estimated cost and work order`}
-          columns={ANOMALY_COLUMNS}
+          caption={t("Anomalies at {site}, open first, with rule, deviation, estimated cost and work order", {
+            site: complex.shortName,
+          })}
+          columns={anomalyColumns(i18n)}
           rows={detail.anomalies}
           rowKey={(a) => a.id}
           minWidth={860}
-          empty="No anomalies at this complex."
+          empty={t("No anomalies at this complex.")}
         />
       </CardSection>
     </>

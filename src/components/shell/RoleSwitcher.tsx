@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
+import { useI18n } from "#i18n";
 import { RoleSchema, type Role } from "@/domain/enums";
 import { setRole } from "@/server/actions/role";
 import { ROLE_OPTION_LABELS } from "../ui/labels";
@@ -13,6 +14,7 @@ import { useToast } from "../ui/Toast";
 // role and nothing reloads. Demonstration only, not security.
 
 export function RoleSwitcher({ role }: { role: Role }) {
+  const { t, tx } = useI18n();
   const router = useRouter();
   const showToast = useToast();
   const [pending, startTransition] = useTransition();
@@ -30,7 +32,7 @@ export function RoleSwitcher({ role }: { role: Role }) {
         // router cache with the old role's view.
         router.refresh();
       } else {
-        showToast({ tone: "error", title: "Could not switch role.", message: result.message });
+        showToast({ tone: "error", title: t("Could not switch role."), message: tx(result.message) });
       }
     });
   }
@@ -39,7 +41,7 @@ export function RoleSwitcher({ role }: { role: Role }) {
   // Reset demo (GI-35).
   return (
     <label className="flex min-w-0 flex-col gap-1 text-[13px] whitespace-nowrap text-header-muted sm:flex-row sm:items-center sm:gap-2 lg:flex-col lg:items-stretch lg:gap-1.5">
-      Viewing as
+      {t("Viewing as")}
       <select
         value={shown}
         onChange={(e) => onChange(e.target.value)}
@@ -48,7 +50,7 @@ export function RoleSwitcher({ role }: { role: Role }) {
       >
         {RoleSchema.options.map((r) => (
           <option key={r} value={r}>
-            {ROLE_OPTION_LABELS[r]}
+            {t(ROLE_OPTION_LABELS[r])}
           </option>
         ))}
       </select>

@@ -103,6 +103,7 @@ npm start
 | `src/server` | Application services and the role helper |
 | `src/data` | Repositories (data-access layer) |
 | `src/db` | Database client and schema |
+| `src/i18n` | English and Bahasa Malaysia: the translator, and the Malay wording in `ms/` (GI-37) |
 | `src/domain` | Pure TypeScript: types, schemas, baseline, rules, savings, work orders |
 | `data/` | Synthetic seed data, plus monthly electricity in `monthly-electricity.json` and average sunshine in `solar-irradiance.json` |
 | `scripts/` | Seed generator and other scripts |

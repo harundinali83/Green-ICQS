@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useI18n } from "#i18n";
 
 // "Overview / BSI Johor / A-101" (GI-17). The last crumb is the current page:
 // plain text with aria-current; the separators are hidden from screen readers.
@@ -10,8 +11,9 @@ export interface Crumb {
 }
 
 export function Breadcrumb({ items }: { items: readonly Crumb[] }) {
+  const { t } = useI18n();
   return (
-    <nav aria-label="Breadcrumb" className="text-sm">
+    <nav aria-label={t("Breadcrumb")} className="text-sm">
       <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-muted">
         {items.map((item, i) => {
           const last = i === items.length - 1;

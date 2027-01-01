@@ -19,6 +19,12 @@ import { seededRepositories } from "../server/seed-repos";
 const router = { push: vi.fn(), replace: vi.fn() };
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
+const jar = new Map<string, string>();
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (name: string) => (jar.has(name) ? { name, value: jar.get(name) } : undefined),
+  }),
+}));
 
 let repos: Repositories;
 vi.mock("@/data", async (importOriginal) => ({
@@ -308,6 +314,22 @@ describe("/work-orders page", () => {
     await renderPage({ complex });
     expect(screen.getByRole("status").textContent).toBe("6 work orders");
     expect(within(screen.getByRole("navigation", { name: "Status" })).getByRole("link", { name: "All 6" })).toBeTruthy();
+  });
+
+  it("finds orders by their Malay title only when the page is in Malay (GI-37)", async () => {
+    jar.set("icqs-locale", "ms");
+    await renderPage({ q: "tangki air pam" });
+    expect(screen.getByRole("status").textContent).toMatch(/^1 /);
+    cleanup();
+    jar.delete("icqs-locale");
+    await renderPage({ q: "tangki air pam" });
+    expect(screen.getByRole("status").textContent).toMatch(/^0 /);
+  });
+
+  it("finds orders by their meter's Malay name (GI-37)", async () => {
+    jar.set("icqs-locale", "ms");
+    await renderPage({ q: "lampu LP-2" });
+    expect(screen.getByRole("status").textContent).toMatch(/^1 /);
   });
 });
 

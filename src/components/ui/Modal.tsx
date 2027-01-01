@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useI18n } from "#i18n";
 
 // The modal dialog (GI-17), on the browser's own <dialog>. showModal() makes
 // the rest of the page inert, so focus stays inside; Esc closes it (the
@@ -26,6 +27,7 @@ export function Modal({
   /** Largest width in px; the dialog shrinks to the screen below it. */
   width?: number;
 }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -92,7 +94,7 @@ export function Modal({
         </div>
         <button
           type="button"
-          aria-label="Close"
+          aria-label={t("Close")}
           onClick={onClose}
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-button text-ink-soft hover:bg-page"
         >

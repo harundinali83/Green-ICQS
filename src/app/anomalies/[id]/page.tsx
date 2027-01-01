@@ -7,6 +7,7 @@ import { anomalyHref } from "@/components/overview/PortfolioOverview";
 import { localDate } from "@/domain/time";
 import { defaultDueDate, workOrderTitle } from "@/domain/workOrderDraft";
 import { can, getRole } from "@/server/auth";
+import { getI18n } from "@/server/locale";
 import { getAnomalyDetail } from "@/server/monitoring";
 import { listTeams } from "@/server/workOrders";
 import Loading from "../../loading";
@@ -31,7 +32,7 @@ function safeDecode(value: string): string {
 
 async function AnomalyView({ params, searchParams }: PageProps<"/anomalies/[id]">) {
   await connection();
-  const [{ id }, query, role] = await Promise.all([params, searchParams, getRole()]);
+  const [{ id }, query, role, { tx }] = await Promise.all([params, searchParams, getRole(), getI18n()]);
   // Anomaly ids hold ":" and "+", which links percent-encode (`anomalyHref`).
   // Try the param as given, then decoded, so either form finds the anomaly.
   const decoded = safeDecode(id);
@@ -49,7 +50,7 @@ async function AnomalyView({ params, searchParams }: PageProps<"/anomalies/[id]"
       {creating ? (
         <CreateWorkOrderDialog
           anomaly={{ id: anomaly.id, label: anomaly.label, severity: anomaly.severity }}
-          complexLabel={`${complex.shortName} · ${meter.name}`}
+          complexLabel={`${complex.shortName} · ${tx(meter.name)}`}
           defaultTitle={workOrderTitle({
             ruleId: detail.why.ruleId,
             meterName: meter.name,
