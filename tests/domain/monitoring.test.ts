@@ -3,6 +3,7 @@ import { HOURS_PER_WEEK, type Baseline, type Reading } from "@/domain/types";
 import {
   anomalyImpact,
   bySeverityThenNewest,
+  costliestUnassigned,
   countBySeverity,
   deviationPercent,
   hourlySeries,
@@ -133,6 +134,31 @@ describe("work orders against anomalies", () => {
     expect(isAnomalyOpen("a1", [order(3, "Open")])).toBe(true);
     expect(isAnomalyOpen("a1", [order(3, "Resolved")])).toBe(false);
     expect(isAnomalyOpen("a1", [order(3, "InProgress")])).toBe(true);
+  });
+});
+
+describe("costliestUnassigned (GI-35)", () => {
+  const item = (id: string, rmPerDay: number, over: { ongoing?: boolean; workOrder?: object | null } = {}) => ({
+    id,
+    rmPerDay,
+    ongoing: true,
+    workOrder: null,
+    ...over,
+  });
+
+  it("picks the costliest, not the first", () => {
+    expect(costliestUnassigned([item("a", 100), item("b", 300), item("c", 200)])?.id).toBe("b");
+  });
+
+  it("skips anomalies that have ended or have a work order", () => {
+    const items = [item("ended", 900, { ongoing: false }), item("assigned", 800, { workOrder: {} }), item("c", 50)];
+    expect(costliestUnassigned(items)?.id).toBe("c");
+  });
+
+  it("keeps the first on a tie, and gives null when there is none", () => {
+    expect(costliestUnassigned([item("a", 100), item("b", 100)])?.id).toBe("a");
+    expect(costliestUnassigned([item("a", 100, { workOrder: {} })])).toBeNull();
+    expect(costliestUnassigned([])).toBeNull();
   });
 });
 

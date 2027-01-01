@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import type { Severity, WorkOrderStatus } from "@/domain/enums";
 import { DATA_SOURCE_LABELS, SEVERITY_LABELS, STATUS_LABELS, type DataSource } from "./labels";
 
-// Pills from the mockups (GI-17). The label is always written out, so
-// severity and status never rely on colour alone. Every pair is ≥ 5.5:1.
+// Severity and status pills from the mockups (GI-17), and the quieter
+// data-source label (GI-35). The label is always written out, so nothing
+// relies on colour alone. Every text pair is ≥ 5.5:1.
 
 const BASE = "inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold";
 
@@ -21,20 +22,28 @@ const STATUS_CLASSES = {
 } as const satisfies Record<WorkOrderStatus, string>;
 
 const DATA_SOURCE_CLASSES = {
-  baseline: "bg-open-tint text-open",
-  reported: "bg-low-tint text-low",
-  synthetic: "bg-medium-tint text-medium",
+  baseline: "bg-open",
+  reported: "bg-primary",
+  synthetic: "border border-muted",
 } as const satisfies Record<DataSource, string>;
 
-/** "Demo baseline", "Reported", "Synthetic": where a figure comes from (GI-33). */
+/**
+ * "Demo baseline", "Reported", "Synthetic": where a figure comes from (GI-33).
+ * A quiet note with a dot, not a pill, so it is never read as a severity.
+ */
 export function DataSourceBadge({ source }: { source: DataSource }) {
-  return <span className={`${BASE} ${DATA_SOURCE_CLASSES[source]}`}>{DATA_SOURCE_LABELS[source]}</span>;
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted">
+      <span aria-hidden="true" className={`size-[7px] rounded-full ${DATA_SOURCE_CLASSES[source]}`} />
+      {DATA_SOURCE_LABELS[source]}
+    </span>
+  );
 }
 
 /** One badge per source, for a card or section that mixes them. */
 export function DataSourceBadges({ sources }: { sources: readonly DataSource[] }) {
   return (
-    <span className="flex flex-wrap gap-1.5">
+    <span className="flex flex-wrap gap-x-3 gap-y-1">
       <span className="sr-only">Data: </span>
       {sources.map((s) => (
         <DataSourceBadge key={s} source={s} />

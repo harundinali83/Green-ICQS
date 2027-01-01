@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { DataSourceBadges } from "./Badge";
 import type { DataSource } from "./labels";
 
-// Cards (GI-17): white on the page, 1 px border, 12 px radius.
+// Cards (GI-17): white on the page, 1 px border, 14 px radius and a soft
+// shadow (GI-35).
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-card border border-border bg-surface ${className}`}>{children}</div>;
+  return <div className={`rounded-card border border-border bg-surface shadow-card ${className}`}>{children}</div>;
 }
 
 /**
@@ -32,7 +33,7 @@ export function CardSection({
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <section className={`flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface p-6 ${className}`}>
+    <section className={`flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface p-5 shadow-card sm:p-6 ${className}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div className="flex flex-col gap-1">
           <Heading className="m-0 text-xl">{title}</Heading>
@@ -63,18 +64,22 @@ export function KpiCard({
   emphasis?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-card border border-border bg-surface p-5">
+    <div className="flex flex-col gap-1.5 rounded-card border border-border bg-surface p-5 shadow-card">
       <span className="text-[13px] font-medium text-muted">{label}</span>
       <span className={`font-display text-[30px] font-semibold leading-tight tabular-nums ${emphasis ? "text-primary" : ""}`}>
         {value}
       </span>
       {detail ? <span className="text-[13px] text-muted">{detail}</span> : null}
-      {sources ? <DataSourceBadges sources={sources} /> : null}
+      {sources ? (
+        <span className="mt-auto pt-1.5">
+          <DataSourceBadges sources={sources} />
+        </span>
+      ) : null}
     </div>
   );
 }
 
-/** A responsive row of KPI cards (230 px minimum each). */
+/** A responsive row of KPI cards (210 px minimum each). */
 export function KpiGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4">{children}</div>;
+  return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))] gap-4">{children}</div>;
 }

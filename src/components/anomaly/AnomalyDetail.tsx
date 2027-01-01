@@ -63,7 +63,11 @@ function Tile({
   alert?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-card border border-border bg-surface p-4">
+    <div
+      className={`flex flex-col gap-0.5 rounded-card border bg-surface p-4 shadow-card ${
+        alert ? "border-chart-excess-border" : "border-border"
+      }`}
+    >
       <span className="text-xs font-medium text-muted">{label}</span>
       <span className={`text-xl font-semibold tabular-nums ${alert ? "text-critical" : ""}`}>{value}</span>
       <span className="text-[13px] text-muted">{detail}</span>
@@ -73,7 +77,7 @@ function Tile({
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2.5 rounded-card border border-border bg-surface p-5">
+    <section className="flex flex-col gap-2.5 rounded-card border border-border bg-surface p-5 shadow-card">
       <h2 className="m-0 text-[17px]">{title}</h2>
       {children}
     </section>
@@ -158,30 +162,8 @@ export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
           <section
-            aria-label={`${meter.name} observed vs expected`}
-            className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-6"
-          >
-            <h2 className="m-0 text-lg">Observed vs expected · {formatDateRange(chart.from, lastPoint)}</h2>
-            <ActualVsBaselineChart
-              title={`${meter.name} hourly consumption`}
-              unit={meter.unit}
-              points={chart.points}
-              showExcess
-              onset={{ at: detail.onset, label: "Onset" }}
-              actualLabel="Observed"
-              expectedLabel="Expected"
-              ticks={{ kind: "hours", everyHours: 12 }}
-              height={280}
-            />
-            <p className="m-0 text-[13px] font-medium text-critical">
-              Dashed red line: onset at {formatShortDateTime(detail.onset)}, the first hour of the run that met the
-              rule&apos;s condition.
-            </p>
-          </section>
-
-          <section
             aria-label="Impact"
-            className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3"
+            className={`grid gap-3 ${water ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
           >
             <Tile
               label="Observed (avg)"
@@ -207,6 +189,28 @@ export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate
               />
             )}
           </section>
+
+          <section
+            aria-label={`${meter.name} observed vs expected`}
+            className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-card sm:p-6"
+          >
+            <h2 className="m-0 text-lg">Observed vs expected · {formatDateRange(chart.from, lastPoint)}</h2>
+            <ActualVsBaselineChart
+              title={`${meter.name} hourly consumption`}
+              unit={meter.unit}
+              points={chart.points}
+              showExcess
+              onset={{ at: detail.onset, label: "Onset" }}
+              actualLabel="Observed"
+              expectedLabel="Expected"
+              ticks={{ kind: "hours", everyHours: 12 }}
+              height={280}
+            />
+            <p className="m-0 text-[13px] font-medium text-critical">
+              Dashed red line: onset at {formatShortDateTime(detail.onset)}, the first hour of the run that met the
+              rule&apos;s condition.
+            </p>
+          </section>
         </div>
 
         <aside
@@ -229,7 +233,7 @@ export function AnomalyDetail({ detail, canCreate }: { detail: Detail; canCreate
             <p className="m-0 text-sm">{detail.likelyCause}</p>
           </Panel>
           <Panel title="Recommended steps">
-            <ol className="m-0 flex flex-col gap-1.5 pl-5 text-sm">
+            <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-sm marker:font-semibold marker:text-primary">
               {detail.playbook.map((step) => (
                 <li key={step}>{step}</li>
               ))}

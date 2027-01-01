@@ -59,7 +59,7 @@ function Panel({ title, tone = "plain", children }: { title: string; tone?: "pla
       ? "border-[#B9DCD4] bg-[#E9F4F1] text-[#24413B]"
       : "border-border bg-surface";
   return (
-    <section aria-label={title} className={`flex flex-col gap-2 rounded-card border p-5 ${look}`}>
+    <section aria-label={title} className={`flex flex-col gap-2 rounded-card border p-5 shadow-card ${look}`}>
       <h2 className={`m-0 text-[17px] ${tone === "savings" ? "text-primary-hover" : ""}`}>{title}</h2>
       {children}
     </section>
@@ -94,7 +94,7 @@ function Timeline({ timeline }: { timeline: StatusTimeline }) {
   ] as const;
 
   return (
-    <ol aria-label="Status" className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+    <ol aria-label="Status" className="m-0 grid list-none grid-cols-3 gap-2 rounded-card border border-border bg-surface p-5 shadow-card">
       {stages.map((s) => (
         <li key={s.key} aria-current={s.current ? "step" : undefined} className="flex flex-col gap-1.5">
           <span className={`h-1.5 rounded-[3px] ${s.reached ? "bg-primary" : "bg-border"}`} />
@@ -197,7 +197,7 @@ export function WorkOrderDetail({ detail, canEdit }: { detail: Detail; canEdit: 
             <StatusBadge status={order.status} />
             <span className="text-[13px] text-muted">{order.label}</span>
           </div>
-          <h1 className="m-0 text-[32px] leading-tight tracking-[-0.01em]">{order.title}</h1>
+          <h1 className="m-0 text-[26px] leading-tight sm:text-[32px] tracking-[-0.01em]">{order.title}</h1>
           <p className="m-0 text-muted">{headerLine(detail)}</p>
           <DataSourceBadges sources={["synthetic"]} />
         </div>

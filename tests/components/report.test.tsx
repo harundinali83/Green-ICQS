@@ -254,7 +254,8 @@ describe("GI-26 acceptance criteria", () => {
 
     const css = readFileSync("src/app/globals.css", "utf8");
     const print = css.slice(css.indexOf("@media print"));
-    expect(print).toMatch(/body:has\(\[data-print-report\]\) header\.on-dark \{\s*display: none;/);
+    // The header is left out on every page, by its own class (GI-35).
+    expect(readFileSync("src/components/shell/AppHeader.tsx", "utf8")).toMatch(/<header className="[^"]*\bprint:hidden\b/);
     expect(print).toMatch(/\[data-print-report\] thead \{\s*display: table-header-group;/);
     expect(print).toMatch(/\[data-print-report\] tr \{\s*break-inside: avoid;/);
   });

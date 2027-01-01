@@ -90,6 +90,7 @@ describe("overview energy cards", () => {
       activeWorkOrders: { total: 0, open: 0, inProgress: 0 },
       savings: { savedRM: 0, avoidedTCO2e: 0, resolvedCount: 0 },
       complexes: [],
+      excess: { rmPerDay: 0, ongoingCount: 0, actFirst: null },
       latestAnomalies: [],
     } as unknown as Overview;
     render(<PortfolioOverview overview={overview} energy={energy} />);

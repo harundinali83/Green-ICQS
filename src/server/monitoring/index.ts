@@ -7,6 +7,7 @@ import { DEMO_FACTORS } from "@/domain/factors";
 import {
   anomalyImpact,
   bySeverityThenNewest,
+  costliestUnassigned,
   countBySeverity,
   hourlySeries,
   isAnomalyOpen,
@@ -254,6 +255,11 @@ export interface PortfolioOverview {
   activeWorkOrders: { total: number; open: number; inProgress: number };
   savings: { savedRM: number; avoidedTCO2e: number; resolvedCount: number };
   complexes: ComplexOverview[];
+  /**
+   * What the ongoing open anomalies cost together, how many there are, and the
+   * one to act on first, chosen from all of them (GI-35).
+   */
+  excess: { rmPerDay: number; ongoingCount: number; actFirst: AnomalySummary | null };
   /** Open anomalies, most severe first, then newest. */
   latestAnomalies: AnomalySummary[];
 }
@@ -274,6 +280,7 @@ export async function getPortfolioOverview(
 
   const summaries = anomalies.map((a) => summarise(a, orders, now));
   const open = summaries.filter((a) => a.open);
+  const ongoing = open.filter((a) => a.ongoing);
 
   const complexes = analyses.map((analysis): ComplexOverview => {
     const c = analysis.complex;
@@ -318,6 +325,11 @@ export async function getPortfolioOverview(
       resolvedCount: resolutions.length,
     },
     complexes,
+    excess: {
+      rmPerDay: ongoing.reduce((sum, a) => sum + a.rmPerDay, 0),
+      ongoingCount: ongoing.length,
+      actFirst: costliestUnassigned(ongoing),
+    },
     latestAnomalies: [...open].sort(bySeverityThenNewest).slice(0, LATEST_ANOMALIES),
   };
 }

@@ -20,7 +20,7 @@ export function PageHeading({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="m-0 text-[32px] leading-tight tracking-[-0.01em]">{title}</h1>
+        <h1 className="m-0 text-[26px] leading-tight sm:text-[32px] tracking-[-0.01em]">{title}</h1>
         {description ? <p className="m-0 text-muted">{description}</p> : null}
         {sources ? <DataSourceBadges sources={sources} /> : null}
       </div>

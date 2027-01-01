@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { anomalyHref, complexHref, PortfolioOverview, SAVINGS_CAVEAT, sinceText } from "@/components/overview/PortfolioOverview";
 import { Delta, DELTA_WARNING_PERCENT, deltaTone } from "@/components/ui/Delta";
+import { formatRM } from "@/domain/format";
 import { getEnergyOverview } from "@/server/energy";
 import { getPortfolioOverview, type PortfolioOverview as Overview } from "@/server/monitoring";
 import { analyseComplex } from "@/server/monitoring/analysis";
@@ -123,6 +124,16 @@ describe("PortfolioOverview on the seed", () => {
     ).toBeTruthy();
   });
 
+  it("shows the ongoing excess cost and links to the anomaly to act on first (GI-35)", () => {
+    render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
+    const panel = screen.getByRole("region", { name: "Excess cost now" });
+    expect(panel.textContent).toContain(`${formatRM(overview.excess.rmPerDay)} /day`);
+    const link = within(panel).getByRole("link", { name: "Review A-101" });
+    expect(panel.textContent).toContain("from 5 ongoing anomalies. Synthetic data.");
+    const a101 = overview.latestAnomalies.find((a) => a.label === "A-101");
+    expect(link.getAttribute("href")).toBe(anomalyHref(a101!.id));
+  });
+
   it("lists the latest anomalies with a link to each", () => {
     render(<PortfolioOverview energy={getEnergyOverview()} overview={overview} />);
     const section = screen.getByRole("heading", { name: "Latest anomalies" }).closest("section") as HTMLElement;
@@ -162,14 +173,29 @@ describe("PortfolioOverview edge cases", () => {
         openAnomalies: { critical: 0, high: 0, medium: 0, low: 0, total: 0 },
         water: { ...c.water, deviationPercent: null },
       })),
+      excess: { rmPerDay: 0, ongoingCount: 0, actFirst: null },
       latestAnomalies: [],
     };
     render(<PortfolioOverview energy={getEnergyOverview()} overview={quiet} />);
     expect(screen.getByText("No open anomalies.")).toBeTruthy();
+    const excess = screen.getByRole("region", { name: "Excess cost now" });
+    expect(excess.textContent).toContain("No anomaly is running above baseline. Synthetic data.");
+    expect(within(excess).queryByRole("link")).toBeNull();
     expect(screen.getAllByText("None")).toHaveLength(1);
-    expect(screen.getByText("RM 0")).toBeTruthy();
+    const savings = screen.getByText("Estimated savings to date").parentElement as HTMLElement;
+    expect(within(savings).getByText("RM 0")).toBeTruthy();
     expect(screen.getByText(/0 resolved actions/)).toBeTruthy();
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("shows the cost but nothing to act on when every ongoing anomaly has a work order (GI-35)", () => {
+    render(
+      <PortfolioOverview energy={getEnergyOverview()} overview={{ ...overview, excess: { ...overview.excess, actFirst: null } }} />,
+    );
+    const panel = screen.getByRole("region", { name: "Excess cost now" });
+    expect(panel.textContent).toContain(`${formatRM(overview.excess.rmPerDay)} /day`);
+    expect(panel.textContent).not.toContain("Act on this first");
+    expect(within(panel).queryByRole("link")).toBeNull();
   });
 
   it("says how many are shown when more anomalies are open than listed", () => {
