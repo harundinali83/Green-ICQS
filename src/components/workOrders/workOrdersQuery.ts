@@ -6,7 +6,7 @@ import type { WorkOrderTab } from "@/server/workOrders";
 // The work-orders screen's view lives in the URL (GI-23), so a filtered list
 // can be shared and survives a reload:
 //
-//   /work-orders?tab=active&complex=ksab&severity=high&q=ahu
+//   /work-orders?tab=active&complex=bsi-johor&severity=high&q=ahu
 //
 // - Defaults are left out of the URL: tab "all", any complex, any severity,
 //   no search.

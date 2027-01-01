@@ -49,39 +49,35 @@ describe("getPortfolioOverview on the seed", () => {
     expect(activeWorkOrders).toEqual({ total: 2, open: 1, inProgress: 1 });
   });
 
-  it("has the pilot's RM 22.20M of RM 26.87M and each complex's share", async () => {
+  it("has the pilot site's RM 15.20M of RM 26.87M and its share", async () => {
     const o = await getPortfolioOverview(undefined, deps());
     expect(o.spend).toMatchObject({
       portfolioAnnualRM: 26_870_000,
       portfolioComplexCount: 19,
-      pilotAnnualRM: 22_200_000,
-      pilotComplexCount: 3,
-      otherComplexCount: 16,
+      pilotAnnualRM: 15_200_000,
+      pilotComplexCount: 1,
+      otherComplexCount: 18,
     });
-    expect((o.spend.otherShareOfPortfolio * 100).toFixed(1)).toBe("17.4");
+    expect((o.spend.otherShareOfPortfolio * 100).toFixed(1)).toBe("43.4");
     const shares = Object.fromEntries(o.complexes.map((c) => [c.id, (c.shareOfPortfolio * 100).toFixed(1)]));
-    expect(shares).toEqual({ "bsi-johor": "56.6", ksab: "18.7", bkh: "7.4" });
+    expect(shares).toEqual({ "bsi-johor": "56.6" });
   });
 
-  it("compares 26 Nov – 2 Dec with the baseline per complex: BSI electricity +9.4%", async () => {
+  it("compares 26 Nov – 2 Dec with the baseline per complex: BSI electricity +13.1%", async () => {
     const o = await getPortfolioOverview(undefined, deps());
     expect(o.period).toEqual({ days: 7, from: "2026-11-26T00:00:00+08:00", to: DEMO_NOW });
     const rows = Object.fromEntries(
       o.complexes.map((c) => [c.id, [pct1(c.electricity.deviationPercent), pct1(c.water.deviationPercent)]]),
     );
     expect(rows).toEqual({
-      "bsi-johor": ["9.4", "1.2"],
-      ksab: ["4.1", "31.0"],
-      bkh: ["1.8", "-0.6"],
+      "bsi-johor": ["13.1", "31.4"],
     });
   });
 
   it("counts open anomalies per complex by severity", async () => {
     const o = await getPortfolioOverview(undefined, deps());
     const counts = Object.fromEntries(o.complexes.map((c) => [c.id, c.openAnomalies]));
-    expect(counts["bsi-johor"]).toEqual({ critical: 1, high: 0, medium: 1, low: 0, total: 2 });
-    expect(counts.ksab).toEqual({ critical: 1, high: 0, medium: 1, low: 0, total: 2 });
-    expect(counts.bkh).toEqual({ critical: 0, high: 0, medium: 0, low: 1, total: 1 });
+    expect(counts).toEqual({ "bsi-johor": { critical: 2, high: 0, medium: 2, low: 1, total: 5 } });
   });
 
   it("lists the latest anomalies most severe first, then newest", async () => {
@@ -102,7 +98,7 @@ describe("getPortfolioOverview on the seed", () => {
       "Night-time water flow 3.8× expected",
       "AHU-3 drawing 38% above baseline",
       "Lighting LP-2 on outside schedule",
-      "Chiller-1 minimum load creeping up (+14%)",
+      "Chiller plant minimum load creeping up (+14%)",
       "Cold-chain store minimum load creeping up (+8%)",
     ]);
     expect(byLabel["A-103"].workOrder).toMatchObject({ label: "WO-030", status: "Open" });
@@ -119,8 +115,10 @@ describe("getComplexDetail on the seed (BSI Johor, electricity)", () => {
   it("lists the meters with alert counts and charts AHU-3, the one with the critical alert", async () => {
     const c = await getComplexDetail("bsi-johor", "electricity", undefined, deps());
     expect(c?.meters.map((m) => [m.name, m.alertCount])).toEqual([
+      ["AHU-1", 0],
       ["AHU-3", 1],
-      ["Chiller plant", 0],
+      ["Chiller plant", 1],
+      ["Cold-chain store", 1],
       ["Lighting LP-2", 1],
       ["Other building loads", 0],
     ]);
@@ -146,15 +144,18 @@ describe("getComplexDetail on the seed (BSI Johor, electricity)", () => {
     expect(round10(c?.excessRMPerDay ?? 0)).toBe(840);
   });
 
-  it("tables A-101 and A-102 with rule, deviation and cost; 2 open, 1 resolved in 30 days", async () => {
+  it("tables the five anomalies with rule, deviation and cost; 5 open, 2 resolved in 30 days", async () => {
     const c = await getComplexDetail("bsi-johor", "electricity", undefined, deps());
     expect(
-      c?.anomalies.map((a) => [a.label, a.ruleId, Math.round(a.deviationPercent ?? 0), round10(a.rmPerDay), a.workOrder]),
+      c?.anomalies.map((a) => [a.label, a.ruleId, Math.round(a.deviationPercent ?? 0), round10(a.rmPerDay), a.workOrder?.label ?? null]),
     ).toEqual([
+      ["A-103", "water-surge", 282, 540, "WO-030"],
       ["A-101", "ahu-overconsumption", 38, 840, null],
       ["A-102", "off-hours-load", 22, 140, null],
+      ["A-104", "continuous-baseload-creep", 14, 170, "WO-029"],
+      ["A-105", "continuous-baseload-creep", 8, 30, null],
     ]);
-    expect(c?.counts).toEqual({ open: 2, resolvedRecently: 1, resolvedRecentlyDays: 30 });
+    expect(c?.counts).toEqual({ open: 5, resolvedRecently: 2, resolvedRecentlyDays: 30 });
   });
 
   it("charts a chosen meter, and the water meters for utility water", async () => {
@@ -163,9 +164,9 @@ describe("getComplexDetail on the seed (BSI Johor, electricity)", () => {
     expect(lighting?.chart.anomalyBands.map((b) => b.label)).toEqual(["A-102"]);
     expect(round10(lighting?.excessRMPerDay ?? 0)).toBe(140);
 
-    const water = await getComplexDetail("ksab", "water", undefined, deps());
+    const water = await getComplexDetail("bsi-johor", "water", undefined, deps());
     expect(water?.meters.every((m) => m.unit === "m3")).toBe(true);
-    expect(water?.meter?.id).toBe("ksab-water-main");
+    expect(water?.meter?.id).toBe("bsi-water-main");
   });
 });
 
@@ -203,7 +204,7 @@ describe("getAnomalyDetail on the seed (A-101)", () => {
   });
 
   it("finds an anomaly by id as well as by label, and gives its linked work order", async () => {
-    const byId = await getAnomalyDetail("water-surge:ksab-water-main:2026-11-29T01:00:00+08:00", deps());
+    const byId = await getAnomalyDetail("water-surge:bsi-water-main:2026-11-29T01:00:00+08:00", deps());
     expect(byId?.anomaly.label).toBe("A-103");
     expect(byId?.workOrder).toMatchObject({ label: "WO-030", status: "Open" });
   });
@@ -220,7 +221,7 @@ describe("getAnomalyDetail on the seed (A-101)", () => {
 describe("not found", () => {
   it("returns null for an unknown complex, meter or anomaly", async () => {
     await expect(getComplexDetail("nowhere", "electricity", undefined, deps())).resolves.toBeNull();
-    await expect(getComplexDetail("bsi-johor", "electricity", "ksab-chiller-1", deps())).resolves.toBeNull();
+    await expect(getComplexDetail("bsi-johor", "electricity", "no-such-meter", deps())).resolves.toBeNull();
     await expect(getComplexDetail("bsi-johor", "water", "bsi-ahu-3", deps())).resolves.toBeNull();
     await expect(getAnomalyDetail("A-999", deps())).resolves.toBeNull();
     await expect(getAnomalyDetail("no-such-anomaly", deps())).resolves.toBeNull();

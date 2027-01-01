@@ -371,8 +371,8 @@ describe("listWorkOrders", () => {
     const { recentlyResolved } = await listWorkOrders({}, deps());
     expect(recentlyResolved.map((r) => [r.label, r.complexShortName, r.resolvedOn, Math.round(r.savedRM)])).toEqual([
       ["WO-027", "BSI Johor", "2026-11-12", 3_541],
-      ["WO-025", "BKH", "2026-11-04", 7_355],
-      ["WO-022", "KSAB", "2026-10-28", 3_498],
+      ["WO-025", "BSI Johor", "2026-11-04", 7_355],
+      ["WO-022", "BSI Johor", "2026-10-28", 3_498],
     ]);
   });
 
@@ -389,19 +389,21 @@ describe("listWorkOrders", () => {
   it("combines complex, severity and search filters", async () => {
     const d = deps();
     await createWorkOrder("A-101", FORM, "FacilityManager", d);
-    const ksab = await listWorkOrders({ complexId: "ksab" }, d);
-    expect(ksab.items.map((i) => i.label)).toEqual(["WO-030", "WO-029", "WO-022"]);
-    expect(ksab.counts).toEqual({ all: 3, active: 2, resolved: 1 });
-    expect(ksab.recentlyResolved.map((r) => r.label)).toEqual(["WO-022"]);
+    const bsi = await listWorkOrders({ complexId: "bsi-johor" }, d);
+    expect(bsi.items.map((i) => i.label)).toEqual(["WO-031", "WO-030", "WO-029", "WO-027", "WO-025", "WO-022"]);
+    expect(bsi.counts).toEqual({ all: 6, active: 3, resolved: 3 });
+    const elsewhere = await listWorkOrders({ complexId: "other-site" }, d);
+    expect(elsewhere.items).toEqual([]);
+    expect(elsewhere.recentlyResolved).toEqual([]);
 
-    const ksabCritical = await listWorkOrders({ complexId: "ksab", severity: "critical" }, d);
-    expect(ksabCritical.items.map((i) => i.label)).toEqual(["WO-030"]);
+    const bsiCritical = await listWorkOrders({ complexId: "bsi-johor", severity: "critical" }, d);
+    expect(bsiCritical.items.map((i) => i.label)).toEqual(["WO-031", "WO-030"]);
 
     const ahu = await listWorkOrders({ search: "ahu" }, d);
     expect(ahu.items.map((i) => i.label)).toEqual(["WO-031", "WO-025"]);
-    const ahuInBsi = await listWorkOrders({ search: "ahu", complexId: "bsi-johor" }, d);
-    expect(ahuInBsi.items.map((i) => i.label)).toEqual(["WO-031"]);
-    expect(ahuInBsi.recentlyResolved).toEqual([]);
+    const criticalAhu = await listWorkOrders({ search: "ahu", complexId: "bsi-johor", severity: "critical" }, d);
+    expect(criticalAhu.items.map((i) => i.label)).toEqual(["WO-031"]);
+    expect(criticalAhu.recentlyResolved).toEqual([]);
   });
 
   it("searches by WO number, anomaly label, title and equipment", async () => {
@@ -419,7 +421,7 @@ describe("listWorkOrders", () => {
     const d = deps();
     await createWorkOrder("A-101", FORM, "FacilityManager", d);
     const tabs: WorkOrderTab[] = ["all", "active", "resolved"];
-    for (const complexId of [undefined, "bsi-johor", "ksab", "bkh"] as const) {
+    for (const complexId of [undefined, "bsi-johor", "other-site"] as const) {
       for (const severity of [undefined, "critical", "high", "medium", "low"] as const) {
         for (const search of [undefined, "ahu", "wo-02"]) {
           const lists = await Promise.all(tabs.map((tab) => listWorkOrders({ tab, complexId, severity, search }, d)));

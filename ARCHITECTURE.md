@@ -193,7 +193,7 @@ Each type has a matching `zod` schema. The TypeScript types are inferred from th
 Times are ISO 8601 strings with an offset (`"2026-12-02T23:59:59+08:00"`); calendar dates are `"YYYY-MM-DD"` in local time. The repositories (GI-12) convert to and from database types. Fields that can be empty are `null`, as in the database.
 
 ```ts
-type ComplexId = string;          // slug, e.g. "bsi-johor", "ksab", "bkh"
+type ComplexId = string;          // slug, e.g. "bsi-johor"
 type UtilityType = "electricity" | "water";
 type Severity = "low" | "medium" | "high" | "critical";
 type WorkOrderStatus = "Open" | "InProgress" | "Resolved";
@@ -369,7 +369,7 @@ The threshold rules share one run detector: a run is consecutive eligible hours 
 | `continuous-baseload-creep` (GI-08) | Whole-building / chiller / cold-chain meters | Daily minimum load > the baseline's minimum for that day × 1.05 for ≥ 5 consecutive complete days, and rising over them (positive least-squares slope) | Equipment not cycling, cold-chain door seals failing |
 | `water-surge` (GI-08) | Water meters | Night flow (the off-hours window) > baseline × 2.0 for ≥ 3 consecutive night hours, or a day's total > the baseline's daily total × 1.5 | A leak, a running cistern, a cooling-tower overflow |
 
-The day-based checks (baseload creep, the water daily jump) use complete local days only: a day with a missing hour, or with no baseline for one of its hours, breaks the run of days. A run that includes the last complete day is ongoing; otherwise `end` is midnight after its last day. For creep, `observed` and `expected` are the run's average daily minimum and baseline minimum, per hour. A day that a night-flow anomaly on the same meter overlaps never counts as a water daily jump, so one leak gives one anomaly and one work order; jump days before and after it still count. Baseload creep was first scoped to whole-building meters only; GI-08 widened it to chiller and cold-chain meters, since the demo's creep anomalies are on KSAB Chiller-1 and the BKH cold-chain store.
+The day-based checks (baseload creep, the water daily jump) use complete local days only: a day with a missing hour, or with no baseline for one of its hours, breaks the run of days. A run that includes the last complete day is ongoing; otherwise `end` is midnight after its last day. For creep, `observed` and `expected` are the run's average daily minimum and baseline minimum, per hour. A day that a night-flow anomaly on the same meter overlaps never counts as a water daily jump, so one leak gives one anomaly and one work order; jump days before and after it still count. Baseload creep was first scoped to whole-building meters only; GI-08 widened it to chiller and cold-chain meters, since the demo's creep anomalies are on the chiller plant and the cold-chain store.
 
 **Severity** depends on the estimated RM impact per day of the excess, not only on the percentage deviation. A 30% spike at BSI matters more than a 30% spike at a small complex. Bands: critical above RM 500/day, high above RM 200, medium above RM 50, low otherwise. The RM/day counts the excess over the hours a day the rule applies (24 for AHUs, baseload creep and water daily jumps; the off-hours window for off-hours load and water night flow).
 
@@ -404,7 +404,7 @@ The figures appear on `/energy` and in two cards on the overview. Headline figur
 
 | Route | Primary user | Purpose | Loop stage |
 |---|---|---|---|
-| `/` | All | Portfolio overview: complexes ranked by utility burden, open anomalies, savings to date | Monitor |
+| `/` | All | Overview of the pilot site: its share of the ICQS utility spend, open anomalies, savings to date | Monitor |
 | `/complexes/[id]` | Facility Manager | Baseline vs recent charts per meter; anomaly list for the complex | Monitor, Detect |
 | `/anomalies/[id]` | Facility Manager | Anomaly detail: observed vs expected, likely cause, "Create work order" button | Detect, Act |
 | `/work-orders` | Maintenance Lead | Filterable list (status, complex, severity) | Act |
@@ -434,22 +434,20 @@ The role switcher is for demonstration only. It is **not** a security boundary, 
 data/
   README.md             # says which data is synthetic and where its figures come from
   portfolio.json        # portfolio totals: complex count and annual spend
-  complexes.json        # 3 pilot complexes: BSI Johor, KSAB, BKH (public figures only)
+  complexes.json        # the pilot site, BSI Johor (public figures only; GI-34)
   meters.json
   teams.json
   work-orders.json      # seeded work orders, incl. the resolved ones
   anomaly-labels.json   # fixed labels for the seeded anomalies
   readings/
     bsi-johor.json      # hourly readings, ~8 weeks per meter
-    ksab.json
-    bkh.json
 scripts/
   generate-seed.ts      # deterministic generator (fixed random seed)
   load-seed.ts          # validates data/*.json and loads it into a Neon branch (GI-11)
   wait-for-vercel-preview.sh
 ```
 
-- `generate-seed.ts` produces realistic 24/7 load profiles: a cooling-driven daily curve, a weekday/weekend difference and noise. It then **injects known anomaly scenarios** (for example, an AHU spike at BSI and a night-time water surge at KSAB).
+- `generate-seed.ts` produces realistic 24/7 load profiles: a cooling-driven daily curve, a weekday/weekend difference and noise. It then **injects known anomaly scenarios** (for example, an AHU spike and a night-time water surge), all at the pilot site, BSI.
 - The demo is therefore repeatable, and tests can check that each injected scenario is detected.
 - Seed files are validated against the `zod` schemas in a unit test, so a bad seed fails CI.
 - Meters carry **generic zone labels** (for example "AHU-3, Zone A"), never real layouts or equipment locations.
@@ -459,10 +457,11 @@ scripts/
 
 The JSON in `data/` is the versioned source; Postgres is where the app reads it.
 
-- `npm run db:seed` (`scripts/load-seed.ts`) validates every seed file with its `zod` schema, then upserts the portfolio, complexes, meters, readings, teams and the seeded work orders in **one transaction**. A file that fails validation stops the load and writes nothing. Running it twice leaves the same rows.
-- The zod schemas of the seed files live in `src/data/seed-schemas.ts`, shared by the generator and the loader. The load itself is `loadSeed()` in `src/db/seed.ts`; it upserts on each table's key, leaves work orders created in the app alone, and moves the work-order number sequence past the seeded numbers (next order WO-031).
+- `npm run db:seed` (`scripts/load-seed.ts`) validates every seed file with its `zod` schema, then loads the portfolio, complexes, meters, readings, teams and the seeded work orders in **one transaction**. A file that fails validation stops the load and writes nothing. Running it twice leaves the same rows.
+- The zod schemas of the seed files live in `src/data/seed-schemas.ts`, shared by the generator and the loader. The load itself is `loadSeed()` in `src/db/seed.ts`; it upserts the reference data on each table's key, replaces the seeded work orders, prunes what is no longer in the seed, and moves the work-order number sequence past the seeded numbers (next order WO-031).
+- **Pruning (GI-34).** A load deletes complexes and meters that are not in the seed, with their readings and every work order at them, app-created ones included. An empty `complexes.json` or `meters.json` is refused. Other work orders created in the app are kept. If one of them is active on the same anomaly as a seeded active order, it stays and the seeded one is skipped until the next Reset demo.
 - Each load also stores a SHA-256 fingerprint of the seed files in `seed_state` (GI-31). The fingerprint hashes the parsed JSON of every file in `SEED_FILES`, so formatting and line endings do not change it.
-- Every deploy runs `db:seed -- --if-changed` after its migrations (`npm run vercel-build`). A new, empty branch is seeded automatically. A branch that already holds data (production `main`, or a preview copied from it) is reloaded only when the deploy's `data/` files differ from its stored fingerprint, or it has none (a branch seeded before GI-31), and is otherwise left alone. A reload upserts the seeded rows, so a seeded work order changed during a demo returns to its seeded state on that deploy; work orders created in the app are never touched. On production, `db:seed` refuses to run without `--if-empty`, `--if-changed` or `--force`.
+- Every deploy runs `db:seed -- --if-changed` after its migrations (`npm run vercel-build`). A new, empty branch is seeded automatically. A branch that already holds data (production `main`, or a preview copied from it) is reloaded only when the deploy's `data/` files differ from its stored fingerprint, or it has none (a branch seeded before GI-31), and is otherwise left alone. A reload replaces the seeded work orders, so one changed during a demo returns to its seeded state on that deploy; work orders created in the app are kept, except as described under Pruning. On production, `db:seed` refuses to run without `--if-empty`, `--if-changed` or `--force`.
 - `resetDemo()` in `src/db/reset.ts` deletes all work-order data (steps, notes, events and resolutions cascade) and reloads the seeded work orders in one transaction. The reference data cannot be changed in the app, so it stays as loaded. The **Reset demo** button calls it before each presentation. On production it runs only when `ALLOW_DEMO_RESET=true`.
 
 ### 8.3 Tables (GI-03)
@@ -596,7 +595,7 @@ flowchart LR
 
 ## 12. Non-functional notes
 
-- **Performance:** about 3 complexes × a few meters × 8 weeks of hourly data comes to tens of thousands of rows. Reading them from Postgres and calculating baselines and rules on the server per request is fast enough. Cache results per complex if needed, with `use cache` (Cache Components is enabled).
+- **Performance:** one complex × 7 meters × 8 weeks of hourly data comes to about 9,400 rows. Reading them from Postgres and calculating baselines and rules on the server per request is fast enough. Cache results per complex if needed, with `use cache` (Cache Components is enabled).
 - **Demo clock:** the seed ends on a fixed date, so "now" comes from `DEMO_NOW` (default `2026-12-02T23:59:59+08:00`) through `src/server/clock.ts`, never from `Date.now()` in the domain. The screens show the same numbers on the day of the defence as on the day the seed was made.
 - **Neon cold starts:** Neon suspends an idle compute, and the first query afterwards takes a few seconds. Before a presentation, open `/api/health` (or any page) a minute early to wake the database, then press **Reset demo**.
 - **Explainability:** every anomaly shows observed vs expected and the rule that fired. Every savings figure shows its assumptions.
@@ -611,7 +610,7 @@ flowchart LR
 |---|---|---|
 | 1 | Framework / package setup | Next.js App Router + TypeScript strict + Tailwind + zod + Drizzle ORM + Recharts + Vitest (scaffold in GI-01; Drizzle and Neon in GI-02, the schema from GI-03) |
 | 2 | Work-order persistence | **Neon Postgres**, one shared demo state for every viewer, behind the `WorkOrderStore` interface (section 8.4). Each environment uses its own Neon branch. In-memory fakes are for tests only |
-| 3 | Demo complexes and scenarios | **BSI Johor:** AHU overconsumption (largest burden, RM15.20M/yr). **KSAB:** night-time water surge, to show the water/WST 2040 angle |
+| 3 | Demo complexes and scenarios | **BSI Johor only** (GI-34; largest burden, RM15.20M/yr): AHU overconsumption, and a night-time water surge to show the water/WST 2040 angle. The other 18 complexes count only in the portfolio totals |
 
 **Confirmed on GI-29** (each decision is recorded on the issue):
 - the tariffs, with their citations in `factors.ts` (section 6.3); GI-33 later replaced the emission factor confirmed here;

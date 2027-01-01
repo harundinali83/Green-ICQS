@@ -93,8 +93,6 @@ export const DEFAULT_RULES_CONFIG: RulesConfig = {
   },
   offHoursWindows: {
     "bsi-johor": NIGHT,
-    ksab: NIGHT,
-    bkh: NIGHT,
   },
   defaultOffHoursWindow: NIGHT,
   severityBands: [

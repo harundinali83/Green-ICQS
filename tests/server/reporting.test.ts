@@ -83,8 +83,8 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
     expect(report.actions.map((a) => [a.label, a.complexShortName, a.resolvedOn])).toEqual([
       ["WO-031", "BSI Johor", "2026-12-02"],
       ["WO-027", "BSI Johor", "2026-11-12"],
-      ["WO-025", "BKH", "2026-11-04"],
-      ["WO-022", "KSAB", "2026-10-28"],
+      ["WO-025", "BSI Johor", "2026-11-04"],
+      ["WO-022", "BSI Johor", "2026-10-28"],
     ]);
     const wo031 = report.actions[0];
     expect(wo031.savedRM).toBeCloseTo(25_060.8, 6);
@@ -105,15 +105,6 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
     expect(resolvedOnLastDay.labels).toEqual(["WO-031"]);
   });
 
-  it("has savings by complex: BSI RM 28,602 (2), BKH RM 7,355 (1), KSAB RM 3,498 (1)", async () => {
-    const { byComplex } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
-    expect(byComplex.map((c) => [c.shortName, Math.round(c.savedRM), c.actions])).toEqual([
-      ["BSI Johor", 28_602, 2],
-      ["BKH", 7_355, 1],
-      ["KSAB", 3_498, 1],
-    ]);
-  });
-
   it("has an RM 0.48M/yr run-rate, 12.0% of the RM 4.0M lower target", async () => {
     const { runRate, target } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
     expect(runRate.rmPerYear).toBeCloseTo((39_454.8 / 30) * 365, 6);
@@ -123,10 +114,14 @@ describe("getSavingsReport on the seed with WO-031 resolved", () => {
     expect(target.upperTargetRM).toBe(5_300_000);
   });
 
-  it("covers 3 of 19 complexes and 82.6% of spend", async () => {
+  it("covers 1 of 19 complexes and 56.6% of spend", async () => {
     const { coverage } = await getSavingsReport(undefined, deps(await withWo031Resolved()));
-    expect(coverage).toMatchObject({ pilotComplexCount: 3, portfolioComplexCount: 19 });
-    expect((coverage.shareOfSpend * 100).toFixed(1)).toBe("82.6");
+    expect(coverage).toMatchObject({
+      pilotNames: ["Bangunan Sultan Iskandar"],
+      pilotComplexCount: 1,
+      portfolioComplexCount: 19,
+    });
+    expect((coverage.shareOfSpend * 100).toFixed(1)).toBe("56.6");
   });
 
   it("lists every assumption, including the GJ conversion and the baseline", async () => {
@@ -187,7 +182,6 @@ describe("getSavingsReport date range", () => {
     const report = await getSavingsReport({ from: "2026-12-01", to: "2026-12-01" }, deps());
     expect(report.actions).toEqual([]);
     expect(report.totals).toMatchObject({ resolvedCount: 0, savedRM: 0, avoidedKWh: 0, avoidedM3: 0, avoidedTCO2e: 0 });
-    expect(report.byComplex).toEqual([]);
     expect(report.runRate.rmPerYear).toBe(0);
   });
 

@@ -84,7 +84,7 @@ describe("overview energy cards", () => {
   it("shows energy consumption and emissions, linked to the page", () => {
     const none = { critical: 0, high: 0, medium: 0, low: 0, total: 0 };
     const overview = {
-      spend: { pilotComplexCount: 3, portfolioComplexCount: 19, otherComplexCount: 0, otherShareOfPortfolio: 0, otherAnnualRM: 0, pilotAnnualRM: 1, portfolioAnnualRM: 1 },
+      spend: { pilotComplexCount: 1, portfolioComplexCount: 19, otherComplexCount: 0, otherShareOfPortfolio: 0, otherAnnualRM: 0, pilotAnnualRM: 1, portfolioAnnualRM: 1 },
       period: { from: "2026-11-26", to: "2026-12-02" },
       openAnomalies: none,
       activeWorkOrders: { total: 0, open: 0, inProgress: 0 },

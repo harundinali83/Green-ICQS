@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { eq, getTableColumns, sql, type SQL } from "drizzle-orm";
+import { and, eq, getTableColumns, inArray, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import {
   SEED_FILE_SCHEMAS,
@@ -28,8 +28,15 @@ import {
 //
 // Every file is validated with its zod schema before anything is written, so
 // a bad file stops the load with no rows changed. The writes then run in one
-// transaction and are upserts on each table's key, so loading twice leaves the
-// same rows. Work orders created in the app are left alone; `resetDemo()`
+// transaction, so loading twice leaves the same rows:
+//
+// - Reference data is upserted on each table's key.
+// - The seeded work orders are replaced, so nothing added to them in the app
+//   (notes, events, a resolution) outlives a load.
+// - Complexes and meters that are no longer in the seed are deleted with their
+//   readings and every work order at them, app-created ones included (GI-34).
+//
+// Other work orders created in the app are left alone; `resetDemo()`
 // (src/db/reset.ts) is what removes them.
 //
 // Each load also stores a fingerprint of the seed files in `seed_state`
@@ -82,6 +89,9 @@ function validate<F extends SeedFile>(file: F, raw: unknown): Validated<F> {
   };
 }
 
+/** Files whose rows decide what a load deletes: empty, they would delete everything (GI-34). */
+const NEVER_EMPTY = ["complexes.json", "meters.json"] as const satisfies readonly SeedFile[];
+
 /** Validates every seed file. Throws SeedValidationError naming each bad file. */
 export function parseSeed(raw: RawSeedFiles): Seed {
   const problems: { file: SeedFile; issues: string[] }[] = [];
@@ -91,6 +101,9 @@ export function parseSeed(raw: RawSeedFiles): Seed {
     if (result.ok) (parsed as Record<SeedFile, unknown>)[file] = result.data;
     else problems.push({ file, issues: result.issues });
   }
+  for (const file of NEVER_EMPTY) {
+    if (parsed[file]?.length === 0) problems.push({ file, issues: ["(root): must not be empty"] });
+  }
   if (problems.length > 0) throw new SeedValidationError(problems);
   const p = parsed as { [F in SeedFile]: SeedFileData<F> };
   return {
@@ -98,7 +111,7 @@ export function parseSeed(raw: RawSeedFiles): Seed {
     complexes: p["complexes.json"],
     meters: p["meters.json"],
     teams: p["teams.json"],
-    readings: [...p["readings/bsi-johor.json"], ...p["readings/ksab.json"], ...p["readings/bkh.json"]],
+    readings: p["readings/bsi-johor.json"],
     workOrders: p["work-orders.json"],
   };
 }
@@ -228,9 +241,60 @@ export async function writeWorkOrders(tx: DbExecutor, orders: readonly SeedWorkO
 }
 
 /**
+ * Replaces the seeded work orders: deletes them by id (their steps, notes,
+ * events and resolutions cascade), then inserts them as seeded. A seeded active
+ * order is left out when its anomaly still has an active order. With the seeded
+ * rows gone, that one was created in the app, and the app allows one active
+ * order per anomaly (`work_orders_one_active_per_anomaly`). Returns how many
+ * were written.
+ */
+export async function replaceSeededWorkOrders(tx: DbExecutor, orders: readonly SeedWorkOrder[]): Promise<number> {
+  if (orders.length === 0) return 0;
+  await tx.delete(workOrders).where(
+    inArray(
+      workOrders.id,
+      orders.map((o) => o.workOrder.id),
+    ),
+  );
+  const taken = await tx
+    .select({ anomalyId: workOrders.anomalyId })
+    .from(workOrders)
+    .where(
+      and(
+        ne(workOrders.status, "Resolved"),
+        inArray(
+          workOrders.anomalyId,
+          orders.map((o) => o.workOrder.anomalyId),
+        ),
+      ),
+    );
+  const takenIds = new Set(taken.map((t) => t.anomalyId));
+  const writable = orders.filter((o) => o.workOrder.status === "Resolved" || !takenIds.has(o.workOrder.anomalyId));
+  await writeWorkOrders(tx, writable);
+  return writable.length;
+}
+
+/**
+ * Deletes the complexes and meters that are not in the seed, with their
+ * readings and every work order at them (GI-34). Children go first: the
+ * foreign keys are `on delete restrict`. `parseSeed` guarantees that neither
+ * list is empty.
+ */
+export async function pruneReferenceData(tx: DbExecutor, seed: Pick<Seed, "complexes" | "meters">): Promise<void> {
+  const complexIds = seed.complexes.map((c) => c.id);
+  const meterIds = seed.meters.map((m) => m.id);
+  await tx
+    .delete(workOrders)
+    .where(or(notInArray(workOrders.complexId, complexIds), notInArray(workOrders.meterId, meterIds)));
+  await tx.delete(readings).where(notInArray(readings.meterId, meterIds));
+  await tx.delete(meters).where(notInArray(meters.id, meterIds));
+  await tx.delete(complexes).where(notInArray(complexes.id, complexIds));
+}
+
+/**
  * Moves the work-order number sequence so the next order gets the number after
  * the highest one in use, and never one of the seeded numbers (31 after a
- * fresh seed). Never moves it backwards past orders created in the app.
+ * fresh seed). Never moves it backwards past orders still in the table.
  */
 export async function moveWorkOrderSequence(tx: DbExecutor, lastSeeded: number): Promise<void> {
   await tx.execute(sql`
@@ -281,18 +345,20 @@ async function writeSeedState(tx: DbExecutor, fingerprint: string): Promise<void
 export async function loadSeed(db: Db, raw: RawSeedFiles): Promise<SeedCounts> {
   const seed = parseSeed(raw);
   const fingerprint = seedFingerprint(raw);
-  await db.transaction(async (tx) => {
+  const workOrdersWritten = await db.transaction(async (tx) => {
     await writeReferenceData(tx, seed);
-    await writeWorkOrders(tx, seed.workOrders);
+    const written = await replaceSeededWorkOrders(tx, seed.workOrders);
+    await pruneReferenceData(tx, seed);
     await moveWorkOrderSequence(tx, lastSeededNumber(seed.workOrders));
     await writeSeedState(tx, fingerprint);
+    return written;
   });
   return {
     complexes: seed.complexes.length,
     meters: seed.meters.length,
     teams: seed.teams.length,
     readings: seed.readings.length,
-    workOrders: seed.workOrders.length,
+    workOrders: workOrdersWritten,
   };
 }
 

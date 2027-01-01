@@ -55,8 +55,6 @@ export const SEED_FILE_SCHEMAS = {
   "work-orders.json": z.array(SeedWorkOrderSchema),
   "anomaly-labels.json": z.array(AnomalyLabelSchema),
   "readings/bsi-johor.json": z.array(ReadingSchema),
-  "readings/ksab.json": z.array(ReadingSchema),
-  "readings/bkh.json": z.array(ReadingSchema),
 } as const;
 export type SeedFile = keyof typeof SEED_FILE_SCHEMAS;
 export const SEED_FILES = Object.keys(SEED_FILE_SCHEMAS) as SeedFile[];

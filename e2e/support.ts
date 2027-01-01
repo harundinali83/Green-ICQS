@@ -5,15 +5,12 @@ import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 /**
  * Every screen, with the seeded data that is always there after a deploy or a
- * Reset demo: the three pilot complexes, an electricity and a water anomaly,
- * and a work order in each status (WO-030 Open, WO-029 In progress, WO-027
+ * Reset demo: the pilot site, an electricity and a water anomaly, and a work order in each status (WO-030 Open, WO-029 In progress, WO-027
  * Resolved). WO-031 is scanned in each status during the demo test.
  */
 export const PAGES = [
-  { name: "Portfolio overview", path: "/" },
+  { name: "Overview", path: "/" },
   { name: "Complex: BSI Johor", path: "/complexes/bsi-johor" },
-  { name: "Complex: KSAB", path: "/complexes/ksab" },
-  { name: "Complex: BKH", path: "/complexes/bkh" },
   { name: "Anomaly A-101 (electricity)", path: "/anomalies/A-101" },
   { name: "Anomaly A-103 (water)", path: "/anomalies/A-103" },
   { name: "Energy & carbon", path: "/energy" },

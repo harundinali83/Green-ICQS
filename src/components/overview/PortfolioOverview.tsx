@@ -23,8 +23,8 @@ import {
 import { SEVERITY_ORDER, type SeverityCounts } from "@/domain/monitoring";
 import type { AnomalySummary, ComplexOverview, PortfolioOverview as Overview } from "@/server/monitoring";
 
-// The portfolio overview screen (GI-19), as mockup/index.html. Presentational:
-// every number comes from `getPortfolioOverview`, passed in by the page.
+// The overview screen (GI-19), from mockup/index.html but about the pilot site
+// alone (GI-34), so its wording differs. Presentational: every number comes from `getPortfolioOverview`, passed in by the page.
 
 /** The savings caveat required by ARCHITECTURE.md 6.3. */
 export const SAVINGS_CAVEAT = "MVP estimate on synthetic data";
@@ -160,13 +160,14 @@ export function PortfolioOverview({ overview, energy }: { overview: Overview; en
         ]
       : []),
   ];
+  const pilotShortName = complexes.map((c) => c.shortName).join(", ");
   const portfolioRM = formatRM(spend.portfolioAnnualRM, { compact: true });
 
   return (
     <>
       <PageHeading
-        title="Portfolio overview"
-        description={`${plural(spend.pilotComplexCount, "pilot complex", "pilot complexes")} · ${formatDateRange(
+        title="Overview"
+        description={`${complexes.map((c) => c.name).join(", ")} · ${formatDateRange(
           period.from,
           period.to,
         )} · compared with an hour-of-week median baseline (trailing ${DEFAULT_WINDOW_WEEKS} weeks)`}
@@ -174,7 +175,7 @@ export function PortfolioOverview({ overview, energy }: { overview: Overview; en
 
       <KpiGrid>
         <KpiCard
-          label="Annual utility spend (pilot)"
+          label={`Annual utility spend (${pilotShortName})`}
           value={formatRM(spend.pilotAnnualRM, { compact: true })}
           detail={`of ${portfolioRM} across all ${formatNumber(spend.portfolioComplexCount)} ICQS complexes`}
           sources={["reported"]}
@@ -209,18 +210,18 @@ export function PortfolioOverview({ overview, energy }: { overview: Overview; en
 
       <div className="flex flex-wrap items-start gap-6">
         <CardSection
-          title="Complexes by utility burden"
+          title={`${pilotShortName} in the ICQS utility spend`}
           description={`Share of the ${portfolioRM} annual ICQS utility spend`}
           sources={["reported", "synthetic"]}
           className="flex-[999_1_640px]"
         >
           <ShareBar title="Annual ICQS utility spend" segments={segments} />
           <DataTable
-            caption="Pilot complexes by annual utility spend, with usage against baseline and open anomalies"
+            caption={`${pilotShortName}: annual utility spend, usage against baseline and open anomalies`}
             columns={COMPLEX_COLUMNS}
             rows={complexes}
             rowKey={(c) => c.id}
-            empty="No pilot complexes."
+            empty="No complex in the demo data."
           />
         </CardSection>
         <LatestAnomalies anomalies={overview.latestAnomalies} openTotal={openAnomalies.total} />

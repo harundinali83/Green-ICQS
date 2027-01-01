@@ -56,10 +56,10 @@ export function lastDayText(report: SavingsReport, today: string): string | null
   return `+${formatRM(savedRM)} from ${labels.join(", ")} ${when}`;
 }
 
-/** "Pilot complexes · 1 Oct – 2 Dec 2026 · 4 resolved actions · MVP estimates on synthetic data". */
+/** "Bangunan Sultan Iskandar · 1 Oct – 2 Dec 2026 · 4 resolved actions · MVP estimates on synthetic data". */
 export function reportSubtitle(report: SavingsReport): string {
   return [
-    "Pilot complexes",
+    report.coverage.pilotNames.join(", "),
     formatDateRange(report.range.from, report.range.to),
     plural(report.totals.resolvedCount, "resolved action"),
     report.disclaimer,
@@ -214,33 +214,6 @@ function TargetPanel({ report }: { report: SavingsReport }) {
   );
 }
 
-function ByComplex({ report }: { report: SavingsReport }) {
-  const max = Math.max(0, ...report.byComplex.map((c) => c.savedRM));
-  return (
-    <CardSection title="Savings by complex" className="flex-[2_1_360px] print:break-inside-avoid">
-      {report.byComplex.length === 0 ? (
-        <p className="m-0 text-sm text-muted">No savings in this period.</p>
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {report.byComplex.map((c) => (
-            <li key={c.complexId} className="flex flex-col gap-1">
-              <div className="flex justify-between gap-3 text-sm">
-                <span className="font-semibold">{c.shortName}</span>
-                <span className="tabular-nums">
-                  {formatRM(c.savedRM)} · {plural(c.actions, "action")}
-                </span>
-              </div>
-              <div className="h-3 rounded-md bg-divider" aria-hidden="true">
-                <div className="h-full rounded-md bg-primary" style={{ width: `${max > 0 ? (c.savedRM / max) * 100 : 0}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </CardSection>
-  );
-}
-
 const TH = "border-b border-border px-3 py-2.5 font-semibold";
 const TD = "border-b border-divider px-3 py-3 align-top";
 
@@ -377,7 +350,6 @@ export function ReportScreen({
       <Kpis report={report} today={today} />
       <div className="flex flex-wrap items-stretch gap-6">
         <TargetPanel report={report} />
-        <ByComplex report={report} />
       </div>
       <ActionsTable report={report} today={today} />
       <div className="flex flex-wrap items-start gap-6">

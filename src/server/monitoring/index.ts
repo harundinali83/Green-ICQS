@@ -242,10 +242,10 @@ export interface PortfolioOverview {
     /** All 19 complexes: RM 26.87M. */
     portfolioAnnualRM: number;
     portfolioComplexCount: number;
-    /** The pilot complexes: RM 22.20M. */
+    /** The pilot site: RM 15.20M. */
     pilotAnnualRM: number;
     pilotComplexCount: number;
-    /** "Other 16 complexes". */
+    /** "Other 18 complexes". */
     otherAnnualRM: number;
     otherComplexCount: number;
     otherShareOfPortfolio: number;
@@ -352,7 +352,7 @@ export interface AnomalyBand {
 export interface ComplexDetail {
   now: string;
   complex: Complex & { shareOfPortfolio: number };
-  /** Every pilot complex, by annual utility spend as on the overview, for the complex switcher. */
+  /** Every complex in the data, by annual utility spend as on the overview, for the complex switcher. */
   complexes: ComplexOption[];
   utility: UtilityType;
   meters: MeterOption[];
