@@ -37,7 +37,7 @@ export function ResetDemoButton() {
 
   return (
     <>
-      <Button variant="on-dark" onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <Button variant="on-dark" className="shrink-0 whitespace-nowrap" onClick={() => setOpen(true)} aria-haspopup="dialog">
         Reset demo
       </Button>
       <Modal

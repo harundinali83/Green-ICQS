@@ -106,6 +106,44 @@ describe("getPortfolioOverview on the seed", () => {
     expect(byLabel["A-101"].workOrder).toBeNull();
   });
 
+  it("adds up the ongoing anomalies and puts A-101 first to act on (GI-35)", async () => {
+    const { excess, latestAnomalies } = await getPortfolioOverview(undefined, deps());
+    expect(Math.round(excess.rmPerDay)).toBe(1718);
+    expect(excess.ongoingCount).toBe(5);
+    expect(excess.actFirst).toEqual(latestAnomalies.find((a) => a.label === "A-101"));
+  });
+
+  it("chooses the one to act on first from every open anomaly, not only the five listed (GI-35)", async () => {
+    // Two more on Lighting LP-2, older and low, so they sort last: one costlier
+    // than A-101 and still running, one costlier still but ended.
+    const base = deps();
+    const extra = (id: string, excess: number, end: string | null) => ({ id, excess, end });
+    const o = await getPortfolioOverview(undefined, {
+      ...base,
+      analyse: async (id, now, days) => {
+        const analysis = await base.analyse(id, now, days);
+        const source = analysis?.findings.find((f) => f.anomaly.meterId === "bsi-lighting-lp2");
+        if (!analysis || !source) throw new Error("A-102 is missing from the seed.");
+        const added = [
+          extra("extra-running", 1_000, null),
+          extra("extra-ended", 2_000, "2026-11-12T00:00:00+08:00"),
+        ].map((x) => ({
+          ...source,
+          anomaly: { ...source.anomaly, ...x, severity: "low" as const, start: "2026-11-10T00:00:00+08:00" },
+        }));
+        return { ...analysis, findings: [...analysis.findings, ...added] };
+      },
+    });
+    expect(o.openAnomalies.total).toBe(7);
+    expect(o.latestAnomalies).toHaveLength(5);
+    expect(o.latestAnomalies.map((a) => a.id)).not.toContain("extra-running");
+    expect(o.excess.actFirst?.id).toBe("extra-running");
+    expect(o.excess.ongoingCount).toBe(6);
+    expect(o.excess.rmPerDay).toBeCloseTo(
+      o.latestAnomalies.reduce((sum, a) => sum + a.rmPerDay, 0) + (o.excess.actFirst?.rmPerDay ?? 0),
+    );
+  });
+
   it("rejects a period that is not a whole number of days", async () => {
     await expect(getPortfolioOverview({ days: 0 }, deps())).rejects.toThrow(RangeError);
   });

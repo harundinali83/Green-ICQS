@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
 // The main nav (GI-17). The current section is marked with aria-current="page"
 // as well as the lighter background, so it does not rely on colour.
@@ -26,13 +27,23 @@ export function currentNavHref(pathname: string | null): (typeof NAV_ITEMS)[numb
   return null;
 }
 
+const ICONS = {
+  "/": <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z" />,
+  "/energy": <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
+  "/work-orders": <path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-5" />,
+  "/report": <path d="M6 3h8l5 5v13H6zM14 3v5h5M9.5 13h6M9.5 17h6" />,
+} as const satisfies Record<(typeof NAV_ITEMS)[number]["href"], ReactNode>;
+
+/** Icon over label in the top bar, icon beside label in the sidebar. */
 const LINK =
-  "inline-flex min-h-11 items-center rounded-control px-3.5 py-2.5 no-underline transition-colors hover:bg-header-active hover:text-white";
+  "flex min-h-12 flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-center text-xs " +
+  "leading-tight no-underline transition-colors hover:bg-header-active hover:text-white " +
+  "lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px]";
 
 /** The nav with `current` marked; `NavLinks current={null}` is the loading fallback. */
 export function NavLinks({ current }: { current: string | null }) {
   return (
-    <nav aria-label="Main" className="flex flex-wrap gap-1">
+    <nav aria-label="Main" className="grid grid-cols-4 gap-1 lg:grid-cols-1">
       {NAV_ITEMS.map((item) => {
         const active = item.href === current;
         return (
@@ -42,6 +53,9 @@ export function NavLinks({ current }: { current: string | null }) {
             aria-current={active ? "page" : undefined}
             className={`${LINK} ${active ? "bg-header-active font-semibold text-white" : "font-medium text-header-text"}`}
           >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${active ? "text-header-accent" : ""}`}>
+              {ICONS[item.href]}
+            </svg>
             {item.label}
           </Link>
         );

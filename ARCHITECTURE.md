@@ -394,7 +394,7 @@ avoidedKgCO2e = avoidedKWh × gridEmissionFactorKgPerKWh
 
 `data/monthly-electricity.json` holds 12 months of kWh for 2026: the pilot site, Bangunan Sultan Iskandar, and all 19 complexes together. It is a demo baseline built from the ICQS electricity report; `data/README.md` says how each month was set. It has no database table: nobody edits it in the app, and Reset demo leaves it alone. `src/server/energy.ts` parses it with zod, and `energy.ts` computes `kgCO2e = kWh × gridEmissionFactorKgPerKWh`.
 
-The figures appear on `/energy` and in two cards on the overview. Headline figures and sections carry a **Demo baseline**, **Reported** or **Synthetic** badge (`DataSourceBadges`).
+The figures appear on `/energy` and in two cards on the overview. Headline figures and sections carry a **Demo baseline**, **Reported** or **Synthetic** label (`DataSourceBadges`), a quiet note with a dot so it is not read as a severity (GI-35).
 
 ---
 
@@ -404,7 +404,7 @@ The figures appear on `/energy` and in two cards on the overview. Headline figur
 
 | Route | Primary user | Purpose | Loop stage |
 |---|---|---|---|
-| `/` | All | Overview of the pilot site: its share of the ICQS utility spend, open anomalies, savings to date | Monitor |
+| `/` | All | Overview of the pilot site: what the ongoing anomalies cost per day and the one to act on first (the costliest with no work order, GI-35), open anomalies, savings to date, its share of the ICQS utility spend | Monitor |
 | `/complexes/[id]` | Facility Manager | Baseline vs recent charts per meter; anomaly list for the complex | Monitor, Detect |
 | `/anomalies/[id]` | Facility Manager | Anomaly detail: observed vs expected, likely cause, "Create work order" button | Detect, Act |
 | `/work-orders` | Maintenance Lead | Filterable list (status, complex, severity) | Act |
@@ -418,7 +418,7 @@ The figures appear on `/energy` and in two cards on the overview. Headline figur
 
 ### 7.2 Roles (proposed)
 
-SSO is out of scope. A simple **role switcher** in the header (Facility Manager, Maintenance Lead, Reviewer) sets a cookie. It changes:
+SSO is out of scope. A simple **role switcher** (Facility Manager, Maintenance Lead, Reviewer) in the header, a sidebar from 1024 px wide (GI-35), sets a cookie. It changes:
 - which actions are shown (for example, the Reviewer sees no edit buttons);
 - the default landing page.
 
@@ -530,7 +530,7 @@ The real interface (`src/data/repositories.ts`, GI-12) replaces `save` with `cre
 ├─ data/                        # synthetic seed data (section 8.1), incl. anomaly-labels.json; monthly kWh (section 6.4)
 ├─ drizzle/                     # SQL migrations generated from src/db/schema.ts
 ├─ e2e/                         # Playwright: demo test, axe scan, phone width (GI-27)
-├─ mockup/                      # static HTML screen mockups: design reference, not deployed (GI-32)
+├─ mockup/                      # static HTML screen mockups: original design, not deployed (GI-32); GI-35 replaced the layout
 ├─ scripts/
 │  ├─ generate-seed.ts
 │  ├─ load-seed.ts

@@ -153,6 +153,19 @@ export function onsetWindow(start: Instant, now: Instant): TimeWindow {
   return { from: new Date(from), to: new Date(Math.max(from, to)) };
 }
 
+/**
+ * The anomaly to act on first (GI-35): the costliest per day that is still
+ * running and has no work order, whatever its severity. On a tie, the first
+ * given. null when there is none.
+ */
+export function costliestUnassigned<T extends { ongoing: boolean; rmPerDay: number; workOrder: unknown }>(
+  anomalies: readonly T[],
+): T | null {
+  return anomalies
+    .filter((a) => a.ongoing && a.workOrder === null)
+    .reduce<T | null>((top, a) => (top === null || a.rmPerDay > top.rmPerDay ? a : top), null);
+}
+
 // --------------------------------------------------- work orders, severity
 
 const ACTIVE: readonly WorkOrderStatus[] = ["Open", "InProgress"];

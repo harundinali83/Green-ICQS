@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShareBar } from "@/components/charts";
 import { SeverityBadge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
 import { CardSection, KpiCard, KpiGrid } from "@/components/ui/Card";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Delta } from "@/components/ui/Delta";
@@ -95,27 +96,70 @@ const COMPLEX_COLUMNS: Column<ComplexOverview>[] = [
 function LatestAnomalies({ anomalies, openTotal }: { anomalies: readonly AnomalySummary[]; openTotal: number }) {
   const aside = openTotal > anomalies.length ? `Showing ${anomalies.length} of ${openTotal} open` : `${openTotal} open`;
   return (
-    <CardSection title="Latest anomalies" aside={aside} sources={["synthetic"]} className="flex-[1_1_340px] gap-4">
+    <CardSection title="Latest anomalies" aside={aside} sources={["synthetic"]} className="gap-4">
       {anomalies.length === 0 ? (
         <p className="m-0 text-muted">No open anomalies.</p>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
           {anomalies.map((a) => (
-            <li key={a.id} className="flex flex-col gap-1 border-b border-divider py-3 first:pt-0 last:border-b-0 last:pb-0">
-              <span>
+            <li key={a.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-divider py-3 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[76px_1fr_auto]">
+              <span className="col-span-2 sm:col-span-1">
                 <SeverityBadge severity={a.severity} />
               </span>
-              <Link href={anomalyHref(a.id)} className="font-semibold">
-                {a.title}
-              </Link>
-              <span className="text-[13px] text-muted">
-                {a.complexShortName} · {a.meterName} · {sinceText(a.start)}
+              <div className="flex min-w-0 flex-col">
+                <Link href={anomalyHref(a.id)} className="font-semibold">
+                  {a.title}
+                </Link>
+                <span className="text-[13px] text-muted">
+                  {a.complexShortName} · {a.meterName} · {sinceText(a.start)}
+                </span>
+              </div>
+              <span className="whitespace-nowrap text-right text-sm font-semibold tabular-nums">
+                {formatRM(a.rmPerDay)}
+                <span className="font-normal text-muted">/day</span>
               </span>
             </li>
           ))}
         </ul>
       )}
     </CardSection>
+  );
+}
+
+/**
+ * What the ongoing anomalies cost per day, each averaged over its run, and the
+ * one to act on first: the costliest that has no work order yet (GI-35).
+ */
+function ExcessCost({ excess }: { excess: Overview["excess"] }) {
+  const next = excess.actFirst;
+  return (
+    <section
+      aria-label="Excess cost now"
+      className="on-dark flex flex-col gap-4 rounded-card bg-header p-6 text-white shadow-card [print-color-adjust:exact]"
+    >
+      <h2 className="m-0 text-base font-medium text-header-text">Excess cost now</h2>
+      <p className="m-0 font-display text-[44px] font-semibold leading-none sm:text-[56px] tabular-nums">
+        {formatRM(excess.rmPerDay)}
+        <span className="text-lg font-medium text-header-muted"> /day</span>
+      </p>
+      <p className="m-0 text-sm text-header-text">
+        {excess.ongoingCount === 0
+          ? "No anomaly is running above baseline."
+          : `Above baseline, from ${plural(excess.ongoingCount, "ongoing anomaly", "ongoing anomalies")}.`}{" "}
+        Synthetic data.
+      </p>
+      {next ? (
+        <div className="mt-auto flex flex-col gap-3 border-t border-header-active pt-5">
+          <p className="m-0 text-sm text-header-text">
+            <span className="block text-header-muted">Act on this first: no work order yet</span>
+            <strong className="text-base font-semibold text-white">{next.title}</strong>
+          </p>
+          <ButtonLink href={anomalyHref(next.id)} variant="accent" className="self-start">
+            Review {next.label}
+          </ButtonLink>
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -173,6 +217,11 @@ export function PortfolioOverview({ overview, energy }: { overview: Overview; en
         )} · compared with an hour-of-week median baseline (trailing ${DEFAULT_WINDOW_WEEKS} weeks)`}
       />
 
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <ExcessCost excess={overview.excess} />
+        <LatestAnomalies anomalies={overview.latestAnomalies} openTotal={openAnomalies.total} />
+      </div>
+
       <KpiGrid>
         <KpiCard
           label={`Annual utility spend (${pilotShortName})`}
@@ -206,26 +255,22 @@ export function PortfolioOverview({ overview, energy }: { overview: Overview; en
         />
       </KpiGrid>
 
-      <EnergyCards energy={energy} />
+      <CardSection
+        title={`${pilotShortName} in the ICQS utility spend`}
+        description={`Share of the ${portfolioRM} annual ICQS utility spend`}
+        sources={["reported", "synthetic"]}
+      >
+        <ShareBar title="Annual ICQS utility spend" segments={segments} />
+        <DataTable
+          caption={`${pilotShortName}: annual utility spend, usage against baseline and open anomalies`}
+          columns={COMPLEX_COLUMNS}
+          rows={complexes}
+          rowKey={(c) => c.id}
+          empty="No complex in the demo data."
+        />
+      </CardSection>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <CardSection
-          title={`${pilotShortName} in the ICQS utility spend`}
-          description={`Share of the ${portfolioRM} annual ICQS utility spend`}
-          sources={["reported", "synthetic"]}
-          className="flex-[999_1_640px]"
-        >
-          <ShareBar title="Annual ICQS utility spend" segments={segments} />
-          <DataTable
-            caption={`${pilotShortName}: annual utility spend, usage against baseline and open anomalies`}
-            columns={COMPLEX_COLUMNS}
-            rows={complexes}
-            rowKey={(c) => c.id}
-            empty="No complex in the demo data."
-          />
-        </CardSection>
-        <LatestAnomalies anomalies={overview.latestAnomalies} openTotal={openAnomalies.total} />
-      </div>
+      <EnergyCards energy={energy} />
     </>
   );
 }

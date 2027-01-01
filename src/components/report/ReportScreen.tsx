@@ -214,7 +214,7 @@ function TargetPanel({ report }: { report: SavingsReport }) {
   );
 }
 
-const TH = "border-b border-border px-3 py-2.5 font-semibold";
+const TH = "border-b border-border bg-page px-3 py-2.5 font-semibold";
 const TD = "border-b border-divider px-3 py-3 align-top";
 
 function ActionsTable({ report, today }: { report: SavingsReport; today: string }) {
@@ -229,7 +229,7 @@ function ActionsTable({ report, today }: { report: SavingsReport; today: string 
 
   return (
     <CardSection title="Resolved actions" className="print:break-inside-avoid">
-      <div className="overflow-x-auto print:overflow-visible" tabIndex={0} role="region" aria-label="Resolved actions">
+      <div className="relative overflow-x-auto print:overflow-visible" tabIndex={0} role="region" aria-label="Resolved actions">
         <table className="w-full min-w-[820px] border-collapse text-sm print:min-w-0">
           <caption className="sr-only">Resolved actions in this period, with totals</caption>
           <thead>

@@ -174,7 +174,7 @@ export function WorkOrdersList({ list, view }: { list: WorkOrderList; view: Work
     <>
       <PageHeading title="Work orders" description={`Corrective actions raised from utility anomalies at ${list.complexes.map((c) => c.shortName).join(", ")}`} sources={["synthetic"]} />
 
-      <section aria-label="Work orders" className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface px-6 pb-6 pt-5">
+      <section aria-label="Work orders" className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface shadow-card px-6 pb-6 pt-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <StatusTabs view={view} counts={list.counts} />
           {/* Keyed by the search, so "Reset filters" also clears the box. */}

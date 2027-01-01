@@ -18,7 +18,9 @@ test.beforeAll(async ({ request }) => {
 for (const { name, path } of PAGES) {
   test(`phone width: ${name}`, async ({ page }, testInfo) => {
     await open(page, path);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    // Not window.innerWidth: on a mobile viewport it grows with the page, so it
+    // would hide the overflow (GI-35).
+    const overflow = (await page.evaluate(() => document.documentElement.scrollWidth)) - PHONE.width;
     await testInfo.attach(`${name} at ${PHONE.width}px`, {
       body: await page.screenshot({ fullPage: true }),
       contentType: "image/png",

@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 // the mockups use. `variant` picks the look; a link styled as a button is
 // `ButtonLink`.
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "on-dark";
+export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "on-dark" | "accent";
 
 const BASE =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-button px-[18px] py-2.5 text-[15px] " +
@@ -19,6 +19,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   // The header: white text on the dark green, outlined.
   "on-dark":
     "rounded-control border border-header-border bg-transparent px-3.5 text-sm font-normal text-white hover:bg-header-active hover:text-white",
+  // The one main action on a dark panel (8.0:1, and 14.2:1 on hover).
+  accent: "bg-header-accent text-header hover:bg-white hover:text-header",
 };
 
 export function buttonClasses(variant: ButtonVariant = "primary", extra = ""): string {

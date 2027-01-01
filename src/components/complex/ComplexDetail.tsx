@@ -227,7 +227,7 @@ export function ComplexDetail({ detail }: { detail: Detail }) {
 
       <section
         aria-label={`${complex.shortName} ${utilityLabel} consumption`}
-        className="flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface p-6"
+        className="flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface shadow-card p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <UtilityToggle complexId={complex.id} utility={utility} />

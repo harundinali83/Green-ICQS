@@ -35,14 +35,16 @@ export function RoleSwitcher({ role }: { role: Role }) {
     });
   }
 
+  // On phones the label sits above the select, so the role name has room beside
+  // Reset demo (GI-35).
   return (
-    <label className="flex items-center gap-2 text-[13px] text-header-muted">
+    <label className="flex min-w-0 flex-col gap-1 text-[13px] whitespace-nowrap text-header-muted sm:flex-row sm:items-center sm:gap-2 lg:flex-col lg:items-stretch lg:gap-1.5">
       Viewing as
       <select
         value={shown}
         onChange={(e) => onChange(e.target.value)}
         aria-busy={pending || undefined}
-        className="min-h-11 rounded-control border-0 bg-surface px-3 py-2.5 text-sm text-ink"
+        className="min-h-11 min-w-0 rounded-control border border-header-border bg-header-active px-1.5 py-2.5 text-sm text-white lg:px-3 [&>option]:bg-surface [&>option]:text-ink"
       >
         {RoleSchema.options.map((r) => (
           <option key={r} value={r}>

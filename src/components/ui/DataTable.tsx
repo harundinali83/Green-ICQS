@@ -36,9 +36,11 @@ export function DataTable<Row>({
   maxHeight?: number;
 }) {
   const sticky = maxHeight !== undefined;
+  // `relative` keeps the absolutely placed sr-only text in the cells inside the
+  // scroller; without it, that text widens the whole page on a phone (GI-35).
   return (
     <div
-      className={sticky ? "overflow-auto" : "overflow-x-auto"}
+      className={`relative ${sticky ? "overflow-auto" : "overflow-x-auto"}`}
       style={sticky ? { maxHeight } : undefined}
       tabIndex={0}
       role="region"
@@ -52,8 +54,8 @@ export function DataTable<Row>({
               <th
                 key={col.key}
                 scope="col"
-                className={`border-b border-border px-3 py-2.5 font-semibold ${col.numeric ? "text-right" : ""} ${
-                  sticky ? "sticky top-0 bg-surface" : ""
+                className={`border-b border-border bg-page px-3 py-2.5 font-semibold first:rounded-tl-control last:rounded-tr-control ${col.numeric ? "text-right" : ""} ${
+                  sticky ? "sticky top-0" : ""
                 }`}
               >
                 {col.header}
@@ -70,7 +72,7 @@ export function DataTable<Row>({
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-divider last:border-b-0">
+              <tr key={rowKey(row)} className="border-b border-divider transition-colors last:border-b-0 hover:bg-page/60">
                 {columns.map((col) => {
                   const className = `px-3 py-3.5 text-left align-top font-normal ${
                     col.numeric ? "text-right tabular-nums" : ""

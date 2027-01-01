@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (ticket GI-17), taken from mockup/*.html. Tailwind 4 reads
- * them from @theme, so `bg-header`, `text-muted`, `rounded-card` and so on
- * exist as utilities. Light only: the demo has no dark theme.
+ * Design tokens (GI-17), taken from mockup/*.html and adjusted in GI-35 (page
+ * colour, card radius and shadow). Tailwind 4 reads them from @theme, so
+ * `bg-header`, `text-muted`, `rounded-card` and so on exist as utilities.
+ * Light only: the demo has no dark theme.
  *
  * Contrast (WCAG 2.2, checked for GI-17): every text pair here is at least
- * 4.5:1 (muted on page 5.98:1, white on primary 6.38:1, badge text on its
+ * 4.5:1 (muted on page 6.08:1, white on primary 6.38:1, badge text on its
  * tint 5.5–7.6:1). Card borders are decoration; form fields use
- * `border-field` (3.4:1 on the page) so their edge meets the 3:1 rule.
+ * `border-field` (3.5:1 on the page) so their edge meets the 3:1 rule.
  */
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -25,7 +26,7 @@
   --color-primary-hover: #0a4f48;
   --color-primary-tint: #cfe7e2;
 
-  --color-page: #f4f5f2;
+  --color-page: #f5f7f5;
   --color-surface: #ffffff;
   --color-ink: #18211e;
   --color-ink-soft: #3c4642;
@@ -66,13 +67,14 @@
   --color-chart-other: #d9ded8;
   --color-chart-other-border: #b9bfb8;
 
-  --radius-card: 12px;
+  --radius-card: 14px;
   --radius-control: 8px;
   --radius-button: 10px;
   --radius-dialog: 16px;
 
   --container-content: 1280px;
 
+  --shadow-card: 0 1px 2px rgb(16 48 42 / 0.05), 0 4px 16px rgb(16 48 42 / 0.04);
   --shadow-dialog: 0 24px 60px rgb(0 0 0 / 0.3);
   --shadow-toast: 0 8px 24px rgb(0 0 0 / 0.16);
 }
@@ -117,10 +119,10 @@
 }
 
 /*
- * Printing the savings report (GI-26): the app header (nav, role switcher,
- * Reset demo) is left out, tables keep their header row on every page, and
- * nothing in a row splits across pages. The report's own controls carry
- * `print:hidden`. Scoped to the report, so other pages print as before.
+ * Printing. The app header carries `print:hidden` (GI-35), on every page. The
+ * rules below are for the savings report (GI-26): tables keep their header row
+ * on every page, and nothing in a row splits across pages. The report's own
+ * controls carry `print:hidden`.
  */
 @media print {
   @page {
@@ -129,10 +131,6 @@
 
   body:has([data-print-report]) {
     background: #ffffff;
-  }
-
-  body:has([data-print-report]) header.on-dark {
-    display: none;
   }
 
   [data-print-report] thead {
